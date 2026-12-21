@@ -5,6 +5,7 @@ import { paths } from '../../app/route'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
 import { localDate } from '../../domain/week'
+import { saveFile } from '../../ui/save-file'
 
 export function DataScreen() {
   const [message, setMessage] = useState('')
@@ -13,19 +14,7 @@ export function DataScreen() {
   async function save() {
     const backup = await exportBackup(db)
     const file = new File([JSON.stringify(backup)], `gymmy-${localDate(new Date())}.backup.json`, { type: 'application/json' })
-    // En el iPhone, el menú Compartir permite guardar en Archivos o enviar a la Mac.
-    if (navigator.canShare?.({ files: [file] }) && navigator.maxTouchPoints > 0) {
-      try {
-        await navigator.share({ files: [file] })
-        return
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') return
-      }
-    }
-    const url = URL.createObjectURL(file)
-    const link = Object.assign(document.createElement('a'), { href: url, download: file.name })
-    link.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    await saveFile(file)
   }
 
   async function open(event: ChangeEvent<HTMLInputElement>) {

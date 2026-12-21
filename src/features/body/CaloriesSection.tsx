@@ -50,7 +50,7 @@ export function CaloriesSection({ weights, profile, now }: Props) {
 
 function Calories({ weights, profile, now }: Props & { profile: Profile }) {
   if (!isAdult(profile.birthDate, now)) {
-    return <p className="rounded-xl bg-panel p-4">Este cálculo es para mayores de 18 años. Para saber cuánto comer, consultá a un profesional de la nutrición.</p>
+    return <p className="rounded-xl bg-panel p-4">Este cálculo es a partir de los 18 años. Para saber cuánto comer, consultá a un profesional de la nutrición.</p>
   }
   const weightKg = weeklyAverages(weights).at(-1)?.averageKg
   const plan = weightKg === undefined ? null : caloriePlan(profile, weightKg, now)

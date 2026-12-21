@@ -4,7 +4,7 @@ import { db } from '../../db/schema'
 import { toCsv } from '../../domain/export'
 import { localDate } from '../../domain/week'
 import { PrintView } from './PrintView'
-import { saveFile } from './save-file'
+import { saveFile } from '../../ui/save-file'
 
 /** Exportar el historial a otros formatos (RF-33). */
 export function ExportSection() {

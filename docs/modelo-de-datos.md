@@ -28,7 +28,7 @@ erDiagram
 
 | Campo | Para qué |
 |---|---|
-| `id` | UUID creado en el dispositivo. Permite crear datos sin conexión y sin choques |
+| `id` | UUID creado en el dispositivo. Permite crear datos sin conexión y sin choques. Es texto: la rutina inicial, el perfil y los registros de cuerpo usan ids fijos o con la fecha |
 | `created_at`, `updated_at` | `updated_at` decide qué versión gana al sincronizar |
 | `deleted_at` | Borrado lógico: el borrado también tiene que llegar al otro dispositivo |
 | `user_id` | Dueño del dato. Existe solo en Postgres, desde la Fase 2 |

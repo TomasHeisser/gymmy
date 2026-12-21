@@ -46,7 +46,8 @@ async function getHistory(db: GymmyDb, exerciseId: string): Promise<PastExercise
   const rows = await db.sessionExercises.where({ exerciseId }).filter(alive).toArray()
   const [sessions, sets, weeks] = await Promise.all([
     db.sessions.bulkGet(rows.map((r) => r.sessionId)),
-    db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).filter((s) => alive(s) && s.completedAt !== null).toArray(),
+    // Una búsqueda por fila: con años de historial, un solo `anyOf` es mucho más lento.
+    Promise.all(rows.map((r) => db.sets.where({ sessionExerciseId: r.id }).filter((s) => alive(s) && s.completedAt !== null).toArray())).then((all) => all.flat()),
     db.trainingWeeks.filter((w) => alive(w) && w.isDeload).toArray(),
   ])
   const deloads = new Set(weeks.map((w) => w.weekStart))

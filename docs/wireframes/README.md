@@ -27,7 +27,7 @@ Definen contenido y recorrido, no el aspecto final. Los pesos son inventados.
 - **Sumar a hoy** agrega el ejercicio pendiente a la sesión actual.
 
 ## Rutina
-- Se reordena arrastrando. En la Mac, la misma pantalla usa más ancho.
+- Se reordena con botones ↑ ↓: funcionan con el pulgar y con teclado. En la Mac, la misma pantalla usa más ancho.
 
 ## Timer
 Siempre visible durante el descanso, en Hoy y en Ejercicio. Al terminar cambia de color. No suena.

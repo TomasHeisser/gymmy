@@ -6,8 +6,8 @@ import { db } from '../../db/schema'
 import {
   buildTracks, buildWeeks, compareWeek, findStall, findTrend, isActive, ratedPoints, summarizeWeeks, type Track, type WeekMetrics,
 } from '../../domain/metrics'
-import { localDate, weekStart } from '../../domain/week'
-import { formatWeek, parseLocalDate } from '../../ui/format'
+import { localDate, parseLocalDate, weekStart } from '../../domain/week'
+import { formatWeek } from '../../ui/format'
 import { DataTable } from './DataTable'
 import { describeTrend, formatChange, formatDecimal, formatShortDate, formatWhole, gymOf, plural, trackName } from './labels'
 import { MuscleSets } from './MuscleSets'

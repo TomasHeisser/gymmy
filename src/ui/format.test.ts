@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import { parseRoute, paths } from '../app/route'
-import { formatClock, formatKg, formatWeek, formatWeekday, parseLocalDate, parseNumber } from './format'
+import { parseLocalDate } from '../domain/week'
+import { formatClock, formatKg, formatWeek, formatWeekday, parseNumber } from './format'
 
 it('acepta coma y punto decimal', () => {
   expect(parseNumber('17,5')).toBe(17.5)

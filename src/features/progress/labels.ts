@@ -1,25 +1,5 @@
 import type { Track, Trend, WorkoutStatus } from '../../domain/metrics'
-import type { Muscle } from '../../domain/types'
-import { parseLocalDate } from '../../ui/format'
-
-/** En orden anatómico: las filas no cambian de lugar entre una semana y otra. */
-export const MUSCLES: Record<Muscle, string> = {
-  chest: 'Pecho',
-  lats: 'Dorsales',
-  upper_back: 'Espalda alta',
-  front_delts: 'Deltoides anterior',
-  side_delts: 'Deltoides lateral',
-  rear_delts: 'Deltoides posterior',
-  biceps: 'Bíceps',
-  triceps: 'Tríceps',
-  forearms: 'Antebrazo',
-  quads: 'Cuádriceps',
-  hamstrings: 'Isquios',
-  glutes: 'Glúteos',
-  adductors: 'Aductores',
-  calves: 'Gemelos',
-  abs: 'Abdominales',
-}
+import { parseLocalDate } from '../../domain/week'
 
 export const STATUS_LABEL: Record<WorkoutStatus, string> = { normal: '', bad_day: 'Día malo', deload: 'Descarga' }
 

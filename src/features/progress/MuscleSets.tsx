@@ -1,7 +1,8 @@
 import type { compareWeek } from '../../domain/metrics'
 import type { Muscle } from '../../domain/types'
 import { DataTable } from './DataTable'
-import { formatDecimal, formatWhole, MUSCLES } from './labels'
+import { MUSCLES } from '../../ui/muscles'
+import { formatDecimal, formatWhole } from './labels'
 
 const ORDER = Object.keys(MUSCLES) as Muscle[]
 

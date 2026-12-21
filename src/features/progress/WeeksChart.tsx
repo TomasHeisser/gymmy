@@ -1,5 +1,6 @@
 import type { WeekMetrics } from '../../domain/metrics'
-import { formatWeek, parseLocalDate } from '../../ui/format'
+import { parseLocalDate } from '../../domain/week'
+import { formatWeek } from '../../ui/format'
 import { formatShortDate, formatWhole, plural } from './labels'
 
 interface Props {

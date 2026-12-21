@@ -5,12 +5,6 @@ const dayMonth = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long
 const weekday = new Intl.DateTimeFormat('es-AR', { weekday: 'long' })
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** AAAA-MM-DD como fecha local; `new Date(texto)` la tomaría en UTC. */
-export function parseLocalDate(text: string): Date {
-  const [year = 0, month = 1, day = 1] = text.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
 export const formatWeekday = (date: Date) => capitalize(weekday.format(date))
 
 export function formatWeek(monday: Date): string {
