@@ -1,0 +1,22 @@
+# Dependencias y build
+node_modules/
+dist/
+dev-dist/
+coverage/
+test-results/
+playwright-report/
+
+# Secretos: nunca se suben
+.env
+.env.*
+!.env.example
+
+# Datos personales (pesos, backups exportados)
+private/
+*.backup.json
+
+# Sistema y editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
