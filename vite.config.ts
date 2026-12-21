@@ -1,0 +1,34 @@
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import { VitePWA } from 'vite-plugin-pwa'
+import { defineConfig } from 'vitest/config'
+
+export default defineConfig({
+  // GitHub Pages publica en usuario.github.io/gymmy/, no en la raíz del dominio.
+  base: '/gymmy/',
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      // La versión nueva se instala sola y se usa la próxima vez que se abre la app.
+      registerType: 'autoUpdate',
+      includeAssets: ['apple-touch-icon.png'],
+      manifest: {
+        name: 'Gymmy',
+        short_name: 'Gymmy',
+        description: 'Rutinas y registro de entrenamientos',
+        lang: 'es',
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#111417',
+        theme_color: '#111417',
+        icons: [
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+    }),
+  ],
+  test: { include: ['src/**/*.test.ts'], passWithNoTests: true },
+})
