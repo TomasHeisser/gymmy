@@ -288,15 +288,16 @@ export interface WeekMetrics {
 
 /**
  * Una fila por semana, desde el primer registro hasta hoy, sin saltear las
- * vacías: una semana sin entrenar no deja registro, y omitirla inflaría la
- * adherencia. Se mide con el plan de la última semana conocida.
+ * vacías: omitirlas inflaría la adherencia. Si la semana vacía tiene registro
+ * (por ejemplo, porque su entrenamiento se movió a otra), se mide con su plan;
+ * si no dejó ninguno, con el de la última semana conocida.
  * La semana en curso usa `currentPlan`, porque su plan todavía puede cambiar.
  */
 export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan: PlanDay[] | null): WeekMetrics[] {
   const records = new Map(input.weeks.map((w) => [w.weekStart, w]))
   const workoutsByWeek = groupBy(input.workouts, (w) => w.weekStart)
   const catalog = new Map(input.exercises.map((e) => [e.id, e]))
-  const first = [...workoutsByWeek.keys()].sort()[0]
+  const first = [...workoutsByWeek.keys(), ...records.keys()].sort()[0]
   if (!first) return []
 
   const result: WeekMetrics[] = []
@@ -385,13 +386,14 @@ export function summarizeWeeks(weeks: WeekMetrics[]): WeeksSummary {
   }
 }
 
-/** Series por músculo en una semana y el promedio de hasta 4 semanas típicas anteriores. */
-export function musclesOf(weeks: WeekMetrics[], weekStart: string) {
+/** Una semana contra el promedio de hasta 4 semanas típicas anteriores. */
+export function compareWeek(weeks: WeekMetrics[], weekStart: string) {
   const week = weeks.find((w) => w.weekStart === weekStart)
   const before = weeks.filter((w) => w.weekStart < weekStart && isTypical(w)).slice(-4)
   const muscles = new Set([week, ...before].flatMap((w) => [...(w?.muscles.keys() ?? [])]))
   return {
     referenceWeeks: before.length,
+    averageVolumeKg: average(before.map((w) => w.volumeKg)),
     muscles: [...muscles]
       .map((muscle) => ({
         muscle,

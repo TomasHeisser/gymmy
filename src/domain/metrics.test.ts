@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays, bodyWeightOn, buildTracks, buildWeeks, compareProgress, type DoneWorkout, epley, findRecords, findStall, findTrend, isActive,
-  type MetricExercise, type MetricsInput, musclesOf, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekRecord,
+  type MetricExercise, type MetricsInput, compareWeek, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekRecord,
 } from './metrics'
 import type { SetType, SetValues } from './types'
 
@@ -231,6 +231,16 @@ describe('semanas', () => {
     expect(summarizeWeeks(weeks)).toEqual({ weeks: 4, emptyWeeks: 2, done: 2, planned: 8, averageVolumeKg: 1000, averageSets: 1 })
   })
 
+  it('una semana con plan y sin entrenamientos vale 0 con su propio plan, aunque sea la primera', () => {
+    const oneDay = plan(['day-0', 're-bench'])
+    const weeks = buildWeeks(input([benchDay(1), benchDay(3)], { weeks: [record(0), record(1), record(2, { plan: oneDay }), record(3)] }), '2026-02-02', null)
+    expect(weeks.slice(0, 4).map((w) => w.adherence)).toEqual([
+      { done: 0, planned: 2, isInferred: false }, { done: 1, planned: 2, isInferred: false },
+      { done: 0, planned: 1, isInferred: false }, { done: 1, planned: 2, isInferred: false },
+    ])
+    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 4, emptyWeeks: 2, done: 2, planned: 7, averageVolumeKg: 1000 })
+  })
+
   it('con entrenamientos pero sin registro no inventa un plan', () => {
     const weeks = buildWeeks(input([benchDay(0), benchDay(1)], { weeks: [record(0)] }), '2026-01-19', null)
     expect(weeks[1]).toMatchObject({ adherence: null, routineId: null })
@@ -246,8 +256,9 @@ describe('semanas', () => {
   it('compara los músculos con las semanas anteriores', () => {
     const three = workout(1, 0, { bench: [set(80, 10), set(80, 10), set(80, 10)] })
     const weeks = buildWeeks(input([benchDay(0), three, workout(2, 0, { press: [set(50, 10)] })]), '2026-01-19', null)
-    expect(musclesOf(weeks, '2026-01-19')).toEqual({
+    expect(compareWeek(weeks, '2026-01-19')).toEqual({
       referenceWeeks: 2,
+      averageVolumeKg: 1700, // (1000 + 2400) / 2
       muscles: [
         { muscle: 'chest', sets: 1, volumeKg: 500, averageSets: 2 }, // (1 + 3) / 2
         { muscle: 'triceps', sets: 0, volumeKg: 0, averageSets: 1 }, // (0,5 + 1,5) / 2
