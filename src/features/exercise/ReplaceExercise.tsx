@@ -9,7 +9,10 @@ export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onCl
   const [search, setSearch] = useState('')
   const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
   // Se abre desde el final de la pantalla.
-  useEffect(() => window.scrollTo(0, 0), [])
+  // Con llaves: en navegadores nuevos scrollTo devuelve una promesa, y React la tomaría como función de limpieza.
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
   if (!catalog) return null
 
   const original = state.replaced ?? state.exercise
