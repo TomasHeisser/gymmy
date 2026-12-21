@@ -47,6 +47,8 @@ export interface RoutineExercise extends Base {
   repsMax: number
   restSeconds: number | null
   initialWeightKg: number | null
+  /** Mismo valor = misma superserie, dentro de un día. `null` si va solo. */
+  supersetGroup: string | null
 }
 
 export interface TrainingWeek extends Base {
@@ -104,6 +106,32 @@ export interface Settings extends Base {
   keepScreenOn: boolean
 }
 
+export type Sex = 'male' | 'female'
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'high' | 'very_high'
+export type Goal = 'bulk' | 'maintain' | 'cut'
+
+/** Una sola fila, con id PROFILE_ID. */
+export interface Profile extends Base {
+  heightCm: number
+  birthDate: string
+  sex: Sex
+  activityLevel: ActivityLevel
+  goal: Goal
+}
+
+export const PROFILE_ID = 'profile'
+
+export interface BodyWeight extends Base {
+  date: string
+  weightKg: number
+}
+
+export interface BodyMeasurement extends Base {
+  date: string
+  type: string
+  valueCm: number
+}
+
 export class GymmyDb extends Dexie {
   gyms!: EntityTable<Gym, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
@@ -115,6 +143,9 @@ export class GymmyDb extends Dexie {
   sessionExercises!: EntityTable<SessionExercise, 'id'>
   sets!: EntityTable<WorkoutSet, 'id'>
   settings!: EntityTable<Settings, 'id'>
+  profile!: EntityTable<Profile, 'id'>
+  bodyWeights!: EntityTable<BodyWeight, 'id'>
+  bodyMeasurements!: EntityTable<BodyMeasurement, 'id'>
 
   constructor(name = 'gymmy') {
     super(name)
@@ -132,6 +163,9 @@ export class GymmyDb extends Dexie {
       sets: 'id, sessionExerciseId',
       settings: 'id',
     })
+    this.version(2)
+      .stores({ profile: 'id', bodyWeights: 'id, date', bodyMeasurements: 'id, date' })
+      .upgrade((tx) => tx.table('routineExercises').toCollection().modify({ supersetGroup: null }))
   }
 }
 

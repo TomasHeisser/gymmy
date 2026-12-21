@@ -1,6 +1,9 @@
 import { type ChangeEvent, useState } from 'react'
 import { exportBackup, FileError, type GymmyFile, importInitialWeights, parseFile, restoreBackup } from '../../db/backup'
 import { db } from '../../db/schema'
+import { paths } from '../../app/route'
+import { AccountSection } from '../account/AccountSection'
+import { ExportSection } from '../history/ExportSection'
 import { localDate } from '../../domain/week'
 
 export function DataScreen() {
@@ -59,7 +62,10 @@ export function DataScreen() {
 
   return (
     <>
-      <h1 className="mb-2 text-3xl font-bold">Datos</h1>
+      <h1 className="mb-4 text-3xl font-bold">Más</h1>
+      <a href={paths.body} className="mb-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 text-lg font-semibold">Peso y calorías <span aria-hidden className="text-suave">›</span></a>
+      <AccountSection />
+      <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.</p>
 
       <button onClick={() => void save()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Exportar backup</button>
@@ -80,6 +86,7 @@ export function DataScreen() {
         </div>
       )}
       <p role="status" className="mt-4">{message}</p>
+      <ExportSection />
     </>
   )
 }
