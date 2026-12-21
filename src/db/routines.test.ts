@@ -93,6 +93,7 @@ describe('rutinas', () => {
     expect(ids(copied).filter((id) => ids(source).includes(id))).toEqual([])
     expect(ids(copied)).toHaveLength(ids(source).length)
 
+    await activateRoutine(db, copy)
     const [first, second, third] = copied!.days[0]!.exercises
     expect(first!.supersetGroup).not.toBeNull()
     expect(first!.supersetGroup).toBe(second!.supersetGroup)
