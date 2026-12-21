@@ -161,6 +161,10 @@ describe('primer inicio de sesión', () => {
     await expect(run(phone, 1, server.remoteFor(eva), eva)).rejects.toMatchObject({ kind: 'not-allowed' })
     expect(await content(phone)).toEqual(before)
     expect((await getMeta(phone.state)).owner).toBeNull()
+
+    // Con datos de otra cuenta, tampoco se le ofrece reemplazarlos.
+    await run(phone, 2)
+    await expect(run(phone, 3, server.remoteFor(eva), eva)).rejects.toMatchObject({ kind: 'not-allowed' })
   })
 })
 

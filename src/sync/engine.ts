@@ -160,7 +160,11 @@ async function push(device: Device, remote: Remote, userId: string) {
 /** Baja, resuelve y sube. Se puede cortar en cualquier punto y volver a llamar. */
 export async function sync(device: Device, remote: Remote, userId: string, now: () => Date = () => new Date()): Promise<SyncResult> {
   const { owner } = await getMeta(device.state)
-  if (owner !== null && owner !== userId) return { status: 'other-account' }
+  if (owner !== null && owner !== userId) {
+    // Falla si la cuenta no está autorizada: no hay que ofrecerle borrar los datos de otro.
+    await remote.pull(userId, Number.MAX_SAFE_INTEGER, 1)
+    return { status: 'other-account' }
+  }
   if ((await scan(device)).restored) return { status: 'restored' }
 
   let rejected: string[] = []
