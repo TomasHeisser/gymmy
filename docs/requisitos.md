@@ -1,0 +1,150 @@
+# Requisitos
+
+Qué tiene que hacer Gymmy y qué queda afuera. El *cómo* está en el modelo de datos y en los ADRs.
+
+## Objetivo
+
+Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qué toca hoy y permita registrarlo casi sin escribir. Con esos registros se calcula después el progreso.
+
+**Usuarios:** una persona al principio; más adelante, amigos autorizados. Cada uno ve solo sus datos.
+
+**Dispositivos:** iPhone (prioridad) y Mac.
+
+## Glosario
+
+| Término | Significado |
+|---|---|
+| **Rutina** | Plantilla con días ordenados. Solo una está activa |
+| **Día** | Parte de una rutina, con nombre libre: Lower, Upper, Pierna… |
+| **Prescripción** | Lo planeado para un ejercicio: `3x 6-10`, descanso 3:00 |
+| **Sesión** | Un entrenamiento realizado en una fecha |
+| **Serie efectiva** | Serie de trabajo. Cuenta para las métricas |
+| **Drop** | Serie que sigue a otra sin descanso y con menos peso |
+| **Semana** | De lunes a domingo |
+| **Pendiente** | Ejercicio de un día ya empezado o salteado esta semana, sin hacer |
+| **Omitido** | Pendiente que no se hizo antes de que terminara la semana |
+| **Descarga** | Semana con menos exigencia a propósito |
+
+## Requisitos funcionales
+
+### Rutinas y catálogo
+
+| ID | Requisito | Fase |
+|---|---|---|
+| RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa | 1 |
+| RF-02 | Agregar, renombrar y reordenar días y ejercicios | 1 |
+| RF-03 | Definir por ejercicio: series, rango de reps y descanso | 1 |
+| RF-04 | Usar un catálogo de ejercicios compartido entre rutinas | 1 |
+| RF-05 | Guardar por ejercicio: equipo, músculos, si es unilateral, si usa dos mancuernas, incremento de peso y nota fija | 1 |
+| RF-06 | Traer una rutina inicial (Lower, Upper, Pierna, Empuje, Tirón) e importar pesos iniciales desde un archivo privado | 1 |
+| RF-07 | Asociar cada rutina a un gimnasio | 1 |
+| RF-08 | Agrupar ejercicios en superseries | 5 |
+
+### Entrenamiento
+
+| ID | Requisito | Fase |
+|---|---|---|
+| RF-10 | Abrir en el día que toca, con la opción de elegir otro | 1 |
+| RF-11 | Ver la lista del día con series y reps; al entrar a un ejercicio, el detalle de cada serie | 1 |
+| RF-12 | Prellenar peso y reps con la última vez (reglas abajo) | 1 |
+| RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
+| RF-14 | Cambiar el peso con −/+ (2,5 kg por defecto) o escribiéndolo; aplicar un cambio a todas las series | 1 |
+| RF-15 | Agregar series de calentamiento y drops en el momento, aunque no estén planeados | 1 |
+| RF-16 | Iniciar un timer de descanso al confirmar una serie. **Solo visual, sin sonido** | 1 |
+| RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
+| RF-18 | Opción para mantener la pantalla encendida | 1 |
+| RF-19 | Finalizar la sesión con un botón y registrar su duración | 1 |
+| RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana | 1 |
+| RF-21 | Editar sesiones pasadas | 1 |
+| RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
+| RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
+| RF-24 | Avisar el fin del descanso con una notificación silenciosa cuando se está en otra app | 2 |
+| RF-25 | Proponer una reducción durante la semana de descarga | 5 |
+| RF-26 | Reemplazar un ejercicio solo por hoy | 5 |
+
+### Datos y cuenta
+
+| ID | Requisito | Fase |
+|---|---|---|
+| RF-30 | Exportar e importar todos los datos en JSON | 1 |
+| RF-31 | Entrar con Google; solo mails autorizados | 2 |
+| RF-32 | Sincronizar iPhone y Mac | 2 |
+| RF-33 | Exportar a PDF y a Google Sheets | 5 |
+
+### Métricas y cuerpo
+
+| ID | Requisito | Fase |
+|---|---|---|
+| RF-40 | Progresión por ejercicio, con 1RM estimado y récords personales | 3 |
+| RF-41 | Volumen por sesión, semana y músculo | 3 |
+| RF-42 | Series semanales por músculo | 3 |
+| RF-43 | Adherencia: días entrenados contra planeados | 3 |
+| RF-44 | Aviso de estancamiento | 3 |
+| RF-45 | Comparación entre rutinas | 3 |
+| RF-50 | Registrar peso corporal y ver el promedio semanal | 4 |
+| RF-51 | Calcular un objetivo de calorías según peso, altura, edad, sexo, actividad y meta | 4 |
+| RF-52 | Medidas corporales opcionales | 4 |
+
+## Reglas de negocio
+
+**RN-01 · Prellenado.** Se usa el primer caso que tenga datos:
+
+1. la última sesión normal con ese mismo ejercicio en ese mismo día de la rutina;
+2. la última sesión normal con ese ejercicio en cualquier otro día o rutina;
+3. el peso inicial cargado en la rutina, con el mínimo del rango de reps;
+4. vacío.
+
+Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
+
+**RN-02 · Gimnasios.** El historial de máquinas, Smith y poleas se separa por gimnasio. El de barra libre, mancuernas y peso corporal se comparte. En un gimnasio nuevo, el peso del otro se muestra solo como referencia.
+
+**RN-03 · El equipo define el ejercicio.** Press plano con barra, con mancuernas y en Smith son tres ejercicios distintos.
+
+**RN-04 · Subir peso.** Se sugiere cuando las dos primeras series efectivas llegan al máximo del rango con el mismo peso. Al aceptar, las reps vuelven al mínimo del rango. Ejemplo con `3x 8-12`: 13-12-10 sugiere subir; 12-11-10, no.
+
+**RN-05 · Qué peso se anota.**
+
+| Caso | Se anota |
+|---|---|
+| Mancuernas | El peso de **una** |
+| Barra | El total, con la barra incluida |
+| Máquina con discos | El total de discos |
+| Unilateral | Peso y reps **por lado** |
+| Peso corporal | Solo el lastre; 0 si no hay |
+
+**RN-06 · Volumen.** `peso × reps`, por 2 si usa dos mancuernas y por 2 si es unilateral. Solo cuentan series efectivas y drops confirmados.
+
+**RN-07 · Series por músculo.** El primario suma 1 y cada secundario 0,5. Un drop no suma otra serie.
+
+**RN-08 · Día que toca.** El siguiente al último entrenado esta semana. Si no queda ninguno, el primero sin hacer. El lunes vuelve a empezar.
+
+**RN-09 · Pendientes.** Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía. Al terminar la semana, lo que falta pasa a omitido.
+
+**RN-10 · Cierre automático.** Una sesión sin actividad por 3 horas se cierra con la hora de la última serie. Si no tiene series, se descarta.
+
+**RN-11 · Estancamiento.** Tres sesiones normales seguidas sin superar el mejor 1RM estimado anterior.
+
+**RN-12 · Historial intacto.** Editar o borrar una rutina no cambia nada de lo ya registrado.
+
+## Requisitos no funcionales
+
+| ID | Requisito |
+|---|---|
+| RNF-01 | Todo el entrenamiento funciona sin conexión |
+| RNF-02 | Desde que se abre la app hasta registrar una serie: 2 toques como máximo |
+| RNF-03 | Cada cambio se guarda al instante; no existe un botón "Guardar" durante el entrenamiento |
+| RNF-04 | Botones de 44 × 44 px como mínimo, al alcance del pulgar |
+| RNF-05 | Modo oscuro |
+| RNF-06 | Interfaz en español; acepta coma y punto decimal |
+| RNF-07 | Costo de operación: USD 0 |
+| RNF-08 | Ningún secreto ni dato personal en el repositorio |
+| RNF-09 | Las reglas de negocio tienen tests unitarios |
+
+## Fuera de alcance
+
+Registro de comidas, integración con Apple Health, edición simultánea del mismo dato y app nativa.
+
+## A definir más adelante
+
+- Cuánto reduce la descarga (RF-25).
+- Ícono e identidad visual definitiva.
