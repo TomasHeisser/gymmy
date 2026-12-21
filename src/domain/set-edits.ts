@@ -24,8 +24,13 @@ export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: s
   })
 }
 
+/** Una serie confirmada no puede quedar sin peso o sin reps: ese cambio se ignora. */
 export function editSet<T extends EditableSet>(sets: T[], index: number, patch: Partial<Pick<SetValues, 'weightKg' | 'reps'>>): T[] {
-  return sets.map((s, i) => (i === index ? { ...s, ...patch } : s))
+  return sets.map((s, i) => {
+    if (i !== index) return s
+    const edited = { ...s, ...patch }
+    return s.completedAt !== null && !canConfirm(edited) ? s : edited
+  })
 }
 
 /** Suma o resta a las efectivas sin confirmar. Nunca baja de 0. */
@@ -60,7 +65,7 @@ export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
 }
 
 /** Después de confirmar: hay descanso salvo que siga un drop, que va sin pausa. */
-export function needsRest(sets: EditableSet[], index: number): boolean {
+export function needsRest(sets: Pick<EditableSet, 'type' | 'completedAt'>[], index: number): boolean {
   const next = sets[index + 1]
   return !(next?.type === 'drop' && next.completedAt === null)
 }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { addDrop, addWarmup, applySuggestion, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applySuggestion, editSet, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -18,6 +18,17 @@ it('no confirma sin peso o sin reps', () => {
 })
 
 it('acepta 0 kg: peso corporal sin lastre', () => expect(toggleSet([set(0, 8)], 0, AT)[0]?.completedAt).toBe(AT))
+
+it('una serie confirmada se corrige, pero no se vacía', () => {
+  const done = [set(60, 10, AT)]
+  expect(editSet(done, 0, { weightKg: 65 })[0]?.weightKg).toBe(65)
+  expect(editSet(done, 0, { weightKg: null })).toEqual(done)
+  expect(editSet(done, 0, { reps: null })).toEqual(done)
+  expect(editSet(done, 0, { reps: 0 })).toEqual(done)
+})
+
+it('una serie sin confirmar se puede vaciar', () =>
+  expect(editSet([set(60, 10)], 0, { weightKg: null })[0]).toMatchObject({ weightKg: null, reps: 10 }))
 
 it('la primera vez copia los valores a las series vacías, sin pisar las cargadas', () => {
   const r = toggleSet([set(60, 10), set(null, null), set(55, 9)], 0, AT)
