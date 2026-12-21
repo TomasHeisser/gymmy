@@ -126,6 +126,12 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-12 · Historial intacto.** Editar o borrar una rutina no cambia nada de lo ya registrado.
 
+**RN-13 · Superseries.** Se pasa de un ejercicio al otro sin descanso; al completar la vuelta se descansa el mayor tiempo del bloque. Si tienen distinta cantidad de series, las que sobran se hacen seguidas, con descanso.
+
+**RN-14 · Reemplazo por hoy.** Completa el lugar del ejercicio planeado, pero usa y suma al historial del que se hizo. No se puede cambiar con series confirmadas.
+
+**RN-15 · Descarga.** Se propone un 10 % menos de peso, redondeado al incremento del ejercicio, con las mismas series y reps. Nunca se aplica sola.
+
 ## Requisitos no funcionales
 
 | ID | Requisito |
@@ -146,5 +152,4 @@ Registro de comidas, integración con Apple Health, edición simultánea del mis
 
 ## A definir más adelante
 
-- Cuánto reduce la descarga (RF-25).
 - Ícono e identidad visual definitiva.

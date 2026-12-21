@@ -1,7 +1,6 @@
 import { canConfirm } from '../domain/set-edits'
 import type { SetValues } from '../domain/types'
-import { localDate, weekStart } from '../domain/week'
-import { parseLocalDate } from '../ui/format'
+import { localDate, parseLocalDate, weekStart } from '../domain/week'
 import { alive, byPosition, type GymmyDb, newRow, type Session, type SessionExercise, type WorkoutSet } from './schema'
 
 export interface PastSet extends SetValues {

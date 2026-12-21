@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { paths } from '../../app/route'
 import { getWorkouts, type PastWorkout } from '../../db/history'
 import { db } from '../../db/schema'
-import { formatDay, formatWeek, parseLocalDate } from '../../ui/format'
+import { parseLocalDate } from '../../domain/week'
+import { formatDay, formatWeek } from '../../ui/format'
 import { Tags } from './Tags'
 
 export function HistoryScreen() {

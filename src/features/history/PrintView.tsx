@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import type { PastWorkout } from '../../db/history'
 import { workoutTags } from '../../domain/export'
 import type { SetValues } from '../../domain/types'
-import { formatKg, parseLocalDate } from '../../ui/format'
+import { parseLocalDate } from '../../domain/week'
+import { formatKg } from '../../ui/format'
 import './print.css'
 
 const longDate = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })

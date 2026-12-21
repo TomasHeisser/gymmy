@@ -1,6 +1,5 @@
 import type { ActivityLevel, Goal, Profile, Sex } from '../db/schema'
-import { parseLocalDate } from '../ui/format'
-import { localDate, weekStart } from './week'
+import { localDate, parseLocalDate, weekStart } from './week'
 
 /**
  * Peso corporal y objetivo de calorías (RF-50 y RF-51).

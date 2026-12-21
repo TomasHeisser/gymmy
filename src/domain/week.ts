@@ -55,3 +55,9 @@ export function pendingExercises(
     .filter((e) => !doneRoutineExerciseIds.has(e.id))
     .map((e) => e.id)
 }
+
+/** AAAA-MM-DD como fecha local; `new Date(texto)` la tomaría en UTC. */
+export function parseLocalDate(text: string): Date {
+  const [year = 0, month = 1, day = 1] = text.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}

@@ -1,4 +1,5 @@
-import { formatKg, parseLocalDate } from '../../ui/format'
+import { parseLocalDate } from '../../domain/week'
+import { formatKg } from '../../ui/format'
 
 const shortDate = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'short' })
 const longDate = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', year: 'numeric' })

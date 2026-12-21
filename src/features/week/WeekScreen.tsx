@@ -3,9 +3,9 @@ import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { addPending, getWeek, type WeekView } from '../../db/week'
 import { changeSessionDay, removeFromSession, setDeload } from '../../db/workouts'
-import { weekStart } from '../../domain/week'
+import { parseLocalDate, weekStart } from '../../domain/week'
 import { Switch } from '../../ui/Switch'
-import { formatPlan, formatWeek, formatWeekday, parseLocalDate } from '../../ui/format'
+import { formatPlan, formatWeek, formatWeekday } from '../../ui/format'
 
 interface Props {
   now: Date
