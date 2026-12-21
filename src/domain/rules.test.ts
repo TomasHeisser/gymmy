@@ -36,6 +36,8 @@ describe('RN-08 · día que toca', () => {
   it('sigue después del último entrenado', () => expect(nextDay(days, [w('lower', 21)])).toBe('upper'))
   it('después de saltear un día, no vuelve atrás enseguida', () => expect(nextDay(days, [w('upper', 21)])).toBe('pierna'))
   it('al final ofrece el que se salteó', () => expect(nextDay(days, [w('upper', 21), w('pierna', 22)])).toBe('lower'))
+  it('no ofrece un día salteado si ya se recuperaron todos sus ejercicios', () =>
+    expect(nextDay(days, [w('upper', 21), w('pierna', 22)], new Set(['lower-1', 'lower-2']))).toBeNull())
   it('con todo hecho no toca ninguno', () =>
     expect(nextDay(days, [w('lower', 21), w('upper', 22), w('pierna', 23)])).toBeNull())
 })

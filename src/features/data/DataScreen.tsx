@@ -1,5 +1,4 @@
 import { type ChangeEvent, useState } from 'react'
-import { paths } from '../../app/route'
 import { exportBackup, FileError, type GymmyFile, importInitialWeights, parseFile, restoreBackup } from '../../db/backup'
 import { db } from '../../db/schema'
 import { localDate } from '../../domain/week'
@@ -60,8 +59,7 @@ export function DataScreen() {
 
   return (
     <>
-      <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
-      <h1 className="mb-2 text-2xl font-bold">Datos</h1>
+      <h1 className="mb-2 text-3xl font-bold">Datos</h1>
       <p className="mb-5 text-suave">Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.</p>
 
       <button onClick={() => void save()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Exportar backup</button>

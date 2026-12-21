@@ -1,0 +1,68 @@
+import 'fake-indexeddb/auto'
+import { beforeEach, expect, it } from 'vitest'
+import { GymmyDb } from './schema'
+import { seedIfEmpty } from './seed'
+import { getToday } from './today'
+import { addPending, getWeek } from './week'
+import { changeSessionDay, changeSets, finishSession, removeFromSession } from './workouts'
+
+const monday = new Date(2026, 11, 21, 18)
+const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
+const ADDUCTOR = 'seed-day-1-adductor'
+let db: GymmyDb
+
+const train = (id: string, at: Date) =>
+  changeSets(db, id, (sets) => sets.map((s) => ({ ...s, weightKg: 50, reps: 10, completedAt: at.toISOString() })), at)
+
+/** Lunes: Lower completo, menos Aductores. */
+beforeEach(async () => {
+  db = new GymmyDb(`test-${crypto.randomUUID()}`)
+  await seedIfEmpty(db, monday)
+  const lower = await db.routineExercises.where({ routineDayId: 'seed-day-1' }).primaryKeys()
+  for (const id of lower) if (id !== ADDUCTOR) await train(id, monday)
+  await finishSession(db, after(1))
+})
+
+it('muestra lo que faltó y el día que toca', async () => {
+  const week = await getWeek(db, after(24))
+  expect(week?.days.map((d) => d.status)).toEqual(['trained', 'next', 'upcoming', 'upcoming', 'upcoming'])
+  expect(week?.days[0]).toMatchObject({ trainedOn: '2026-12-21', missing: 1 })
+  expect(week?.pending).toMatchObject([{ id: ADDUCTOR, dayName: 'Lower', addedToday: false }])
+})
+
+it('recuperar un pendiente completa su día original con la fecha real', async () => {
+  const tuesday = after(24)
+  await addPending(db, ADDUCTOR, null, tuesday)
+  expect(await getToday(db, null, tuesday)).toMatchObject({ day: { name: 'Upper' }, recovered: [{ id: ADDUCTOR, dayName: 'Lower', done: 0 }] })
+  await train(ADDUCTOR, tuesday)
+  await finishSession(db, after(25))
+
+  const week = await getWeek(db, after(26))
+  expect(week?.days[0]).toMatchObject({ name: 'Lower', missing: 0 })
+  expect(week?.pending.map((p) => p.dayName)).not.toContain('Lower')
+  const row = await db.sessionExercises.filter((r) => r.routineExerciseId === ADDUCTOR).first()
+  expect(await db.sessions.get(row!.sessionId)).toMatchObject({ date: '2026-12-22', dayName: 'Upper' })
+})
+
+it('se puede sacar un pendiente sumado por error', async () => {
+  await addPending(db, ADDUCTOR, null, after(24))
+  await removeFromSession(db, ADDUCTOR, after(24))
+  expect((await getToday(db, null, after(24)))?.recovered).toEqual([])
+  expect((await getWeek(db, after(24)))?.pending[0]?.addedToday).toBe(false)
+})
+
+it('cambiar de día antes de empezar conserva el pendiente sumado', async () => {
+  await addPending(db, ADDUCTOR, null, after(24))
+  await changeSessionDay(db, 'seed-day-4', after(24))
+  expect(await getToday(db, null, after(24))).toMatchObject({ day: { name: 'Empuje' }, recovered: [{ id: ADDUCTOR }] })
+})
+
+it('no cambia de día con series hechas', async () => {
+  await train('seed-day-2-tRow', after(24))
+  await changeSessionDay(db, 'seed-day-4', after(24))
+  expect((await getToday(db, null, after(24)))?.day?.name).toBe('Upper')
+})
+
+it('el lunes siguiente no quedan pendientes', async () => {
+  expect((await getWeek(db, after(7 * 24)))?.pending).toEqual([])
+})

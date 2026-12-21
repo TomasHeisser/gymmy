@@ -23,9 +23,15 @@ export function weekStart(date: Date): string {
   return localDate(new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday))
 }
 
-/** RN-08: día que toca. `null` si ya se hicieron todos. */
-export function nextDay(days: PlannedDay[], workouts: DayWorkout[]): string | null {
+/**
+ * RN-08: día que toca. `null` si ya se hicieron todos. Un día cuenta como hecho
+ * si se entrenó o si se recuperaron todos sus ejercicios en otros días (RN-09).
+ */
+export function nextDay(days: PlannedDay[], workouts: DayWorkout[], doneRoutineExerciseIds = new Set<string>()): string | null {
   const done = new Set(workouts.map((w) => w.routineDayId))
+  for (const day of days) {
+    if (day.exercises.length > 0 && day.exercises.every((e) => doneRoutineExerciseIds.has(e.id))) done.add(day.id)
+  }
   const last = workouts.toSorted((a, b) => a.startedAt.localeCompare(b.startedAt)).at(-1)
   const lastIndex = days.findIndex((d) => d.id === last?.routineDayId)
   const next = days.slice(lastIndex + 1).find((d) => !done.has(d.id))

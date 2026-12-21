@@ -3,11 +3,13 @@ import { useRoute } from './app/route'
 import { db } from './db/schema'
 import { seedIfEmpty } from './db/seed'
 import { closeStaleSession } from './db/workouts'
+import { Tabs } from './app/Tabs'
 import { DataScreen } from './features/data/DataScreen'
 import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
+import { WeekScreen } from './features/week/WeekScreen'
 
 export function App() {
   const route = useRoute()
@@ -35,11 +37,15 @@ export function App() {
 
   if (!ready) return null
   return (
-    <main className="mx-auto max-w-xl px-4 pb-32 pt-[calc(env(safe-area-inset-top)+1rem)]">
+    <main className="mx-auto max-w-xl px-4 pb-48 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {route.name === 'today' && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
       {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
       {route.name === 'data' && <DataScreen />}
-      <RestBar />
+      {route.name === 'week' && <WeekScreen now={now} onSelectDay={setSelectedDayId} selectedDayId={selectedDayId} />}
+      <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
+        <RestBar />
+        {route.name !== 'exercise' && <Tabs current={route.name} />}
+      </div>
     </main>
   )
 }

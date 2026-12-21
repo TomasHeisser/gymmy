@@ -1,0 +1,92 @@
+import { nextDay, pendingExercises, weekStart } from '../domain/week'
+import { alive, type GymmyDb } from './schema'
+import { changeSets, getActiveRoutine, getOpenSession, startSession } from './workouts'
+
+/** Datos de la semana que comparten las pantallas Hoy y Semana. */
+export async function loadWeek(db: GymmyDb, now: Date) {
+  const active = await getActiveRoutine(db)
+  if (!active) return undefined
+
+  const sessions = await db.sessions.where({ weekStart: weekStart(now) }).filter(alive).toArray()
+  const open = await getOpenSession(db)
+  // Un entrenamiento que empezó el domingo a la noche sigue abierto el lunes.
+  if (open && !sessions.some((s) => s.id === open.id)) sessions.push(open)
+
+  const rows = await db.sessionExercises.where('sessionId').anyOf(sessions.map((s) => s.id)).filter(alive).toArray()
+  const sets = await db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).filter((s) => alive(s) && s.completedAt !== null).toArray()
+
+  /** Series efectivas hechas en la semana, por ejercicio de la rutina. */
+  const done = new Map<string, number>()
+  const withSets = new Set<string>()
+  for (const set of sets) {
+    const row = rows.find((r) => r.id === set.sessionExerciseId)!
+    withSets.add(row.sessionId)
+    if (set.type === 'working' && row.routineExerciseId) done.set(row.routineExerciseId, (done.get(row.routineExerciseId) ?? 0) + 1)
+  }
+  const trained = sessions.filter((s) => withSets.has(s.id))
+
+  return {
+    active,
+    open,
+    openRows: rows.filter((r) => r.sessionId === open?.id),
+    inProgress: open !== undefined && withSets.has(open.id),
+    trained,
+    done,
+    nextDayId: nextDay(active.days, trained, new Set(done.keys())),
+    names: new Map((await db.exercises.toArray()).map((e) => [e.id, e.name])),
+  }
+}
+
+export type DayStatus = 'in_progress' | 'trained' | 'recovered' | 'next' | 'skipped' | 'upcoming'
+
+export interface WeekView {
+  inProgress: boolean
+  days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number }[]
+  pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; addedToday: boolean }[]
+}
+
+export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView | undefined> {
+  const week = await loadWeek(db, now)
+  if (!week) return undefined
+  const { active, open, inProgress, trained, done, nextDayId } = week
+  const furthest = active.days.findLastIndex((d) => trained.some((s) => s.routineDayId === d.id))
+  const pendingIds = new Set(pendingExercises(active.days, trained, new Set(done.keys())))
+  const added = new Set(week.openRows.map((r) => r.routineExerciseId))
+
+  return {
+    inProgress,
+    days: active.days.map((day, i) => {
+      const session = trained.filter((s) => s.routineDayId === day.id).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
+      const missing = day.exercises.filter((e) => !done.has(e.id)).length
+      const status: DayStatus =
+        inProgress && open?.routineDayId === day.id ? 'in_progress'
+        : session ? 'trained'
+        : missing === 0 ? 'recovered'
+        : day.id === nextDayId ? 'next'
+        : i < furthest ? 'skipped'
+        : 'upcoming'
+      return { id: day.id, name: day.name, status, trainedOn: session?.date ?? null, plannedWeekday: day.plannedWeekday, missing }
+    }),
+    pending: active.days
+      // Lo del día en curso ya se ve en Hoy.
+      .filter((day) => !(inProgress && open?.routineDayId === day.id))
+      .flatMap((day) => day.exercises.filter((e) => pendingIds.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax }) => ({
+        id, sets, repsMin, repsMax, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
+      }))),
+  }
+}
+
+/**
+ * RN-09: suma un pendiente al entrenamiento de hoy. Conserva su
+ * `routineExerciseId`, y por eso completa el día al que pertenecía.
+ */
+export async function addPending(db: GymmyDb, routineExerciseId: string, dayId: string | null, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    if (!(await getOpenSession(db))) {
+      const day = await db.routineDays.get(dayId ?? (await loadWeek(db, now))?.nextDayId ?? '')
+      // Sin día por delante, changeSets abre el entrenamiento en el día original.
+      if (day) await startSession(db, day, now)
+    }
+    await changeSets(db, routineExerciseId, (sets) => sets, now)
+  })
+}
