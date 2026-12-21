@@ -1,6 +1,4 @@
-# gym-tracker
-
-> Nombre provisorio.
+# Gymmy
 
 App web instalable (PWA) para armar rutinas de gimnasio y registrar pesos y repeticiones, pensada para usarse con una mano entre serie y serie y sin depender de la señal.
 
