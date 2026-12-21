@@ -10,6 +10,7 @@ import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
 import { WeekScreen } from './features/week/WeekScreen'
+import { startCloud } from './sync/start'
 
 // Se descargan aparte para que Hoy abra rápido. El service worker igual las guarda para usar sin conexión.
 const HistoryScreen = lazy(() => import('./features/history/HistoryScreen').then((m) => ({ default: m.HistoryScreen })))
@@ -43,6 +44,10 @@ export function App() {
     document.addEventListener('visibilitychange', onVisible)
     return () => document.removeEventListener('visibilitychange', onVisible)
   }, [])
+
+  useEffect(() => {
+    if (ready) void startCloud()
+  }, [ready])
 
   if (!ready) return null
   return (

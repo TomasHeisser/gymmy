@@ -4,6 +4,7 @@ import { db } from '../../db/schema'
 import { paths } from '../../app/route'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
+import { isCloudConfigured } from '../../sync/start'
 import { localDate } from '../../domain/week'
 import { saveFile } from '../../ui/save-file'
 
@@ -55,7 +56,7 @@ export function DataScreen() {
       <a href={paths.body} className="mb-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 text-lg font-semibold">Peso y calorías <span aria-hidden className="text-suave">›</span></a>
       <AccountSection />
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
-      <p className="mb-5 text-suave">Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.</p>
+      <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>
 
       <button onClick={() => void save()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Exportar backup</button>
       <label className="mt-3 grid h-12 w-full cursor-pointer place-items-center rounded-xl border border-linea bg-panel font-semibold focus-within:border-acento">
