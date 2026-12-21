@@ -2,45 +2,69 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
-import { changeSets, clearRest, getActiveRoutine, getExercise, getOpenSession, startRest, type ExerciseState, type SetState } from '../../db/workouts'
+import {
+  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, replaceExercise, setCompleted,
+  type SetState, type Superset,
+} from '../../db/workouts'
+import { applyDeload, suggestDeload } from '../../domain/deload'
 import { suggestWeight } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, needsRest, shiftWeights, toggleSet } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, shiftWeights } from '../../domain/set-edits'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
+import { ReplaceExercise } from './ReplaceExercise'
+import { SupersetNav } from './SupersetNav'
 
 const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
 
 export function ExerciseScreen({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
-    const [state, active, open] = await Promise.all([getExercise(db, id), getActiveRoutine(db), getOpenSession(db)])
+    const [state, active, open, superset, isDeload] = await Promise.all([
+      getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db),
+    ])
     const isRecovered = open !== undefined && open.routineDayId !== state?.day.id
-    const siblings = isRecovered ? [] : active?.days.find((d) => d.id === state?.day.id)?.exercises ?? []
-    const names = await db.exercises.bulkGet(siblings.map((s) => s.exerciseId))
+    // Los de la misma superserie tienen su propio botón: anterior y siguiente saltan el bloque.
+    const inBlock = (other: string) => other !== id && superset?.members.some((m) => m.id === other)
+    const siblings = isRecovered ? [] : active?.days.find((d) => d.id === state?.day.id)?.exercises.filter((e) => !inBlock(e.id)) ?? []
+    const rows = open ? await getSessionExercises(db, [open.id]) : []
+    const names = await db.exercises.bulkGet(siblings.map((s) => rows.find((r) => r.routineExerciseId === s.id)?.exerciseId ?? s.exerciseId))
     const index = siblings.findIndex((s) => s.id === id)
     const link = (i: number) => (siblings[i] ? { id: siblings[i].id, name: names[i]?.name ?? '' } : null)
-    return { state, isRecovered, previous: link(index - 1), next: link(index + 1) }
+    return { state, superset, isDeload, isRecovered, previous: link(index - 1), next: link(index + 1) }
   }, [id])
+  const [isReplacing, setIsReplacing] = useState(false)
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
-  const { state, isRecovered, previous, next } = data
+  const { state, superset, isDeload, isRecovered, previous, next } = data
+  const isStarted = state.sets.some((s) => s.completedAt !== null)
+  if (isReplacing && !isStarted) return <ReplaceExercise state={state} onClose={() => setIsReplacing(false)} />
 
   return (
     <>
-      <Header state={state} isRecovered={isRecovered} />
-      <Sets state={state} />
+      <Header state={state} superset={superset} isRecovered={isRecovered} isStarted={isStarted} />
+      <Sets state={state} superset={superset} isDeload={isDeload} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
       </nav>
+      {!isStarted && (
+        <button onClick={() => setIsReplacing(true)} className="mt-4 min-h-11 w-full text-suave underline underline-offset-4">Reemplazar solo por hoy</button>
+      )}
     </>
   )
 }
 
-function Header({ state, isRecovered }: { state: ExerciseState; isRecovered: boolean }) {
+interface HeaderProps {
+  state: ExerciseState
+  superset: Superset | null
+  isRecovered: boolean
+  isStarted: boolean
+}
+
+function Header({ state, superset, isRecovered, isStarted }: HeaderProps) {
   const [showNotes, setShowNotes] = useState(false)
-  const { exercise, planned, day, restSeconds } = state
+  const { exercise, replaced, planned, day, restSeconds } = state
   return (
     <header className="mb-4">
       <div className="flex justify-between">
@@ -49,10 +73,19 @@ function Header({ state, isRecovered }: { state: ExerciseState; isRecovered: boo
       </div>
       <h1 className="text-2xl font-bold leading-tight">{exercise.name}</h1>
       <p className="text-suave">
-        {formatPlan(planned)}{exercise.isUnilateral && ' por lado'}{isRecovered && ` · de ${day.name}`} · descanso {formatClock(restSeconds)}
+        {formatPlan(planned)}{exercise.isUnilateral && ' por lado'}{isRecovered && ` · de ${day.name}`} · descanso {formatClock(superset?.restSeconds ?? restSeconds)}{superset && ' por vuelta'}
       </p>
+      {replaced && (
+        <p className="flex min-h-11 items-center justify-between gap-3 text-suave">
+          <span>Hoy, en lugar de {replaced.name}</span>
+          {!isStarted && (
+            <button onClick={() => void replaceExercise(db, planned.id, replaced.id)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Deshacer</button>
+          )}
+        </p>
+      )}
       {showNotes && (
         <textarea
+          key={exercise.id}
           aria-label="Notas del ejercicio"
           defaultValue={exercise.notes}
           placeholder="Por ejemplo: asiento en 4, agarre neutro"
@@ -65,22 +98,17 @@ function Header({ state, isRecovered }: { state: ExerciseState; isRecovered: boo
   )
 }
 
-function Sets({ state }: { state: ExerciseState }) {
-  const { planned, exercise, prefill, sets, restSeconds } = state
+function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: Superset | null; isDeload: boolean }) {
+  const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
   const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, edit)
 
-  async function toggle(index: number, wasDone: boolean) {
-    await changeSets(db, planned.id, (s) => toggleSet(s, index, new Date().toISOString()))
-    if (wasDone) return
-    if (needsRest(sets, index)) await startRest(db, restSeconds)
-    else await clearRest(db)
-  }
-
-  const suggestion = suggestWeight(prefill.previous, planned, step)
+  // En una descarga no tiene sentido proponer subir.
+  const suggestion = isDeload ? null : suggestWeight(prefill.previous, planned, step)
   const open = sets.filter((s) => s.type === 'working' && s.completedAt === null)
   const untouched = open.length > 0 && open.length === sets.filter((s) => s.type === 'working').length
   const showSuggestion = suggestion !== null && untouched && open.some((s) => (s.weightKg ?? 0) < suggestion)
+  const deloadTo = isDeload && untouched ? suggestDeload(sets, prefill.sets, step) : null
   const current = sets.findIndex((s) => s.completedAt === null)
   const canShift = open.some((s) => s.weightKg !== null)
   const button = 'h-12 rounded-xl border border-linea bg-panel font-semibold disabled:opacity-40'
@@ -94,6 +122,15 @@ function Sets({ state }: { state: ExerciseState }) {
         >
           <span>Llegaste a {planned.repsMax} reps</span>
           <span className="font-semibold text-acento">Subir a {formatKg(suggestion)}</span>
+        </button>
+      )}
+      {deloadTo !== null && (
+        <button
+          onClick={() => change((s) => applyDeload(s, prefill.sets, step))}
+          className="mb-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-acento/15 px-4 text-left"
+        >
+          <span>Semana de descarga</span>
+          <span className="font-semibold text-acento">Bajar a {formatKg(deloadTo)}</span>
         </button>
       )}
       {prefill.otherGymWeightKg !== null && (
@@ -130,7 +167,7 @@ function Sets({ state }: { state: ExerciseState }) {
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
                 aria-pressed={done}
                 disabled={!done && !canConfirm(set)}
-                onClick={() => void toggle(i, done)}
+                onClick={() => void setCompleted(db, planned.id, i, !done)}
                 className="grid size-12 place-items-center disabled:opacity-40"
               >
                 <Check on={done} />
@@ -139,6 +176,7 @@ function Sets({ state }: { state: ExerciseState }) {
           )
         })}
       </ol>
+      {superset && <SupersetNav superset={superset} currentId={planned.id} />}
       {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: cargá la primera serie y las demás se completan solas.</p>}
 
       <p className="mb-2 mt-5 text-sm text-suave">Series sin confirmar</p>

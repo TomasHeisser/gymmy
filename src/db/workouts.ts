@@ -1,8 +1,10 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
+import { needsRest, toggleSet } from '../domain/set-edits'
+import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
-import { alive, byPosition, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise, type Session, type TrainingWeek, type WorkoutSet } from './schema'
+import { alive, byPosition, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise, type Session, type SessionExercise, type TrainingWeek, type WorkoutSet } from './schema'
 import { SETTINGS_ID } from './seed'
 
 /** Una serie en pantalla. Sin `id` si todavía es solo una propuesta del prellenado. */
@@ -13,7 +15,10 @@ export interface SetState extends SetValues {
 
 export interface ExerciseState {
   planned: RoutineExercise
+  /** El que se hace hoy: el planeado o su reemplazo. */
   exercise: Exercise
+  /** El planeado, si hoy se reemplazó por otro (RF-26). */
+  replaced: Exercise | null
   day: RoutineDay
   restSeconds: number
   prefill: Prefill
@@ -72,23 +77,50 @@ const getSets = async (db: GymmyDb, sessionExerciseId: string): Promise<WorkoutS
 export async function getExercise(db: GymmyDb, routineExerciseId: string): Promise<ExerciseState | undefined> {
   const planned = await db.routineExercises.get(routineExerciseId)
   if (!planned) return undefined
-  const [exercise, day] = await Promise.all([db.exercises.get(planned.exerciseId), db.routineDays.get(planned.routineDayId)])
+  const current = await getSessionExercise(db, await getOpenSession(db), routineExerciseId)
+  const exerciseId = current?.exerciseId ?? planned.exerciseId
+  const isReplaced = exerciseId !== planned.exerciseId
+  const [exercise, original, day] = await Promise.all([
+    db.exercises.get(exerciseId), db.exercises.get(planned.exerciseId), db.routineDays.get(planned.routineDayId),
+  ])
   const routine = day && (await db.routines.get(day.routineId))
   if (!exercise || !day || !routine) return undefined
 
   const filled = prefill({
     ...planned,
+    exerciseId,
+    // El peso inicial es del planeado: para el reemplazo no sirve ni de referencia.
+    initialWeightKg: isReplaced ? null : planned.initialWeightKg,
     routineExerciseId,
     equipment: exercise.equipment,
     gymId: routine.gymId,
     history: await getHistory(db, exercise.id),
   })
-  const current = await getSessionExercise(db, await getOpenSession(db), routineExerciseId)
   const sets: SetState[] = current
     ? (await getSets(db, current.id)).map(({ id, type, weightKg, reps, completedAt }) => ({ id, type, weightKg, reps, completedAt }))
     : filled.sets.map((s) => ({ ...s, id: null, completedAt: null }))
 
-  return { planned, exercise, day, restSeconds: planned.restSeconds ?? exercise.defaultRestSeconds, prefill: filled, sets }
+  return {
+    planned, exercise, day, sets,
+    replaced: isReplaced ? original ?? null : null,
+    restSeconds: planned.restSeconds ?? exercise.defaultRestSeconds,
+    prefill: filled,
+  }
+}
+
+/** Fila del ejercicio en el entrenamiento abierto. Crea la fila y el entrenamiento si no existen. */
+async function ensureSessionExercise(db: GymmyDb, state: ExerciseState, now: Date): Promise<SessionExercise> {
+  const session = (await getOpenSession(db)) ?? (await startSession(db, state.day, now))
+  const { id: routineExerciseId, exerciseId, sets, repsMin, repsMax } = state.planned
+  const existing = await getSessionExercise(db, session, routineExerciseId)
+  if (existing) return existing
+  const row: SessionExercise = {
+    ...newRow(now), sessionId: session.id, routineExerciseId, exerciseId, sets, repsMin, repsMax,
+    restSeconds: state.restSeconds,
+    position: await db.sessionExercises.where({ sessionId: session.id }).count(),
+  }
+  await db.sessionExercises.add(row)
+  return row
 }
 
 /**
@@ -105,18 +137,7 @@ export async function changeSets(
   await db.transaction('rw', db.tables, async () => {
     const state = await getExercise(db, routineExerciseId)
     if (!state) return
-    const session = (await getOpenSession(db)) ?? (await startSession(db, state.day, now))
-    let row = await getSessionExercise(db, session, routineExerciseId)
-    if (!row) {
-      const { exerciseId, sets, repsMin, repsMax } = state.planned
-      row = {
-        ...newRow(now), sessionId: session.id, routineExerciseId, exerciseId, sets, repsMin, repsMax,
-        restSeconds: state.restSeconds,
-        position: await db.sessionExercises.where({ sessionId: session.id }).count(),
-      }
-      await db.sessionExercises.add(row)
-    }
-
+    const row = await ensureSessionExercise(db, state, now)
     const before = await getSets(db, row.id)
     const after = change(state.sets)
     const at = now.toISOString()
@@ -129,6 +150,102 @@ export async function changeSets(
     })
     await db.sets.bulkPut([...removed, ...saved])
   })
+}
+
+export interface Superset {
+  members: (SupersetMember & { name: string })[]
+  /** A quién le toca ahora. `null` si ya se completaron todas las series. */
+  turnId: string | null
+  /** Descanso al completar la vuelta: el mayor del bloque. */
+  restSeconds: number
+}
+
+/**
+ * RF-08: la superserie de un ejercicio, con lo hecho hoy. `null` si va solo.
+ * Un pendiente recuperado (RN-09) solo se agrupa con los de su bloque que
+ * también se sumaron a este entrenamiento.
+ */
+export async function getSuperset(db: GymmyDb, routineExerciseId: string, now = new Date()): Promise<Superset | null> {
+  const planned = await db.routineExercises.get(routineExerciseId)
+  if (!planned || planned.supersetGroup === null) return null
+  const { routineDayId } = planned
+  const siblings = (await db.routineExercises.where({ routineDayId }).filter(alive).toArray()).sort(byPosition)
+  const block = toBlocks(siblings).find((b) => b.some((e) => e.id === routineExerciseId))
+  if (!block || block.length < 2) return null
+
+  const open = await getOpenSession(db)
+  const inSession = new Set(open ? (await getSessionExercises(db, [open.id])).map((r) => r.routineExerciseId) : [])
+  const isOtherDay = open !== undefined && open.routineDayId !== routineDayId
+  const recovered = isOtherDay ? new Set<string | null>() : await getRecovered(db, routineDayId, open?.weekStart ?? weekStart(now))
+  const today = block.filter((e) => e.id === routineExerciseId || inSession.has(e.id) || (!isOtherDay && !recovered.has(e.id)))
+  if (today.length < 2) return null
+
+  const states = await Promise.all(today.map((e) => getExercise(db, e.id)))
+  const members = states.flatMap((s) => (s ? [{ id: s.planned.id, name: s.exercise.name, restSeconds: s.restSeconds, sets: s.sets }] : []))
+  return { members, turnId: supersetTurn(members), restSeconds: Math.max(...members.map((m) => m.restSeconds)) }
+}
+
+/** Filas de uno o varios entrenamientos. */
+export const getSessionExercises = (db: GymmyDb, sessionIds: string[]) =>
+  db.sessionExercises.where('sessionId').anyOf(sessionIds).filter(alive).toArray()
+
+/** Ejercicios de un día que ya se hicieron esta semana dentro del entrenamiento de otro. */
+async function getRecovered(db: GymmyDb, routineDayId: string, week: string): Promise<Set<string | null>> {
+  const others = await db.sessions.where({ weekStart: week }).filter((s) => alive(s) && s.routineDayId !== routineDayId).primaryKeys()
+  const rows = await getSessionExercises(db, others)
+  const sets = await db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).filter((s) => alive(s) && s.completedAt !== null).toArray()
+  const withSets = new Set(sets.map((s) => s.sessionExerciseId))
+  return new Set(rows.filter((r) => withSets.has(r.id)).map((r) => r.routineExerciseId))
+}
+
+/**
+ * Confirma o desmarca una serie y, al confirmar, maneja el descanso. Recibe el
+ * estado buscado y no "alternar": un doble toque confirma una sola vez.
+ */
+export async function setCompleted(
+  db: GymmyDb, routineExerciseId: string, index: number, completed: boolean, now = new Date(),
+): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const isCompleted = async () => {
+      const set = (await getExercise(db, routineExerciseId))?.sets[index]
+      return set ? set.completedAt !== null : completed
+    }
+    if ((await isCompleted()) === completed) return
+    await changeSets(db, routineExerciseId, (sets) => toggleSet(sets, index, now.toISOString()), now)
+    // Sin peso o sin reps, la serie no se confirma.
+    if (!completed || !(await isCompleted())) return
+
+    const superset = await getSuperset(db, routineExerciseId, now)
+    const state = await getExercise(db, routineExerciseId)
+    const seconds = superset ? supersetRest(superset.members, routineExerciseId, index)
+      : state && needsRest(state.sets, index) ? state.restSeconds : 0
+    if (seconds > 0) await startRest(db, seconds, now)
+    else await clearRest(db, now)
+  })
+}
+
+/**
+ * RF-26: cambia el ejercicio solo en el entrenamiento de hoy. Conserva el
+ * `routineExerciseId`, y por eso completa lo planeado sin tocar la rutina.
+ * Con series hechas no hace nada. Para deshacer, se pasa el ejercicio planeado.
+ */
+export async function replaceExercise(db: GymmyDb, routineExerciseId: string, exerciseId: string, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const [state, exercise] = await Promise.all([getExercise(db, routineExerciseId), db.exercises.get(exerciseId)])
+    if (!state || !exercise || state.exercise.id === exerciseId || state.sets.some((s) => s.completedAt !== null)) return
+    const row = await ensureSessionExercise(db, state, now)
+    await db.sessionExercises.update(row.id, {
+      exerciseId, restSeconds: state.planned.restSeconds ?? exercise.defaultRestSeconds, updatedAt: now.toISOString(),
+    })
+    const fresh = await getExercise(db, routineExerciseId)
+    await changeSets(db, routineExerciseId, () => fresh!.prefill.sets.map((s) => ({ ...s, id: null, completedAt: null })), now)
+  })
+}
+
+/** Si el entrenamiento abierto, o el que se empiece ahora, cae en una semana de descarga. */
+export async function isDeloadWeek(db: GymmyDb, now = new Date()): Promise<boolean> {
+  const week = (await getOpenSession(db))?.weekStart ?? weekStart(now)
+  return (await db.trainingWeeks.where({ weekStart: week }).filter(alive).first())?.isDeload ?? false
 }
 
 /** Registro de la semana, con una copia del plan (ADR 0005). Lo crea si no existe. */

@@ -1,0 +1,62 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useEffect, useState } from 'react'
+import { alive, db, type Exercise } from '../../db/schema'
+import { type ExerciseState, replaceExercise } from '../../db/workouts'
+import { findReplacements } from '../../domain/replacements'
+
+/** RF-26: elegir otro ejercicio del catálogo, solo para hoy. */
+export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onClose: () => void }) {
+  const [search, setSearch] = useState('')
+  const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
+  // Se abre desde el final de la pantalla.
+  useEffect(() => window.scrollTo(0, 0), [])
+  if (!catalog) return null
+
+  const original = state.replaced ?? state.exercise
+  const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id), original, search)
+
+  async function choose(exercise: Exercise) {
+    await replaceExercise(db, state.planned.id, exercise.id)
+    onClose()
+  }
+
+  return (
+    <>
+      <header className="mb-4">
+        <button onClick={onClose} className="-ml-2 min-h-11 px-2 font-semibold text-acento">‹ Cancelar</button>
+        <h1 className="text-2xl font-bold leading-tight">Reemplazar {original.name}</h1>
+        <p className="text-suave">Solo por hoy. La rutina no cambia.</p>
+      </header>
+      <input
+        type="search"
+        aria-label="Buscar ejercicio"
+        placeholder="Buscar"
+        autoComplete="off"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="h-12 w-full rounded-xl border border-linea bg-panel px-4 text-base focus:border-acento focus:outline-none"
+      />
+      <Options title="Mismo músculo" exercises={sameMuscle} onChoose={choose} />
+      <Options title="Otros" exercises={others} onChoose={choose} />
+      {sameMuscle.length + others.length === 0 && <p className="mt-4 text-suave">No hay ejercicios con ese nombre.</p>}
+    </>
+  )
+}
+
+function Options({ title, exercises, onChoose }: { title: string; exercises: Exercise[]; onChoose: (e: Exercise) => Promise<void> }) {
+  if (exercises.length === 0) return null
+  return (
+    <section className="mt-5">
+      <h2 className="mb-2 text-xl font-bold">{title}</h2>
+      <ul className="space-y-2">
+        {exercises.map((e) => (
+          <li key={e.id}>
+            <button onClick={() => void onChoose(e)} className="min-h-12 w-full rounded-xl bg-panel px-4 py-2 text-left font-semibold active:bg-linea">
+              {e.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
