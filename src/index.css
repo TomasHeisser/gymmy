@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-fondo: #111417;
+  --color-panel: #1c2126;
+  --color-linea: #2c333a;
+  --color-texto: #f1f3f4;
+  --color-suave: #a3adb5;
+  --color-acento: #f5b83d;
+  --color-sobre-acento: #191200;
+  --color-ok: #6ccb8b;
+}
+
+html {
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  overscroll-behavior-y: none;
+}
+
+button,
+input {
+  /* Evita el zoom por doble toque entre serie y serie. */
+  touch-action: manipulation;
+}
