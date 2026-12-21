@@ -62,9 +62,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       )}
 
       {day ? (
-        <ul className="space-y-2">
-          {day.exercises.map((e) => <ExerciseLink key={e.id} exercise={e} />)}
-        </ul>
+        <ExerciseList exercises={day.exercises} />
       ) : (
         <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
       )}
@@ -72,9 +70,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       {recovered.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-2 text-xl font-bold">Recuperás hoy</h2>
-          <ul className="space-y-2">
-            {recovered.map((e) => <ExerciseLink key={e.id} exercise={e} from={e.dayName} />)}
-          </ul>
+          <ExerciseList exercises={recovered} />
         </section>
       )}
 
@@ -91,7 +87,30 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
 
 const isDone = (e: TodayExercise) => e.done >= e.sets
 
-function ExerciseLink({ exercise: e, from }: { exercise: TodayExercise; from?: string }) {
+/** `dayName` solo viene en los recuperados. */
+type ListedExercise = TodayExercise & { dayName?: string }
+
+function ExerciseList({ exercises }: { exercises: ListedExercise[] }) {
+  const blocks = new Map<string, ListedExercise[]>()
+  for (const e of exercises) {
+    const key = e.supersetId ?? e.id
+    blocks.set(key, [...(blocks.get(key) ?? []), e])
+  }
+  return (
+    <ul className="space-y-2">
+      {[...blocks].map(([key, block]) => block.length === 1
+        ? <ExerciseLink key={key} exercise={block[0]!} />
+        : (
+          <li key={key} className="rounded-xl border border-linea p-2">
+            <p className="mb-1 px-2 text-suave">Superserie</p>
+            <ul className="space-y-2">{block.map((e) => <ExerciseLink key={e.id} exercise={e} />)}</ul>
+          </li>
+        ))}
+    </ul>
+  )
+}
+
+function ExerciseLink({ exercise: e }: { exercise: ListedExercise }) {
   return (
     <li>
       <a
@@ -100,7 +119,7 @@ function ExerciseLink({ exercise: e, from }: { exercise: TodayExercise; from?: s
       >
         <span>
           <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
-          <span className="text-suave">{formatPlan(e)}{from && ` · de ${from}`}</span>
+          <span className="text-suave">{formatPlan(e)}{e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}</span>
         </span>
         {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></> : e.done > 0 && <span className="font-semibold text-acento">{e.done}/{e.sets}</span>}
       </a>
