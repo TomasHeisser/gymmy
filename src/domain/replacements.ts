@@ -1,3 +1,4 @@
+import { matchesSearch } from './routine-edits'
 import type { Muscle } from './types'
 
 interface Candidate {
@@ -6,13 +7,10 @@ interface Candidate {
   primaryMuscle: Muscle
 }
 
-const normalize = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
-
 /** RF-26: opciones para reemplazar un ejercicio, separadas por si trabajan el mismo músculo primario. */
 export function findReplacements<T extends Candidate>(catalog: T[], original: Candidate, search: string) {
-  const words = normalize(search).split(/\s+/)
   const found = catalog
-    .filter((e) => e.id !== original.id && words.every((w) => normalize(e.name).includes(w)))
+    .filter((e) => e.id !== original.id && matchesSearch(e.name, search))
     .sort((a, b) => a.name.localeCompare(b.name, 'es'))
   return {
     sameMuscle: found.filter((e) => e.primaryMuscle === original.primaryMuscle),

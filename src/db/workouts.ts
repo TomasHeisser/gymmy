@@ -1,5 +1,6 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
+import { toPlan } from '../domain/routine-edits'
 import { needsRest, toggleSet } from '../domain/set-edits'
 import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
@@ -32,7 +33,7 @@ export async function getOpenSession(db: GymmyDb): Promise<Session | undefined> 
 export async function getActiveRoutine(db: GymmyDb) {
   const settings = await db.settings.get(SETTINGS_ID)
   const routine = settings && (await db.routines.get(settings.activeRoutineId))
-  if (!routine) return undefined
+  if (!routine || !alive(routine)) return undefined
   const days = (await db.routineDays.where({ routineId: routine.id }).filter(alive).toArray()).sort(byPosition)
   const all = await db.routineExercises.where('routineDayId').anyOf(days.map((d) => d.id)).filter(alive).toArray()
   return {
@@ -76,7 +77,7 @@ const getSets = async (db: GymmyDb, sessionExerciseId: string): Promise<WorkoutS
 /** Lo que se ve al entrar a un ejercicio: lo ya cargado hoy o, si no hay nada, el prellenado. */
 export async function getExercise(db: GymmyDb, routineExerciseId: string): Promise<ExerciseState | undefined> {
   const planned = await db.routineExercises.get(routineExerciseId)
-  if (!planned) return undefined
+  if (!planned || !alive(planned)) return undefined
   const current = await getSessionExercise(db, await getOpenSession(db), routineExerciseId)
   const exerciseId = current?.exerciseId ?? planned.exerciseId
   const isReplaced = exerciseId !== planned.exerciseId
@@ -84,7 +85,9 @@ export async function getExercise(db: GymmyDb, routineExerciseId: string): Promi
     db.exercises.get(exerciseId), db.exercises.get(planned.exerciseId), db.routineDays.get(planned.routineDayId),
   ])
   const routine = day && (await db.routines.get(day.routineId))
-  if (!exercise || !day || !routine) return undefined
+  // Fuera de la rutina activa, el entrenamiento quedaría abierto sin verse en Hoy.
+  const settings = await db.settings.get(SETTINGS_ID)
+  if (!exercise || !day || !alive(day) || !routine || routine.id !== settings?.activeRoutineId) return undefined
 
   const filled = prefill({
     ...planned,
@@ -256,10 +259,7 @@ async function ensureWeek(db: GymmyDb, now: Date): Promise<TrainingWeek | undefi
   if (!active) return undefined
   const week: TrainingWeek = {
     ...newRow(now), weekStart: weekStart(now), routineId: active.routine.id, isDeload: false,
-    plan: active.days.map((d) => ({
-      dayId: d.id, dayName: d.name,
-      exercises: d.exercises.map(({ id, exerciseId, sets, repsMin, repsMax }) => ({ routineExerciseId: id, exerciseId, sets, repsMin, repsMax })),
-    })),
+    plan: toPlan(active.days),
   }
   await db.trainingWeeks.add(week)
   return week
