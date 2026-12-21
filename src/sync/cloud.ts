@@ -1,7 +1,7 @@
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
-import Dexie from 'dexie'
 import { db } from '../db/schema'
 import { chooseRestore, countPending, resetDevice, sync } from './engine'
+import { onLocalChange } from './local-changes'
 import { RemoteError } from './remote'
 import { createScheduler, type Outcome } from './scheduler'
 import { type AuthCallback, STORAGE_KEY } from './start'
@@ -70,10 +70,7 @@ export function createCloud(url: string, publishableKey: string) {
   function listen() {
     if (listening) return
     listening = true
-    // Dexie avisa cada escritura, venga de la pantalla que venga.
-    Dexie.on('storagemutated', (parts) => {
-      if (Object.keys(parts).some((part) => part.startsWith(`idb://${db.name}/`))) scheduler.changed()
-    })
+    onLocalChange(db, () => scheduler.changed())
     const ifSignedIn = (action: () => void) => () => {
       if (getStatus().phase === 'signed-in') action()
     }
