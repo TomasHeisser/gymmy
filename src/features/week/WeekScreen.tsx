@@ -2,8 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { addPending, getWeek, type WeekView } from '../../db/week'
-import { changeSessionDay, removeFromSession } from '../../db/workouts'
+import { changeSessionDay, removeFromSession, setDeload } from '../../db/workouts'
 import { weekStart } from '../../domain/week'
+import { Switch } from '../../ui/Switch'
 import { formatPlan, formatWeek, formatWeekday, parseLocalDate } from '../../ui/format'
 
 interface Props {
@@ -73,6 +74,15 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
           <p className="mt-3 text-suave">Lo que no recuperes antes del domingo queda como omitido.</p>
         </section>
       )}
+
+      <div className="mt-6">
+        <Switch
+          label="Semana de descarga"
+          hint="La semana que viene no trae estos pesos"
+          on={week.isDeload}
+          onChange={(on) => void setDeload(db, on)}
+        />
+      </div>
     </>
   )
 }

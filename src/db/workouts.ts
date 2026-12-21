@@ -2,7 +2,7 @@ import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
-import { alive, byPosition, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise, type Session, type WorkoutSet } from './schema'
+import { alive, byPosition, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise, type Session, type TrainingWeek, type WorkoutSet } from './schema'
 import { SETTINGS_ID } from './seed'
 
 /** Una serie en pantalla. Sin `id` si todavía es solo una propuesta del prellenado. */
@@ -131,21 +131,42 @@ export async function changeSets(
   })
 }
 
-export async function startSession(db: GymmyDb, day: RoutineDay, now: Date): Promise<Session> {
+/** Registro de la semana, con una copia del plan (ADR 0005). Lo crea si no existe. */
+async function ensureWeek(db: GymmyDb, now: Date): Promise<TrainingWeek | undefined> {
+  const existing = await db.trainingWeeks.where({ weekStart: weekStart(now) }).filter(alive).first()
+  if (existing) return existing
   const active = await getActiveRoutine(db)
-  const routine = await db.routines.get(day.routineId)
-  const week = weekStart(now)
-  if (active && !(await db.trainingWeeks.where({ weekStart: week }).first())) {
-    await db.trainingWeeks.add({
-      ...newRow(now), weekStart: week, routineId: active.routine.id, isDeload: false,
-      plan: active.days.map((d) => ({
-        dayId: d.id, dayName: d.name,
-        exercises: d.exercises.map(({ id, exerciseId, sets, repsMin, repsMax }) => ({ routineExerciseId: id, exerciseId, sets, repsMin, repsMax })),
-      })),
-    })
+  if (!active) return undefined
+  const week: TrainingWeek = {
+    ...newRow(now), weekStart: weekStart(now), routineId: active.routine.id, isDeload: false,
+    plan: active.days.map((d) => ({
+      dayId: d.id, dayName: d.name,
+      exercises: d.exercises.map(({ id, exerciseId, sets, repsMin, repsMax }) => ({ routineExerciseId: id, exerciseId, sets, repsMin, repsMax })),
+    })),
   }
+  await db.trainingWeeks.add(week)
+  return week
+}
+
+/** RF-22: el prellenado y el progreso ignoran las semanas de descarga. */
+export async function setDeload(db: GymmyDb, isDeload: boolean, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const week = await ensureWeek(db, now)
+    if (week) await db.trainingWeeks.update(week.id, { isDeload, updatedAt: now.toISOString() })
+  })
+}
+
+/** RF-22: igual que la descarga, pero para el entrenamiento abierto. */
+export async function setBadDay(db: GymmyDb, isBadDay: boolean, now = new Date()): Promise<void> {
+  const session = await getOpenSession(db)
+  if (session) await db.sessions.update(session.id, { isBadDay, updatedAt: now.toISOString() })
+}
+
+export async function startSession(db: GymmyDb, day: RoutineDay, now: Date): Promise<Session> {
+  const routine = await db.routines.get(day.routineId)
+  await ensureWeek(db, now)
   const session: Session = {
-    ...newRow(now), weekStart: week, date: localDate(now), gymId: routine!.gymId, routineDayId: day.id, dayName: day.name,
+    ...newRow(now), weekStart: weekStart(now), date: localDate(now), gymId: routine!.gymId, routineDayId: day.id, dayName: day.name,
     startedAt: now.toISOString(), finishedAt: null, isBadDay: false, restStartedAt: null, restEndsAt: null, notes: '',
   }
   await db.sessions.add(session)
