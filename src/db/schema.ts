@@ -1,0 +1,145 @@
+import Dexie, { type EntityTable } from 'dexie'
+import type { Equipment, Muscle, SetType } from '../domain/types'
+
+/** Campos comunes que necesita la sincronización (ADR 0003). */
+export interface Base {
+  id: string
+  createdAt: string
+  updatedAt: string
+  /** Borrado lógico: el borrado también tiene que llegar al otro dispositivo. */
+  deletedAt: string | null
+}
+
+export interface Gym extends Base {
+  name: string
+}
+
+export interface Exercise extends Base {
+  name: string
+  equipment: Equipment
+  primaryMuscle: Muscle
+  secondaryMuscles: Muscle[]
+  isUnilateral: boolean
+  usesTwoDumbbells: boolean
+  weightStepKg: number
+  defaultRestSeconds: number
+  notes: string
+}
+
+export interface Routine extends Base {
+  name: string
+  gymId: string
+}
+
+export interface RoutineDay extends Base {
+  routineId: string
+  name: string
+  position: number
+  plannedWeekday: number | null
+}
+
+export interface RoutineExercise extends Base {
+  routineDayId: string
+  exerciseId: string
+  position: number
+  sets: number
+  repsMin: number
+  repsMax: number
+  restSeconds: number | null
+  initialWeightKg: number | null
+}
+
+export interface TrainingWeek extends Base {
+  weekStart: string
+  routineId: string
+  isDeload: boolean
+  plan: { dayId: string; dayName: string; exercises: PlanCopy[] }[]
+}
+
+export interface PlanCopy {
+  routineExerciseId: string
+  exerciseId: string
+  sets: number
+  repsMin: number
+  repsMax: number
+}
+
+export interface Session extends Base {
+  weekStart: string
+  date: string
+  gymId: string
+  routineDayId: string
+  dayName: string
+  startedAt: string
+  finishedAt: string | null
+  isBadDay: boolean
+  /** Hora de fin del descanso, no segundos restantes (ADR 0001). */
+  restEndsAt: string | null
+  notes: string
+}
+
+export interface SessionExercise extends Base {
+  sessionId: string
+  exerciseId: string
+  routineExerciseId: string | null
+  position: number
+  sets: number
+  repsMin: number
+  repsMax: number
+  restSeconds: number
+}
+
+export interface WorkoutSet extends Base {
+  sessionExerciseId: string
+  position: number
+  type: SetType
+  weightKg: number | null
+  reps: number | null
+  completedAt: string | null
+}
+
+export interface Settings extends Base {
+  activeRoutineId: string
+  keepScreenOn: boolean
+}
+
+export class GymmyDb extends Dexie {
+  gyms!: EntityTable<Gym, 'id'>
+  exercises!: EntityTable<Exercise, 'id'>
+  routines!: EntityTable<Routine, 'id'>
+  routineDays!: EntityTable<RoutineDay, 'id'>
+  routineExercises!: EntityTable<RoutineExercise, 'id'>
+  trainingWeeks!: EntityTable<TrainingWeek, 'id'>
+  sessions!: EntityTable<Session, 'id'>
+  sessionExercises!: EntityTable<SessionExercise, 'id'>
+  sets!: EntityTable<WorkoutSet, 'id'>
+  settings!: EntityTable<Settings, 'id'>
+
+  constructor(name = 'gymmy') {
+    super(name)
+    // Solo se declaran los índices, no todos los campos.
+    // Para cambiar esto se agrega version(2); version(1) no se edita.
+    this.version(1).stores({
+      gyms: 'id',
+      exercises: 'id',
+      routines: 'id',
+      routineDays: 'id, routineId',
+      routineExercises: 'id, routineDayId',
+      trainingWeeks: 'id, weekStart',
+      sessions: 'id, weekStart, startedAt',
+      sessionExercises: 'id, sessionId, exerciseId',
+      sets: 'id, sessionExerciseId',
+      settings: 'id',
+    })
+  }
+}
+
+export const db = new GymmyDb()
+
+export function newRow(now: Date, id: string = crypto.randomUUID()): Base {
+  const at = now.toISOString()
+  return { id, createdAt: at, updatedAt: at, deletedAt: null }
+}
+
+export const alive = (row: Base) => row.deletedAt === null
+export const byPosition = (a: { position: number }, b: { position: number }) => a.position - b.position
