@@ -19,9 +19,13 @@ export function WeightSection({ weights, now }: { weights: BodyWeight[]; now: Da
 
   return (
     <section>
-      <div ref={form} className="scroll-mt-16">
-        {/* La clave reinicia el formulario al cambiar de fecha. */}
-        <WeightForm key={selected} weights={weights} date={selected} today={today} onChangeDate={setDate} />
+      <div ref={form} className="scroll-mt-16 rounded-xl bg-panel p-4">
+        {/* La clave reinicia el peso al cambiar de fecha. La fecha queda afuera para no perder el foco. */}
+        <WeightForm key={selected} weights={weights} date={selected} isToday={selected === today} />
+        <div className="grid grid-cols-[1fr_auto] items-end gap-3">
+          <DateField label="Fecha" value={selected} max={today} onChange={(d) => setDate(d === today ? null : d)} />
+          {selected !== today && <button onClick={() => setDate(null)} className={secondaryButton}>Hoy</button>}
+        </div>
       </div>
       {weights.length > 0 && (
         <>
@@ -43,18 +47,16 @@ export function WeightSection({ weights, now }: { weights: BodyWeight[]; now: Da
 interface FormProps {
   weights: BodyWeight[]
   date: string
-  today: string
-  onChangeDate: (date: string | null) => void
+  isToday: boolean
 }
 
-function WeightForm({ weights, date, today, onChangeDate }: FormProps) {
+function WeightForm({ weights, date, isToday }: FormProps) {
   const saved = weights.find((w) => w.date === date)?.weightKg
   const closest = saved ?? weights.findLast((w) => w.date < date)?.weightKg ?? weights[0]?.weightKg ?? null
   // `undefined` mientras no se tocó: así sigue mostrando lo guardado.
   const [draft, setDraft] = useState<number | null | undefined>(undefined)
   const [message, setMessage] = useState('')
   const value = draft === undefined ? closest : draft
-  const isToday = date === today
 
   function change(next: number | null) {
     setDraft(next)
@@ -79,7 +81,7 @@ function WeightForm({ weights, date, today, onChangeDate }: FormProps) {
   const stepButton = 'h-12 rounded-xl border border-linea text-2xl font-semibold disabled:opacity-40'
 
   return (
-    <div className="rounded-xl bg-panel p-4">
+    <>
       <h2 className="text-xl font-bold">{isToday ? 'Peso de hoy' : `Peso del ${formatLongDate(date)}`}</h2>
       <p className="mb-3 text-suave">Pesate siempre en el mismo momento, mejor en ayunas.</p>
       <div className="grid grid-cols-[3.5rem_1fr_3.5rem] gap-2">
@@ -89,11 +91,7 @@ function WeightForm({ weights, date, today, onChangeDate }: FormProps) {
       </div>
       <button onClick={() => void save()} className={`mt-3 w-full ${primaryButton}`}>{saved === undefined ? 'Guardar' : 'Corregir'}</button>
       <p role="status" className="mt-2 min-h-6">{message}</p>
-      <div className="grid grid-cols-[1fr_auto] items-end gap-3">
-        <DateField label="Fecha" value={date} max={today} onChange={(d) => d !== '' && d <= today && onChangeDate(d === today ? null : d)} />
-        {!isToday && <button onClick={() => onChangeDate(null)} className={secondaryButton}>Hoy</button>}
-      </div>
-    </div>
+    </>
   )
 }
 

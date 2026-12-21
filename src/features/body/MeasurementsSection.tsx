@@ -67,7 +67,6 @@ function MeasurementForm({ measurement: { type, latest }, today, onClose }: Form
 
   async function save() {
     if (!inRange(value, { min, max })) return setError(`Ingresá una medida entre ${min} y ${max} cm.`)
-    if (date === '' || date > today) return setError('Revisá la fecha.')
     try {
       await saveMeasurement(db, type, date, value)
       onClose()
