@@ -1,4 +1,5 @@
 import { isGymSpecific } from './prefill'
+import { toBlocks } from './supersets'
 import type { Equipment, Muscle, Prescription, SetType } from './types'
 
 /** Una edición que no se puede hacer, con un mensaje pensado para mostrar. */
@@ -89,17 +90,6 @@ interface Grouped {
 
 export const isLinked = (a: Grouped | undefined, b: Grouped | undefined): boolean =>
   a !== undefined && b !== undefined && a.supersetGroup !== null && a.supersetGroup === b.supersetGroup
-
-/** Una superserie o un ejercicio suelto. */
-function toBlocks<T extends Grouped>(items: T[]): T[][] {
-  const blocks: T[][] = []
-  for (const item of items) {
-    const block = blocks.at(-1)
-    if (block && isLinked(block[0], item)) block.push(item)
-    else blocks.push([item])
-  }
-  return blocks
-}
 
 /** Disuelve los grupos de uno solo y los pedazos de un grupo partido. */
 export function tidyGroups<T extends Grouped>(items: T[]): T[] {

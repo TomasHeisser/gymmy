@@ -35,7 +35,9 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
   if (!week) return undefined
   const { active, open, openRows, inProgress, trained, done, names } = week
 
-  const dayId = open?.routineDayId ?? selectedDayId ?? week.nextDayId
+  // El día elegido pudo borrarse, o ser de una rutina que ya no está activa.
+  const selected = active.days.find((d) => d.id === selectedDayId)?.id
+  const dayId = open?.routineDayId ?? selected ?? week.nextDayId
   const day = active.days.find((d) => d.id === dayId)
   const supersets = new Map(active.days.flatMap((d) => toBlocks(d.exercises))
     .filter((block) => block.length > 1).flatMap((block) => block.map((e) => [e.id, block[0]!.id])))

@@ -4,13 +4,15 @@ import { changeSets, getActiveRoutine, getOpenSession, startSession } from './wo
 
 /** Datos de la semana que comparten las pantallas Hoy y Semana. */
 export async function loadWeek(db: GymmyDb, now: Date) {
-  const active = await getActiveRoutine(db)
-  if (!active) return undefined
+  const routine = await getActiveRoutine(db)
+  if (!routine) return undefined
 
   const sessions = await db.sessions.where({ weekStart: weekStart(now) }).filter(alive).toArray()
   const open = await getOpenSession(db)
   // Un entrenamiento que empezó el domingo a la noche sigue abierto el lunes.
   if (open && !sessions.some((s) => s.id === open.id)) sessions.push(open)
+  // Un día sin ejercicios no se puede entrenar: nunca le toca.
+  const active = { ...routine, days: routine.days.filter((d) => d.exercises.length > 0 || d.id === open?.routineDayId) }
 
   const rows = await db.sessionExercises.where('sessionId').anyOf(sessions.map((s) => s.id)).filter(alive).toArray()
   const sets = await db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).filter((s) => alive(s) && s.completedAt !== null).toArray()
@@ -88,7 +90,9 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
 export async function addPending(db: GymmyDb, routineExerciseId: string, dayId: string | null, now = new Date()): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     if (!(await getOpenSession(db))) {
-      const day = await db.routineDays.get(dayId ?? (await loadWeek(db, now))?.nextDayId ?? '')
+      const week = await loadWeek(db, now)
+      const find = (id: string | null) => week?.active.days.find((d) => d.id === id)
+      const day = find(dayId) ?? find(week?.nextDayId ?? null)
       // Sin día por delante, changeSets abre el entrenamiento en el día original.
       if (day) await startSession(db, day, now)
     }

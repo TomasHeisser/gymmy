@@ -74,7 +74,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
         </section>
       )}
 
-      {inProgress && day && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
+      {inProgress && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
       <div className="mt-6 space-y-2">
         {inProgress && (
           <Switch label="Día malo" hint="La próxima vez no trae estos pesos" on={isBadDay} onChange={(on) => void setBadDay(db, on)} />

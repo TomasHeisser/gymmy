@@ -315,3 +315,42 @@ describe('catálogo y gimnasios', () => {
     expect((await getRoutines(db))[0]?.gymName).toBe('Barrio')
   })
 })
+
+describe('Hoy y Semana después de editar la rutina', () => {
+  it('si el día elegido se borró, vuelve al que toca', async () => {
+    const [first, second] = await dayIds(SEED)
+    await deleteDay(db, second!, monday)
+    expect((await getToday(db, second!, monday))?.day?.id).toBe(first)
+  })
+
+  it('sumar un pendiente con el día elegido borrado empieza el que toca', async () => {
+    const [, second, third] = await dayIds(SEED)
+    await train(HACK, monday)
+    await finishSession(db, monday)
+    await deleteDay(db, second!, tuesday)
+    await addPending(db, RDL, second!, tuesday)
+    expect((await getOpenSession(db))?.routineDayId).toBe(third)
+  })
+
+  it('un ejercicio quitado o de una rutina inactiva no se puede entrenar', async () => {
+    await removePlanned(db, HACK, monday)
+    expect(await getExercise(db, HACK)).toBeUndefined()
+    await train(HACK, monday)
+    expect(await getOpenSession(db)).toBeUndefined()
+
+    const copy = await duplicateRoutine(db, SEED, monday)
+    const [exercise] = await exercisesOf(copy)
+    expect(await getExercise(db, exercise!.id)).toBeUndefined()
+    await activateRoutine(db, copy, monday)
+    expect(await getExercise(db, exercise!.id)).toBeDefined()
+    expect(await getExercise(db, RDL)).toBeUndefined()
+  })
+
+  it('un día sin ejercicios nunca es el que toca', async () => {
+    const empty = await addDay(db, SEED, 'Vacío', monday)
+    for (let i = 0; i < 5; i++) await moveDay(db, empty, -1, monday)
+    expect((await dayIds(SEED))[0]).toBe(empty)
+    expect((await getToday(db, null, monday))?.day?.id).not.toBe(empty)
+    expect((await getWeek(db, monday))?.days.some((d) => d.id === empty)).toBe(false)
+  })
+})
