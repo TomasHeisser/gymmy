@@ -62,7 +62,7 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
         inProgress && open?.routineDayId === day.id ? 'in_progress'
         : session ? 'trained'
         : missing === 0 ? 'recovered'
-        : day.id === nextDayId ? 'next'
+        : !inProgress && day.id === nextDayId ? 'next'
         : i < furthest ? 'skipped'
         : 'upcoming'
       return { id: day.id, name: day.name, status, trainedOn: session?.date ?? null, plannedWeekday: day.plannedWeekday, missing }

@@ -63,6 +63,11 @@ it('no cambia de día con series hechas', async () => {
   expect((await getToday(db, null, after(24)))?.day?.name).toBe('Upper')
 })
 
+it('con un entrenamiento en curso no señala otro día', async () => {
+  await train('seed-day-2-tRow', after(24))
+  expect((await getWeek(db, after(24)))?.days.map((d) => d.status)).toEqual(['trained', 'in_progress', 'upcoming', 'upcoming', 'upcoming'])
+})
+
 it('el lunes siguiente no quedan pendientes', async () => {
   expect((await getWeek(db, after(7 * 24)))?.pending).toEqual([])
 })
