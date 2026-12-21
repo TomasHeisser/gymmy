@@ -4,10 +4,11 @@ interface Props {
   summary: string
   head: string[]
   rows: { key: string; cells: ReactNode[] }[]
+  note?: string
 }
 
 /** Los mismos datos del gráfico, para leerlos exactos o con un lector de pantalla. */
-export function DataTable({ summary, head, rows }: Props) {
+export function DataTable({ summary, head, rows, note }: Props) {
   return (
     <details className="mt-2">
       <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-acento">{summary}</summary>
@@ -23,6 +24,7 @@ export function DataTable({ summary, head, rows }: Props) {
           ))}
         </tbody>
       </table>
+      {note && <p className="mt-2 text-[0.9375rem] text-suave">{note}</p>}
     </details>
   )
 }
