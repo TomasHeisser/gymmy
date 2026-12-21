@@ -76,7 +76,7 @@ export async function seedIfEmpty(db: GymmyDb, now = new Date()): Promise<void> 
       list.map(([key, sets, repsMin, repsMax], i) => ({
         ...newRow(now, `seed-day-${d + 1}-${key}`),
         routineDayId: `seed-day-${d + 1}`, exerciseId: `seed-ex-${key}`, position: i,
-        sets, repsMin, repsMax, restSeconds: null, initialWeightKg: null,
+        sets, repsMin, repsMax, restSeconds: null, initialWeightKg: null, supersetGroup: null,
       })),
     )
 

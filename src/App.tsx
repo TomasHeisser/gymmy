@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { useRoute } from './app/route'
 import { db } from './db/schema'
 import { seedIfEmpty } from './db/seed'
@@ -10,6 +10,15 @@ import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
 import { WeekScreen } from './features/week/WeekScreen'
+
+// Se descargan aparte para que Hoy abra rápido. El service worker igual las guarda para usar sin conexión.
+const HistoryScreen = lazy(() => import('./features/history/HistoryScreen').then((m) => ({ default: m.HistoryScreen })))
+const WorkoutScreen = lazy(() => import('./features/history/WorkoutScreen').then((m) => ({ default: m.WorkoutScreen })))
+const RoutinesScreen = lazy(() => import('./features/routines/RoutinesScreen').then((m) => ({ default: m.RoutinesScreen })))
+const RoutineScreen = lazy(() => import('./features/routines/RoutineScreen').then((m) => ({ default: m.RoutineScreen })))
+const ProgressScreen = lazy(() => import('./features/progress/ProgressScreen').then((m) => ({ default: m.ProgressScreen })))
+const ExerciseProgressScreen = lazy(() => import('./features/progress/ExerciseProgressScreen').then((m) => ({ default: m.ExerciseProgressScreen })))
+const BodyScreen = lazy(() => import('./features/body/BodyScreen').then((m) => ({ default: m.BodyScreen })))
 
 export function App() {
   const route = useRoute()
@@ -41,6 +50,15 @@ export function App() {
       {route.name === 'today' && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
       {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
       {route.name === 'data' && <DataScreen />}
+      <Suspense fallback={null}>
+        {route.name === 'history' && <HistoryScreen />}
+        {route.name === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
+        {route.name === 'routines' && <RoutinesScreen />}
+        {route.name === 'routine' && <RoutineScreen key={route.id} id={route.id} />}
+        {route.name === 'progress' && <ProgressScreen />}
+        {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
+        {route.name === 'body' && <BodyScreen />}
+      </Suspense>
       {route.name === 'week' && <WeekScreen now={now} onSelectDay={setSelectedDayId} selectedDayId={selectedDayId} />}
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
         <RestBar />

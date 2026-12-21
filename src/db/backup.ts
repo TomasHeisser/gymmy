@@ -2,7 +2,9 @@ import { alive, type Base, type GymmyDb } from './schema'
 import { getActiveRoutine } from './workouts'
 
 const APP = 'gymmy'
-const VERSION = 1
+const VERSION = 2
+/** Tablas que no existían en los backups de la versión 1. */
+const ADDED_IN_V2 = ['profile', 'bodyWeights', 'bodyMeasurements']
 
 interface Backup {
   app: typeof APP
@@ -52,7 +54,8 @@ export function parseFile(db: GymmyDb, text: string): GymmyFile {
   }
 
   if (data.type !== 'backup' || !isObject(data.tables)) throw new FileError('El archivo no es un backup.')
-  if (data.version !== VERSION) throw new FileError('El backup es de otra versión de Gymmy.')
+  if (data.version === 1) upgradeFromV1(data.tables)
+  else if (data.version !== VERSION) throw new FileError('El backup es de otra versión de Gymmy.')
   for (const { name } of db.tables) {
     const rows = data.tables[name]
     const valid = Array.isArray(rows) && rows.every((r) => isObject(r) && typeof r.id === 'string' && typeof r.updatedAt === 'string')
@@ -60,6 +63,13 @@ export function parseFile(db: GymmyDb, text: string): GymmyFile {
   }
   if ((data.tables.settings as unknown[]).length === 0) throw new FileError('El backup está vacío.')
   return data as unknown as Backup
+}
+
+function upgradeFromV1(tables: Record<string, unknown>): void {
+  for (const name of ADDED_IN_V2) tables[name] ??= []
+  if (Array.isArray(tables.routineExercises)) {
+    tables.routineExercises = tables.routineExercises.map((r) => (isObject(r) ? { supersetGroup: null, ...r } : r))
+  }
 }
 
 /** Reemplaza todo. Si algo falla, la transacción deja los datos como estaban. */

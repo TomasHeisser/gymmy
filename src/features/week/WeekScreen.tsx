@@ -75,7 +75,8 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
         </section>
       )}
 
-      <div className="mt-6">
+      <a href={paths.history} className="mt-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 font-semibold">Entrenamientos anteriores <span aria-hidden className="text-suave">›</span></a>
+      <div className="mt-2">
         <Switch
           label="Semana de descarga"
           hint="La semana que viene no trae estos pesos"

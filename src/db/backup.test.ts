@@ -40,6 +40,21 @@ it('rechaza archivos dañados o ajenos con un mensaje claro', async () => {
   expect(() => parseFile(db, JSON.stringify({ ...backup, tables: { ...backup.tables, sets: undefined } }))).toThrow('sets')
 })
 
+it('acepta un backup de la versión 1', async () => {
+  const { tables, ...rest } = await exportBackup(db)
+  const { profile: _p, bodyWeights: _w, bodyMeasurements: _m, ...oldTables } = tables
+  const routineExercises = tables.routineExercises!.map((row) => {
+    const { supersetGroup: _s, ...old } = row as typeof row & { supersetGroup: unknown }
+    return old
+  })
+  const file = parseFile(db, JSON.stringify({ ...rest, version: 1, tables: { ...oldTables, routineExercises } }))
+  if (file.type !== 'backup') throw new Error('tipo inesperado')
+  await restoreBackup(db, file)
+  expect(await db.bodyWeights.count()).toBe(0)
+  expect((await db.routineExercises.get(HACK))?.supersetGroup).toBeNull()
+  expect((await getExercise(db, HACK))?.sets[0]?.weightKg).toBe(100)
+})
+
 it('si la importación falla a la mitad, conserva los datos anteriores', async () => {
   const before = await exportBackup(db, new Date(0))
   const broken = structuredClone(before)
