@@ -1,0 +1,107 @@
+.print-view {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fff;
+}
+
+.print-bar {
+  position: sticky;
+  top: 0;
+  padding: calc(env(safe-area-inset-top) + 0.75rem) 1rem 0.75rem;
+  background: var(--color-fondo);
+}
+
+.print-bar > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.print-page {
+  max-width: 48rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem calc(env(safe-area-inset-bottom) + 2rem);
+  color: #111;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.print-page h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.print-page section {
+  margin-top: 1.25rem;
+}
+
+.print-page h2 {
+  font-size: 1.125rem;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.print-page h2 + p {
+  break-after: avoid;
+}
+
+.print-page table {
+  width: 100%;
+  margin-top: 0.25rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.print-page tr {
+  border-top: 1px solid #ccc;
+  break-inside: avoid;
+}
+
+.print-page th,
+.print-page td {
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.print-page th {
+  width: 40%;
+  font-weight: 500;
+}
+
+.print-page td {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  /* Solo con la vista abierta: así Cmd+P sigue funcionando en las demás pantallas. */
+  html:has(.print-view) {
+    background: #fff;
+    color-scheme: light;
+  }
+
+  body:has(> .print-view) > #root,
+  .print-bar {
+    display: none;
+  }
+
+  /* Un elemento fijo o con scroll propio imprime una sola página. */
+  .print-view {
+    position: static;
+    overflow: visible;
+  }
+
+  .print-page {
+    max-width: none;
+    padding: 0;
+    font-size: 10pt;
+  }
+}
