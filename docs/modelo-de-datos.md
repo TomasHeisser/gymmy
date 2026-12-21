@@ -79,7 +79,7 @@ La rutina activa es un puntero y no un `is_active` en cada rutina: así es impos
 | `routine_day_id`, `day_name` | UUID, texto | El nombre es una copia |
 | `started_at`, `finished_at` | instante UTC | Sin `finished_at` está en curso |
 | `is_bad_day` | booleano | La descarga se marca en la semana |
-| `rest_ends_at` | instante UTC | Hora de fin del descanso, no segundos restantes |
+| `rest_started_at`, `rest_ends_at` | instante UTC | Horas de inicio y fin del descanso, no segundos restantes |
 | `notes` | texto | |
 
 **`session_exercises`** — `session_id`, `exercise_id`, `routine_exercise_id` (opcional), `position`, y las copias `sets`, `reps_min`, `reps_max`, `rest_seconds`

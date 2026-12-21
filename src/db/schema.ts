@@ -73,7 +73,8 @@ export interface Session extends Base {
   startedAt: string
   finishedAt: string | null
   isBadDay: boolean
-  /** Hora de fin del descanso, no segundos restantes (ADR 0001). */
+  /** Horas de inicio y fin del descanso, no segundos restantes (ADR 0001). */
+  restStartedAt: string | null
   restEndsAt: string | null
   notes: string
 }

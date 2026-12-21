@@ -2,9 +2,9 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
-import { changeSets, getActiveRoutine, getExercise, type ExerciseState, type SetState } from '../../db/workouts'
+import { changeSets, clearRest, getActiveRoutine, getExercise, startRest, type ExerciseState, type SetState } from '../../db/workouts'
 import { suggestWeight } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, shiftWeights, toggleSet } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, needsRest, shiftWeights, toggleSet } from '../../domain/set-edits'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
@@ -65,9 +65,16 @@ function Header({ state }: { state: ExerciseState }) {
 }
 
 function Sets({ state }: { state: ExerciseState }) {
-  const { planned, exercise, prefill, sets } = state
+  const { planned, exercise, prefill, sets, restSeconds } = state
   const step = exercise.weightStepKg
   const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, edit)
+
+  async function toggle(index: number, wasDone: boolean) {
+    await changeSets(db, planned.id, (s) => toggleSet(s, index, new Date().toISOString()))
+    if (wasDone) return
+    if (needsRest(sets, index)) await startRest(db, restSeconds)
+    else await clearRest(db)
+  }
 
   const suggestion = suggestWeight(prefill.previous, planned, step)
   const open = sets.filter((s) => s.type === 'working' && s.completedAt === null)
@@ -122,7 +129,7 @@ function Sets({ state }: { state: ExerciseState }) {
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
                 aria-pressed={done}
                 disabled={!done && !canConfirm(set)}
-                onClick={() => change((s) => toggleSet(s, i, new Date().toISOString()))}
+                onClick={() => void toggle(i, done)}
                 className="grid size-12 place-items-center disabled:opacity-40"
               >
                 <Check on={done} />

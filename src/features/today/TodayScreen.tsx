@@ -5,6 +5,7 @@ import { db } from '../../db/schema'
 import { getToday, type TodayExercise } from '../../db/today'
 import { finishSession } from '../../db/workouts'
 import { Check } from '../../ui/Check'
+import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
 import { formatDay, formatPlan } from '../../ui/format'
 
 interface Props {
@@ -80,6 +81,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       )}
 
       {inProgress && day && <Finish missing={day.exercises.length - doneCount} onFinish={() => onSelectDay(null)} />}
+      <KeepScreenOnSwitch />
     </>
   )
 }
