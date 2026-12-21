@@ -4,7 +4,7 @@ import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
 import { addPending, getWeek } from './week'
-import { changeSessionDay, changeSets, finishSession, removeFromSession } from './workouts'
+import { changeSessionDay, changeSets, finishSession, getExercise, removeFromSession, setBadDay, setDeload } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
@@ -70,4 +70,30 @@ it('con un entrenamiento en curso no señala otro día', async () => {
 
 it('el lunes siguiente no quedan pendientes', async () => {
   expect((await getWeek(db, after(7 * 24)))?.pending).toEqual([])
+})
+
+const HACK = 'seed-day-1-hack'
+const nextWeek = after(7 * 24)
+const twoWeeks = after(14 * 24)
+const trainLight = (at: Date) =>
+  changeSets(db, HACK, (sets) => sets.map((s) => ({ ...s, weightKg: 20, completedAt: at.toISOString() })), at)
+
+it('RF-22: un día malo no se usa para el prellenado', async () => {
+  await trainLight(nextWeek)
+  await setBadDay(db, true, nextWeek)
+  await finishSession(db, nextWeek)
+  expect((await getExercise(db, HACK))?.sets[0]?.weightKg).toBe(50)
+})
+
+it('RF-22: la descarga se puede marcar antes de entrenar y vale solo esa semana', async () => {
+  await setDeload(db, true, nextWeek)
+  await trainLight(nextWeek)
+  await finishSession(db, nextWeek)
+  expect((await getWeek(db, nextWeek))?.isDeload).toBe(true)
+  expect((await getWeek(db, twoWeeks))?.isDeload).toBe(false)
+  expect((await getExercise(db, HACK))?.sets[0]?.weightKg).toBe(50)
+  expect(await db.trainingWeeks.where({ weekStart: '2026-12-28' }).count()).toBe(1)
+
+  await setDeload(db, false, nextWeek)
+  expect((await getExercise(db, HACK))?.sets[0]?.weightKg).toBe(20)
 })

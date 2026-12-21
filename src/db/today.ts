@@ -20,6 +20,8 @@ export interface Today {
   recovered: (TodayExercise & { dayName: string })[]
   /** Hay un entrenamiento abierto con al menos una serie hecha. */
   inProgress: boolean
+  isBadDay: boolean
+  isDeload: boolean
   finishedToday: { dayName: string; minutes: number } | null
 }
 
@@ -51,6 +53,8 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
       return [{ id, sets, repsMin, repsMax, name: names.get(exerciseId) ?? 'Ejercicio', done: done.get(id) ?? 0, dayName: from.name }]
     }),
     inProgress,
+    isBadDay: open?.isBadDay ?? false,
+    isDeload: week.isDeload,
     finishedToday: last
       ? { dayName: last.dayName, minutes: Math.round((Date.parse(last.finishedAt!) - Date.parse(last.startedAt)) / 60_000) }
       : null,

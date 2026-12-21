@@ -25,9 +25,12 @@ export async function loadWeek(db: GymmyDb, now: Date) {
   }
   const trained = sessions.filter((s) => withSets.has(s.id))
 
+  const record = await db.trainingWeeks.where({ weekStart: weekStart(now) }).filter(alive).first()
+
   return {
     active,
     open,
+    isDeload: record?.isDeload ?? false,
     openRows: rows.filter((r) => r.sessionId === open?.id),
     inProgress: open !== undefined && withSets.has(open.id),
     trained,
@@ -41,6 +44,7 @@ export type DayStatus = 'in_progress' | 'trained' | 'recovered' | 'next' | 'skip
 
 export interface WeekView {
   inProgress: boolean
+  isDeload: boolean
   days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number }[]
   pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; addedToday: boolean }[]
 }
@@ -55,6 +59,7 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
 
   return {
     inProgress,
+    isDeload: week.isDeload,
     days: active.days.map((day, i) => {
       const session = trained.filter((s) => s.routineDayId === day.id).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
       const missing = day.exercises.filter((e) => !done.has(e.id)).length

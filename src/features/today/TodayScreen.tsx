@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { getToday, type TodayExercise } from '../../db/today'
-import { changeSessionDay, finishSession } from '../../db/workouts'
+import { changeSessionDay, finishSession, setBadDay } from '../../db/workouts'
 import { Check } from '../../ui/Check'
+import { Switch } from '../../ui/Switch'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
 import { formatDay, formatPlan } from '../../ui/format'
 
@@ -18,7 +19,7 @@ interface Props {
 export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
   const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
   if (!today) return null
-  const { day, days, recovered, inProgress, finishedToday } = today
+  const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday } = today
   const doneCount = day?.exercises.filter(isDone).length ?? 0
   const missing = [...(day?.exercises ?? []), ...recovered].filter((e) => !isDone(e)).length
 
@@ -36,6 +37,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
             {formatDay(now)}
             {day && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
           </p>
+          {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
         </div>
         {!inProgress && (
           <select
@@ -77,7 +79,12 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       )}
 
       {inProgress && day && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
-      <KeepScreenOnSwitch />
+      <div className="mt-6 space-y-2">
+        {inProgress && (
+          <Switch label="Día malo" hint="La próxima vez no trae estos pesos" on={isBadDay} onChange={(on) => void setBadDay(db, on)} />
+        )}
+        <KeepScreenOnSwitch />
+      </div>
     </>
   )
 }

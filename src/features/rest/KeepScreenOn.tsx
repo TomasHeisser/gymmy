@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { db } from '../../db/schema'
 import { SETTINGS_ID } from '../../db/seed'
 import { getOpenSession } from '../../db/workouts'
+import { Switch } from '../../ui/Switch'
 
 const supported = 'wakeLock' in navigator
 
@@ -42,15 +43,11 @@ export function KeepScreenOnSwitch() {
   const on = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID))?.keepScreenOn ?? false, [])
   if (!supported || on === undefined) return null
   return (
-    <label className="mt-6 flex min-h-12 items-center justify-between gap-4 text-suave">
-      Mantener la pantalla encendida al entrenar
-      <input
-        type="checkbox"
-        role="switch"
-        checked={on}
-        onChange={(e) => void db.settings.update(SETTINGS_ID, { keepScreenOn: e.target.checked, updatedAt: new Date().toISOString() })}
-        className="size-6 shrink-0 accent-acento"
-      />
-    </label>
+    <Switch
+      label="Pantalla encendida"
+      hint="Mientras dura el entrenamiento"
+      on={on}
+      onChange={(keepScreenOn) => void db.settings.update(SETTINGS_ID, { keepScreenOn, updatedAt: new Date().toISOString() })}
+    />
   )
 }
