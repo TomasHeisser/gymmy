@@ -1,0 +1,20 @@
+interface Props {
+  text: string
+  action: string
+  onCancel: () => void
+  onConfirm: () => void
+}
+
+/** Confirmación en la misma pantalla, en el lugar del botón que la abrió. */
+export function Confirm({ text, action, onCancel, onConfirm }: Props) {
+  return (
+    <div role="group" aria-label={text} className="rounded-xl border border-linea bg-panel p-3">
+      <p className="mb-3">{text}</p>
+      <div className="grid grid-cols-2 gap-3">
+        {/* El foco va a la opción segura; si no, se pierde al desaparecer el botón. */}
+        <button autoFocus onClick={onCancel} className="h-12 rounded-xl border border-linea font-semibold">Cancelar</button>
+        <button onClick={onConfirm} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">{action}</button>
+      </div>
+    </div>
+  )
+}
