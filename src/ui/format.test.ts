@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { parseRoute, paths } from '../app/route'
-import { formatClock, formatKg, parseNumber } from './format'
+import { formatClock, formatKg, formatWeek, formatWeekday, parseLocalDate, parseNumber } from './format'
 
 it('acepta coma y punto decimal', () => {
   expect(parseNumber('17,5')).toBe(17.5)
@@ -16,6 +16,12 @@ it('muestra pesos y tiempos', () => {
   expect(formatKg(22.5)).toBe('22,5')
   expect(formatClock(102)).toBe('1:42')
   expect(formatClock(-3)).toBe('0:00')
+})
+
+it('muestra la semana, también entre dos meses', () => {
+  expect(formatWeek(parseLocalDate('2026-12-21'))).toBe('21 al 27 de diciembre')
+  expect(formatWeek(parseLocalDate('2026-12-28'))).toBe('28 de diciembre al 3 de enero')
+  expect(formatWeekday(parseLocalDate('2026-12-21'))).toBe('Lunes')
 })
 
 it('la ruta de un ejercicio va y vuelve', () => {

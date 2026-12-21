@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { getToday, type TodayExercise } from '../../db/today'
-import { finishSession } from '../../db/workouts'
+import { changeSessionDay, finishSession } from '../../db/workouts'
 import { Check } from '../../ui/Check'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
 import { formatDay, formatPlan } from '../../ui/format'
@@ -18,12 +18,12 @@ interface Props {
 export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
   const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
   if (!today) return null
-  const { day, days, inProgress, finishedToday } = today
-  const isDone = (e: TodayExercise) => e.done >= e.sets
+  const { day, days, recovered, inProgress, finishedToday } = today
   const doneCount = day?.exercises.filter(isDone).length ?? 0
+  const missing = [...(day?.exercises ?? []), ...recovered].filter((e) => !isDone(e)).length
 
   async function selectDay(id: string) {
-    await finishSession(db) // Solo puede haber uno abierto y sin series: se descarta.
+    await changeSessionDay(db, id)
     onSelectDay(id)
   }
 
@@ -61,29 +61,43 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
 
       {day ? (
         <ul className="space-y-2">
-          {day.exercises.map((e) => (
-            <li key={e.id}>
-              <a
-                href={paths.exercise(e.id)}
-                className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border px-4 py-2 active:bg-linea ${e.done > 0 && !isDone(e) ? 'border-acento' : 'border-transparent'} bg-panel`}
-              >
-                <span>
-                  <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
-                  <span className="text-suave">{formatPlan(e)}</span>
-                </span>
-                {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></> : e.done > 0 && <span className="font-semibold text-acento">{e.done}/{e.sets}</span>}
-              </a>
-            </li>
-          ))}
+          {day.exercises.map((e) => <ExerciseLink key={e.id} exercise={e} />)}
         </ul>
       ) : (
         <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
       )}
 
-      {inProgress && day && <Finish missing={day.exercises.length - doneCount} onFinish={() => onSelectDay(null)} />}
+      {recovered.length > 0 && (
+        <section className="mt-6">
+          <h2 className="mb-2 text-xl font-bold">Recuperás hoy</h2>
+          <ul className="space-y-2">
+            {recovered.map((e) => <ExerciseLink key={e.id} exercise={e} from={e.dayName} />)}
+          </ul>
+        </section>
+      )}
+
+      {inProgress && day && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
       <KeepScreenOnSwitch />
-      <a href={paths.data} className="flex min-h-12 items-center justify-between text-suave">Datos y backup <span aria-hidden>›</span></a>
     </>
+  )
+}
+
+const isDone = (e: TodayExercise) => e.done >= e.sets
+
+function ExerciseLink({ exercise: e, from }: { exercise: TodayExercise; from?: string }) {
+  return (
+    <li>
+      <a
+        href={paths.exercise(e.id)}
+        className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-panel px-4 py-2 active:bg-linea ${e.done > 0 && !isDone(e) ? 'border-acento' : 'border-transparent'}`}
+      >
+        <span>
+          <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
+          <span className="text-suave">{formatPlan(e)}{from && ` · de ${from}`}</span>
+        </span>
+        {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></> : e.done > 0 && <span className="font-semibold text-acento">{e.done}/{e.sets}</span>}
+      </a>
+    </li>
   )
 }
 

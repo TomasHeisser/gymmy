@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
-import { changeSets, clearRest, getActiveRoutine, getExercise, startRest, type ExerciseState, type SetState } from '../../db/workouts'
+import { changeSets, clearRest, getActiveRoutine, getExercise, getOpenSession, startRest, type ExerciseState, type SetState } from '../../db/workouts'
 import { suggestWeight } from '../../domain/progression'
 import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, needsRest, shiftWeights, toggleSet } from '../../domain/set-edits'
 import { Check } from '../../ui/Check'
@@ -13,21 +13,22 @@ const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
 
 export function ExerciseScreen({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
-    const [state, active] = await Promise.all([getExercise(db, id), getActiveRoutine(db)])
-    const siblings = active?.days.find((d) => d.id === state?.day.id)?.exercises ?? []
+    const [state, active, open] = await Promise.all([getExercise(db, id), getActiveRoutine(db), getOpenSession(db)])
+    const isRecovered = open !== undefined && open.routineDayId !== state?.day.id
+    const siblings = isRecovered ? [] : active?.days.find((d) => d.id === state?.day.id)?.exercises ?? []
     const names = await db.exercises.bulkGet(siblings.map((s) => s.exerciseId))
     const index = siblings.findIndex((s) => s.id === id)
     const link = (i: number) => (siblings[i] ? { id: siblings[i].id, name: names[i]?.name ?? '' } : null)
-    return { state, previous: link(index - 1), next: link(index + 1) }
+    return { state, isRecovered, previous: link(index - 1), next: link(index + 1) }
   }, [id])
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
-  const { state, previous, next } = data
+  const { state, isRecovered, previous, next } = data
 
   return (
     <>
-      <Header state={state} />
+      <Header state={state} isRecovered={isRecovered} />
       <Sets state={state} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
@@ -37,18 +38,18 @@ export function ExerciseScreen({ id }: { id: string }) {
   )
 }
 
-function Header({ state }: { state: ExerciseState }) {
+function Header({ state, isRecovered }: { state: ExerciseState; isRecovered: boolean }) {
   const [showNotes, setShowNotes] = useState(false)
   const { exercise, planned, day, restSeconds } = state
   return (
     <header className="mb-4">
       <div className="flex justify-between">
-        <a href={paths.today} className="-ml-2 px-2 py-2.5 font-semibold text-acento">‹ {day.name}</a>
+        <a href={paths.today} className="-ml-2 px-2 py-2.5 font-semibold text-acento">‹ {isRecovered ? 'Hoy' : day.name}</a>
         <button onClick={() => setShowNotes(!showNotes)} aria-expanded={showNotes} className="-mr-2 px-2 py-2.5 font-semibold text-acento">Notas</button>
       </div>
       <h1 className="text-2xl font-bold leading-tight">{exercise.name}</h1>
       <p className="text-suave">
-        {formatPlan(planned)}{exercise.isUnilateral && ' por lado'} · descanso {formatClock(restSeconds)}
+        {formatPlan(planned)}{exercise.isUnilateral && ' por lado'}{isRecovered && ` · de ${day.name}`} · descanso {formatClock(restSeconds)}
       </p>
       {showNotes && (
         <textarea

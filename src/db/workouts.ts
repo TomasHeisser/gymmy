@@ -131,7 +131,7 @@ export async function changeSets(
   })
 }
 
-async function startSession(db: GymmyDb, day: RoutineDay, now: Date): Promise<Session> {
+export async function startSession(db: GymmyDb, day: RoutineDay, now: Date): Promise<Session> {
   const active = await getActiveRoutine(db)
   const routine = await db.routines.get(day.routineId)
   const week = weekStart(now)
@@ -167,6 +167,34 @@ export async function finishSession(db: GymmyDb, now = new Date(), finishedAt = 
     await db.sessions.update(session.id, {
       finishedAt, restStartedAt: null, restEndsAt: null, updatedAt: now.toISOString(), deletedAt: hasSets ? null : now.toISOString(),
     })
+  })
+}
+
+/** Saca un ejercicio del entrenamiento abierto, si no tiene series hechas. */
+export async function removeFromSession(db: GymmyDb, routineExerciseId: string, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const row = await getSessionExercise(db, await getOpenSession(db), routineExerciseId)
+    if (!row) return
+    const sets = await getSets(db, row.id)
+    if (sets.some((s) => s.completedAt !== null)) return
+    const at = now.toISOString()
+    await db.sets.bulkPut(sets.map((s) => ({ ...s, deletedAt: at, updatedAt: at })))
+    await db.sessionExercises.update(row.id, { deletedAt: at, updatedAt: at })
+    const others = await db.sessionExercises.where({ sessionId: row.sessionId }).filter(alive).count()
+    if (others === 0) await finishSession(db, now)
+  })
+}
+
+/** Cambia el día de un entrenamiento sin series hechas, conservando los pendientes sumados. */
+export async function changeSessionDay(db: GymmyDb, dayId: string, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const session = await getOpenSession(db)
+    const day = await db.routineDays.get(dayId)
+    if (!session || !day || session.routineDayId === dayId || (await getCompletedTimes(db, session.id)).length > 0) return
+    const oldDay = await db.routineExercises.where({ routineDayId: session.routineDayId }).primaryKeys()
+    for (const id of oldDay) await removeFromSession(db, id, now)
+    const updatedAt = now.toISOString()
+    await db.sessions.update(session.id, { routineDayId: day.id, dayName: day.name, updatedAt })
   })
 }
 
