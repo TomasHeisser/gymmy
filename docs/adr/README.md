@@ -9,5 +9,5 @@ Un ADR explica **por qué** se eligió algo: contexto, opciones y consecuencias.
 | [0003](0003-local-first.md) | Guardar primero en el dispositivo y sincronizar después | Aceptada |
 | [0004](0004-supabase.md) | Supabase como backend | Aceptada |
 | [0005](0005-copias-en-el-historial.md) | Copiar la prescripción en cada sesión | Aceptada |
-| [0006](0006-hosting.md) | Empezar en GitHub Pages | Propuesta |
+| [0006](0006-hosting.md) | Empezar en GitHub Pages | Aceptada |
 | [0007](0007-github-flow.md) | GitHub Flow con squash | Aceptada |

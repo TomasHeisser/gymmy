@@ -1,12 +1,12 @@
 # 0006 · Empezar en GitHub Pages
 
-**Estado:** propuesta · 2026-12-21
+**Estado:** aceptada · 2026-12-21
 
 ## Contexto
 Para instalarse y funcionar sin conexión, una PWA necesita HTTPS. La primera idea era Cloudflare Pages.
 
 ## Opciones
-- **GitHub Pages:** gratis para repositorios públicos, sin crear otra cuenta.
+- **GitHub Pages:** gratis para repositorios públicos (con uno privado hay que pagar), sin crear otra cuenta. Límites: sitio de 1 GB y unos 100 GB de tráfico por mes; la app pesa menos de 1 MB.
 - **Cloudflare Pages:** además da una vista previa por PR y convive con el servicio de push. Requiere una cuenta.
 
 ## Decisión
