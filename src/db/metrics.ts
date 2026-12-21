@@ -32,9 +32,9 @@ export async function loadExerciseMetrics(db: GymmyDb, exerciseId: string): Prom
     const [context, rows] = await Promise.all([loadContext(db), db.sessionExercises.where({ exerciseId }).toArray()])
     const [sessions, sets] = await Promise.all([
       db.sessions.bulkGet([...new Set(rows.map((r) => r.sessionId))]),
-      db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).toArray(),
+      Promise.all(rows.map((r) => db.sets.where({ sessionExerciseId: r.id }).toArray())),
     ])
-    return { ...context, workouts: assemble(sessions.filter((s) => s !== undefined), rows, sets, context.weeks), currentPlan: null }
+    return { ...context, workouts: assemble(sessions.filter((s) => s !== undefined), rows, sets.flat(), context.weeks), currentPlan: null }
   })
 }
 

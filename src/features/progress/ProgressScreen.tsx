@@ -9,7 +9,7 @@ import {
 import { localDate, weekStart } from '../../domain/week'
 import { formatWeek, parseLocalDate } from '../../ui/format'
 import { DataTable } from './DataTable'
-import { describeTrend, formatChange, formatDecimal, formatShortDate, formatWhole, plural } from './labels'
+import { describeTrend, formatChange, formatDecimal, formatShortDate, formatWhole, gymOf, plural, trackName } from './labels'
 import { MuscleSets } from './MuscleSets'
 import { RoutineComparison } from './RoutineComparison'
 import { Sparkline } from './Sparkline'
@@ -48,7 +48,7 @@ function Metrics({ data }: { data: MetricsData }) {
         <Stalls tracks={tracks} today={today} gymNames={data.gymNames} />
         <Exercises tracks={tracks} today={today} gymNames={data.gymNames} />
         <Section title="Comparar rutinas">
-          <RoutineComparison weeks={weeks} tracks={tracks} names={data.routineNames} />
+          <RoutineComparison weeks={weeks} tracks={tracks} routineNames={data.routineNames} gymNames={data.gymNames} />
         </Section>
       </div>
     </div>
@@ -177,12 +177,6 @@ interface ListProps {
   gymNames: Map<string, string>
 }
 
-/** El gimnasio solo se nombra si el ejercicio tiene historiales en más de uno. */
-function gymOf(track: Track, tracks: Track[], gymNames: Map<string, string>): string | null {
-  const isSplit = tracks.some((t) => t !== track && t.exercise.id === track.exercise.id)
-  return isSplit && track.gymId ? gymNames.get(track.gymId) ?? 'Otro gimnasio' : null
-}
-
 function Stalls({ tracks, today, gymNames }: ListProps) {
   const stalled = tracks.filter((t) => isActive(t, today)).map((track) => ({ track, stall: findStall(track.points) }))
     .filter(({ stall }) => stall.isStalled).sort((a, b) => b.stall.workoutsSinceBest - a.stall.workoutsSinceBest)
@@ -194,7 +188,7 @@ function Stalls({ tracks, today, gymNames }: ListProps) {
           <li key={track.key}>
             <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-linea bg-panel px-4 py-2 active:bg-linea">
               <span>
-                <span className="block font-semibold leading-snug">{[track.exercise.name, gymOf(track, tracks, gymNames)].filter(Boolean).join(' · ')}</span>
+                <span className="block font-semibold leading-snug">{trackName(track, tracks, gymNames)}</span>
                 <span className="text-suave">{stall.workoutsSinceBest} entrenamientos sin superar {formatDecimal(stall.bestE1rm!)} kg de 1RM estimado</span>
               </span>
               <span aria-hidden className="text-suave">›</span>

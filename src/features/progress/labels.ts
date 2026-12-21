@@ -1,4 +1,4 @@
-import type { Trend, WorkoutStatus } from '../../domain/metrics'
+import type { Track, Trend, WorkoutStatus } from '../../domain/metrics'
 import type { Muscle } from '../../domain/types'
 import { parseLocalDate } from '../../ui/format'
 
@@ -33,8 +33,18 @@ export const formatWhole = (value: number) => whole.format(value)
 export const formatDecimal = (value: number) => oneDecimal.format(value)
 export const formatChange = (pct: number) => `${signed.format(pct)} %`
 export const formatShortDate = (date: string) => shortDate.format(parseLocalDate(date))
-export const formatFullDate = (date: string) => fullDate.format(parseLocalDate(date))
+/** «21 dic 2026»: sin los «de», entra en una columna del iPhone. */
+export const formatFullDate = (date: string) => fullDate.format(parseLocalDate(date)).replaceAll(' de ', ' ')
 export const plural = (count: number, one: string, many: string) => `${formatDecimal(count)} ${count === 1 ? one : many}`
+
+/** El gimnasio solo se nombra si el ejercicio tiene historiales en más de uno. */
+export function gymOf(track: Track, tracks: Track[], gymNames: Map<string, string>): string | null {
+  const isSplit = tracks.some((t) => t !== track && t.exercise.id === track.exercise.id)
+  return isSplit && track.gymId ? gymNames.get(track.gymId) ?? 'Otro gimnasio' : null
+}
+
+export const trackName = (track: Track, tracks: Track[], gymNames: Map<string, string>) =>
+  [track.exercise.name, gymOf(track, tracks, gymNames)].filter(Boolean).join(' · ')
 
 export function describeTrend(trend: Trend): string {
   if (trend.kind === 'insufficient') return `${trend.missing === 1 ? 'Falta' : 'Faltan'} ${plural(trend.missing, 'entrenamiento', 'entrenamientos')} para ver la tendencia`

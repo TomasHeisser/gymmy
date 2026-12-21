@@ -1,6 +1,6 @@
 import { type KeyboardEvent, type PointerEvent, useCallback, useState } from 'react'
 import { daysBetween, type WorkoutStatus } from '../../domain/metrics'
-import { formatDecimal, formatShortDate, formatWhole } from './labels'
+import { formatDecimal, formatFullDate, formatShortDate, formatWhole } from './labels'
 
 export interface ChartPoint {
   date: string
@@ -41,6 +41,7 @@ export function LineChart({ label, points, selected, onSelect, valueText, fromZe
   const first = points[0]!.date
   const last = points.at(-1)!.date
   const span = daysBetween(first, last)
+  const formatEnd = first.slice(0, 4) === last.slice(0, 4) ? formatShortDate : formatFullDate
   const plotWidth = Math.max(0, width - PLOT.left - PLOT.right)
   const x = (date: string) => PLOT.left + (span === 0 ? plotWidth / 2 : (daysBetween(first, date) / span) * plotWidth)
   const y = (value: number) => PLOT.top + (1 - (value - low) / (high - low)) * (HEIGHT - PLOT.top - PLOT.bottom)
@@ -87,8 +88,8 @@ export function LineChart({ label, points, selected, onSelect, valueText, fromZe
               <text x={PLOT.left - 8} y={y(t)} dy="0.35em" textAnchor="end">{high >= 10_000 ? `${formatDecimal(t / 1000)} mil` : formatWhole(t)}</text>
             </g>
           ))}
-          <text x={span === 0 ? x(first) : PLOT.left} y={HEIGHT - 6} textAnchor={span === 0 ? 'middle' : 'start'}>{formatShortDate(first)}</text>
-          {span > 0 && <text x={width - PLOT.right} y={HEIGHT - 6} textAnchor="end">{formatShortDate(last)}</text>}
+          <text x={span === 0 ? x(first) : PLOT.left} y={HEIGHT - 6} textAnchor={span === 0 ? 'middle' : 'start'}>{formatEnd(first)}</text>
+          {span > 0 && <text x={width - PLOT.right} y={HEIGHT - 6} textAnchor="end">{formatEnd(last)}</text>}
           <line x1={x(points[selected]!.date)} x2={x(points[selected]!.date)} y1={PLOT.top} y2={HEIGHT - PLOT.bottom} className="stroke-suave" />
           <polyline points={line} fill="none" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" className="stroke-acento" />
           {drawn.map((p) => {

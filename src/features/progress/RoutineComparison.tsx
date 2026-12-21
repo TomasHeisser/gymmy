@@ -1,18 +1,19 @@
 import { useState } from 'react'
 import { COMPARE_WEEKS, compareProgress, type RoutineSummary, summarizeRoutines, type Track, type WeekMetrics } from '../../domain/metrics'
 import { DataTable } from './DataTable'
-import { formatChange, formatDecimal, formatFullDate, formatWhole, plural } from './labels'
+import { formatChange, formatDecimal, formatFullDate, formatWhole, trackName } from './labels'
 
 interface Props {
   weeks: WeekMetrics[]
   tracks: Track[]
-  names: Map<string, string>
+  routineNames: Map<string, string>
+  gymNames: Map<string, string>
 }
 
-export function RoutineComparison({ weeks, tracks, names }: Props) {
+export function RoutineComparison({ weeks, tracks, routineNames, gymNames }: Props) {
   const [chosen, setChosen] = useState<[string, string] | null>(null)
   const routines = summarizeRoutines(weeks)
-  const nameOf = (r: RoutineSummary) => names.get(r.routineId) ?? 'Rutina sin nombre'
+  const nameOf = (r: RoutineSummary) => routineNames.get(r.routineId) ?? 'Rutina sin nombre'
 
   // Por defecto, la anterior contra la más reciente.
   const b = routines.find((r) => r.routineId === chosen?.[1]) ?? routines[0]
@@ -43,20 +44,18 @@ export function RoutineComparison({ weeks, tracks, names }: Props) {
             Hacen falta {COMPARE_WEEKS} semanas con entrenamientos en cada rutina, sin contar descargas. {short.map((r) => `${nameOf(r)} tiene ${formatDecimal(r.typicalWeeks)}.`).join(' ')}
           </p>
         )
-        : <Comparison a={a} b={b} names={[nameOf(a), nameOf(b)]} weeks={weeks} tracks={tracks} />}
+        : <Comparison a={a} b={b} names={[nameOf(a), nameOf(b)]} weeks={weeks} tracks={tracks} gymNames={gymNames} />}
     </>
   )
 }
 
-interface ComparisonProps {
+interface ComparisonProps extends Omit<Props, 'routineNames'> {
   a: RoutineSummary
   b: RoutineSummary
   names: [string, string]
-  weeks: WeekMetrics[]
-  tracks: Track[]
 }
 
-function Comparison({ a, b, names, weeks, tracks }: ComparisonProps) {
+function Comparison({ a, b, names, weeks, tracks, gymNames }: ComparisonProps) {
   const { shared, medianA, medianB } = compareProgress(tracks, weeks, a.routineId, b.routineId)
   const row = (label: string, value: (r: RoutineSummary) => string) => ({ label, values: [value(a), value(b)] })
   const rows = [
@@ -88,9 +87,9 @@ function Comparison({ a, b, names, weeks, tracks }: ComparisonProps) {
       {shared.length > 0
         ? (
           <DataTable
-            summary={`Ver ${plural(shared.length, 'ejercicio en común', 'ejercicios en común')}`}
+            summary="Ver los ejercicios en común"
             head={['Cada 4 semanas', ...names]}
-            rows={shared.map((s) => ({ key: s.track.key, cells: [s.track.exercise.name, formatChange(s.a), formatChange(s.b)] }))}
+            rows={shared.map((s) => ({ key: s.track.key, cells: [trackName(s.track, tracks, gymNames), formatChange(s.a), formatChange(s.b)] }))}
             note="La fila del 1RM es la mediana de estos ejercicios."
           />
         )
