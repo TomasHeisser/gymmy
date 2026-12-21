@@ -54,5 +54,5 @@ it('carga pesos iniciales e informa los que no encuentra', async () => {
   expect(await importInitialWeights(db, file)).toEqual({ loaded: 1, missing: ['Otro (Lower)'] })
   const state = await getExercise(db, 'seed-day-1-legCurl')
   expect(state?.prefill.source).toBe('initial')
-  expect(state?.sets[0]).toMatchObject({ weightKg: 32.5, reps: 10 })
+  expect(state?.sets[0]).toMatchObject({ weightKg: 32.5, reps: 12 })
 })

@@ -91,7 +91,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 1. la última sesión normal con ese mismo ejercicio en ese mismo día de la rutina;
 2. la última sesión normal con ese ejercicio en cualquier otro día o rutina;
-3. el peso inicial cargado en la rutina, con el mínimo del rango de reps;
+3. el peso inicial cargado en la rutina, con el máximo del rango de reps: es el peso con el que se llega al techo en la primera serie;
 4. vacío.
 
 Una sesión es *normal* si no es día malo ni cae en una semana de descarga.

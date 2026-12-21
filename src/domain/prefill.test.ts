@@ -39,10 +39,10 @@ describe('RN-01 · prellenado', () => {
     expect(prefill(input({ history: [past({}), bad] })).sets[0]).toEqual(s(30, 12))
   })
 
-  it('sin historial usa el peso inicial con el mínimo de reps', () => {
+  it('sin historial usa el peso inicial con el máximo de reps', () => {
     const r = prefill(input({ initialWeightKg: 30 }))
     expect(r.source).toBe('initial')
-    expect(r.sets).toEqual([s(30, 8), s(30, 8), s(30, 8)])
+    expect(r.sets).toEqual([s(30, 12), s(30, 12), s(30, 12)])
   })
 
   it('sin ningún dato deja las series vacías', () => {

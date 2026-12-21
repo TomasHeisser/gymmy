@@ -55,7 +55,7 @@ export function prefill(input: PrefillInput): Prefill {
     sets: Array.from({ length: input.sets }, () => ({
       type: 'working' as const,
       weightKg: input.initialWeightKg,
-      reps: hasInitial ? input.repsMin : null,
+      reps: hasInitial ? input.repsMax : null,
     })),
     previous: [],
     otherGymWeightKg: otherGym?.weightKg ?? null,
