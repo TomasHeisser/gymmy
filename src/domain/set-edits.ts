@@ -1,0 +1,60 @@
+import type { SetValues } from './types'
+
+interface EditableSet extends SetValues {
+  id: string | null
+  completedAt: string | null
+}
+
+const isOpenWorking = (s: EditableSet) => s.type === 'working' && s.completedAt === null
+
+export const canConfirm = (s: SetValues) => s.weightKg !== null && s.reps !== null && s.reps > 0
+
+/** Confirma o desmarca. Al confirmar, completa las series vacías que siguen: la primera vez se escribe una sola. */
+export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: string): T[] {
+  const target = sets[index]
+  if (!target) return sets
+  if (target.completedAt !== null) return sets.map((s, i) => (i === index ? { ...s, completedAt: null } : s))
+  if (!canConfirm(target)) return sets
+  return sets.map((s, i) => {
+    if (i === index) return { ...s, completedAt: at }
+    if (i > index && target.type === 'working' && isOpenWorking(s)) {
+      return { ...s, weightKg: s.weightKg ?? target.weightKg, reps: s.reps ?? target.reps }
+    }
+    return s
+  })
+}
+
+export function editSet<T extends EditableSet>(sets: T[], index: number, patch: Partial<Pick<SetValues, 'weightKg' | 'reps'>>): T[] {
+  return sets.map((s, i) => (i === index ? { ...s, ...patch } : s))
+}
+
+/** Suma o resta a las efectivas sin confirmar. Nunca baja de 0. */
+export function shiftWeights<T extends EditableSet>(sets: T[], deltaKg: number): T[] {
+  return sets.map((s) => (isOpenWorking(s) && s.weightKg !== null ? { ...s, weightKg: Math.max(0, s.weightKg + deltaKg) } : s))
+}
+
+/** RN-04: aplica la sugerencia; las reps vuelven al mínimo del rango. */
+export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: number, repsMin: number): T[] {
+  return sets.map((s) => (isOpenWorking(s) ? { ...s, weightKg, reps: repsMin } : s))
+}
+
+const half = (weightKg: number | null, stepKg: number) =>
+  weightKg === null ? null : Math.round(weightKg / 2 / stepKg) * stepKg
+
+const extra = (type: 'warmup' | 'drop', weightKg: number | null, reps: number | null) =>
+  ({ id: null, type, weightKg, reps, completedAt: null })
+
+/** Agrega un calentamiento antes de las efectivas, con la mitad del peso. */
+export function addWarmup(sets: EditableSet[], stepKg: number): EditableSet[] {
+  const at = sets.findIndex((s) => s.type !== 'warmup')
+  const position = at === -1 ? sets.length : at
+  return sets.toSpliced(position, 0, extra('warmup', half(sets[position]?.weightKg ?? null, stepKg), 8))
+}
+
+/** Agrega un drop después de la última serie hecha o, si no hay, al final. */
+export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
+  const lastDone = sets.findLastIndex((s) => s.completedAt !== null && s.type !== 'warmup')
+  const after = lastDone === -1 ? sets.length - 1 : lastDone
+  const base = sets[after]
+  return sets.toSpliced(after + 1, 0, extra('drop', half(base?.weightKg ?? null, stepKg), base?.reps ?? null))
+}
