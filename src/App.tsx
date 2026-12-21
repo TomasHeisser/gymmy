@@ -1,7 +1,37 @@
+import { useEffect, useState } from 'react'
+import { useRoute } from './app/route'
+import { db } from './db/schema'
+import { seedIfEmpty } from './db/seed'
+import { closeStaleSession } from './db/workouts'
+import { TodayScreen } from './features/today/TodayScreen'
+
 export function App() {
+  const route = useRoute()
+  const [ready, setReady] = useState(false)
+  const [now, setNow] = useState(() => new Date())
+  const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
+
+  useEffect(() => {
+    async function refresh() {
+      await seedIfEmpty(db)
+      await closeStaleSession(db)
+      setNow(new Date())
+      setReady(true)
+    }
+    function onVisible() {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    void refresh()
+    // Pide al navegador que no borre los datos si falta espacio.
+    void navigator.storage?.persist?.()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [])
+
+  if (!ready) return null
   return (
-    <main className="mx-auto max-w-xl px-4 pt-[calc(env(safe-area-inset-top)+1rem)]">
-      <h1 className="text-3xl font-bold">Gymmy</h1>
+    <main className="mx-auto max-w-xl px-4 pb-32 pt-[calc(env(safe-area-inset-top)+1rem)]">
+      {route.name === 'today' && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
     </main>
   )
 }

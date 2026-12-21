@@ -1,0 +1,111 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { paths } from '../../app/route'
+import { db } from '../../db/schema'
+import { getToday, type TodayExercise } from '../../db/today'
+import { finishSession } from '../../db/workouts'
+import { Check } from '../../ui/Check'
+import { formatDay, formatPlan } from '../../ui/format'
+
+interface Props {
+  selectedDayId: string | null
+  onSelectDay: (id: string | null) => void
+  /** Cambia al volver a la app, para recalcular qué día es. */
+  now: Date
+}
+
+export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
+  const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
+  if (!today) return null
+  const { day, days, inProgress, finishedToday } = today
+  const isDone = (e: TodayExercise) => e.done >= e.sets
+  const doneCount = day?.exercises.filter(isDone).length ?? 0
+
+  async function selectDay(id: string) {
+    await finishSession(db) // Solo puede haber uno abierto y sin series: se descarta.
+    onSelectDay(id)
+  }
+
+  return (
+    <>
+      <header className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-3xl font-bold">{day?.name ?? 'Semana completa'}</h1>
+          <p className="text-suave">
+            {formatDay(now)}
+            {day && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
+          </p>
+        </div>
+        {!inProgress && (
+          <select
+            aria-label="Elegir otro día"
+            value=""
+            onChange={(e) => void selectDay(e.target.value)}
+            className="h-11 w-28 appearance-none rounded-xl border border-linea bg-panel text-center text-base font-semibold"
+          >
+            <option value="" disabled>Otro día</option>
+            {days.map((d) => (
+              <option key={d.id} value={d.id}>{d.trained ? `${d.name} ✓` : d.name}</option>
+            ))}
+          </select>
+        )}
+      </header>
+
+      {finishedToday && !inProgress && (
+        <p className="mb-4 rounded-xl bg-panel px-4 py-3">
+          Hoy hiciste {finishedToday.dayName} en {finishedToday.minutes} min.
+          {day && <span className="text-suave"> Lo próximo es {day.name}.</span>}
+        </p>
+      )}
+
+      {day ? (
+        <ul className="space-y-2">
+          {day.exercises.map((e) => (
+            <li key={e.id}>
+              <a
+                href={paths.exercise(e.id)}
+                className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border px-4 py-2 active:bg-linea ${e.done > 0 && !isDone(e) ? 'border-acento' : 'border-transparent'} bg-panel`}
+              >
+                <span>
+                  <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
+                  <span className="text-suave">{formatPlan(e)}</span>
+                </span>
+                {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></> : e.done > 0 && <span className="font-semibold text-acento">{e.done}/{e.sets}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
+      )}
+
+      {inProgress && day && <Finish missing={day.exercises.length - doneCount} onFinish={() => onSelectDay(null)} />}
+    </>
+  )
+}
+
+function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }) {
+  const [asking, setAsking] = useState(false)
+
+  async function finish() {
+    await finishSession(db)
+    onFinish()
+  }
+
+  if (!asking) {
+    return (
+      <button onClick={() => (missing > 0 ? setAsking(true) : void finish())} className="mt-4 h-12 w-full rounded-xl border border-linea bg-panel font-semibold">
+        Finalizar entrenamiento
+      </button>
+    )
+  }
+  return (
+    <div className="mt-4 rounded-xl bg-panel p-4">
+      <p className="mb-3">{missing === 1 ? 'Falta 1 ejercicio.' : `Faltan ${missing} ejercicios.`} ¿Finalizar igual?</p>
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={() => setAsking(false)} className="h-12 rounded-xl border border-linea font-semibold">Seguir</button>
+        <button onClick={() => void finish()} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">Finalizar</button>
+      </div>
+    </div>
+  )
+}
