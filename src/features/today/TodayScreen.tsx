@@ -82,6 +82,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
 
       {inProgress && day && <Finish missing={day.exercises.length - doneCount} onFinish={() => onSelectDay(null)} />}
       <KeepScreenOnSwitch />
+      <a href={paths.data} className="flex min-h-12 items-center justify-between text-suave">Datos y backup <span aria-hidden>›</span></a>
     </>
   )
 }
