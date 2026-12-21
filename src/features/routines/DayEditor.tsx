@@ -16,7 +16,7 @@ interface Props {
 
 export function DayEditor({ view, day }: Props) {
   const [mode, setMode] = useState<'list' | 'order' | 'day'>('list')
-  const { routine, isActive } = view
+  const { routine } = view
   const toggle = (next: 'order' | 'day') => setMode(mode === next ? 'list' : next)
 
   return (
@@ -30,7 +30,7 @@ export function DayEditor({ view, day }: Props) {
       {mode === 'day' && <DayForm view={view} day={day} onClose={() => setMode('list')} />}
 
       {day.exercises.length === 0 && (
-        <p className="mb-3 text-suave">Este día no tiene ejercicios.{isActive && ' Hasta que agregues uno, en Hoy aparece vacío.'}</p>
+        <p className="mb-3 text-suave">Este día no tiene ejercicios. Agregá uno para poder entrenarlo.</p>
       )}
       {mode === 'order' ? <OrderList exercises={day.exercises} /> : (
         <ul className="space-y-2">
