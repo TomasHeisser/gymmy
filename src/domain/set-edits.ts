@@ -58,3 +58,9 @@ export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
   const base = sets[after]
   return sets.toSpliced(after + 1, 0, extra('drop', half(base?.weightKg ?? null, stepKg), base?.reps ?? null))
 }
+
+/** Después de confirmar: hay descanso salvo que siga un drop, que va sin pausa. */
+export function needsRest(sets: EditableSet[], index: number): boolean {
+  const next = sets[index + 1]
+  return !(next?.type === 'drop' && next.completedAt === null)
+}

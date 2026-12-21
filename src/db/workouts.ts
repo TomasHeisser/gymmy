@@ -146,7 +146,7 @@ async function startSession(db: GymmyDb, day: RoutineDay, now: Date): Promise<Se
   }
   const session: Session = {
     ...newRow(now), weekStart: week, date: localDate(now), gymId: routine!.gymId, routineDayId: day.id, dayName: day.name,
-    startedAt: now.toISOString(), finishedAt: null, isBadDay: false, restEndsAt: null, notes: '',
+    startedAt: now.toISOString(), finishedAt: null, isBadDay: false, restStartedAt: null, restEndsAt: null, notes: '',
   }
   await db.sessions.add(session)
   return session
@@ -165,9 +165,23 @@ export async function finishSession(db: GymmyDb, now = new Date(), finishedAt = 
     if (!session) return
     const hasSets = (await getCompletedTimes(db, session.id)).length > 0
     await db.sessions.update(session.id, {
-      finishedAt, restEndsAt: null, updatedAt: now.toISOString(), deletedAt: hasSets ? null : now.toISOString(),
+      finishedAt, restStartedAt: null, restEndsAt: null, updatedAt: now.toISOString(), deletedAt: hasSets ? null : now.toISOString(),
     })
   })
+}
+
+export async function startRest(db: GymmyDb, seconds: number, now = new Date()): Promise<void> {
+  const session = await getOpenSession(db)
+  if (!session) return
+  const at = now.toISOString()
+  await db.sessions.update(session.id, {
+    restStartedAt: at, restEndsAt: new Date(now.getTime() + seconds * 1000).toISOString(), updatedAt: at,
+  })
+}
+
+export async function clearRest(db: GymmyDb, now = new Date()): Promise<void> {
+  const session = await getOpenSession(db)
+  if (session) await db.sessions.update(session.id, { restStartedAt: null, restEndsAt: null, updatedAt: now.toISOString() })
 }
 
 /** RN-10. Se llama al abrir la app y al volver a ella. */
