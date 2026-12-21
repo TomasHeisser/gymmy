@@ -17,7 +17,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | **Rutina** | Plantilla con días ordenados. Solo una está activa |
 | **Día** | Parte de una rutina, con nombre libre: Lower, Upper, Pierna… |
 | **Prescripción** | Lo planeado para un ejercicio: `3x 6-10`, descanso 3:00 |
-| **Sesión** | Un entrenamiento realizado en una fecha |
+| **Sesión** | Un entrenamiento realizado en una fecha. No es el inicio de sesión de la cuenta; en la interfaz siempre dice "entrenamiento" |
 | **Serie efectiva** | Serie de trabajo. Cuenta para las métricas |
 | **Drop** | Serie que sigue a otra sin descanso y con menos peso |
 | **Semana** | De lunes a domingo |
@@ -120,7 +120,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-09 · Pendientes.** Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía. Al terminar la semana, lo que falta pasa a omitido.
 
-**RN-10 · Cierre automático.** Una sesión sin actividad por 3 horas se cierra con la hora de la última serie. Si no tiene series, se descarta.
+**RN-10 · Cierre automático.** Si te olvidás de tocar "Finalizar", un entrenamiento sin actividad por 3 horas se da por terminado con la hora de la última serie, para no falsear su duración. No necesita internet, no cierra la cuenta y se puede editar después. Si no tiene series, se descarta.
 
 **RN-11 · Estancamiento.** Tres sesiones normales seguidas sin superar el mejor 1RM estimado anterior.
 
