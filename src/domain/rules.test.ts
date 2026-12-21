@@ -1,0 +1,58 @@
+import { describe, expect, it } from 'vitest'
+import { autoClose } from './auto-close'
+import { suggestWeight } from './progression'
+import type { SetValues } from './types'
+import { localDate, nextDay, pendingExercises, weekStart } from './week'
+
+const sets = (weightKg: number, ...reps: number[]): SetValues[] => reps.map((r) => ({ type: 'working', weightKg, reps: r }))
+const plan = { sets: 3, repsMin: 8, repsMax: 12 }
+
+describe('RN-04 · subir peso', () => {
+  it('sugiere subir con 13-12-10', () => expect(suggestWeight(sets(60, 13, 12, 10), plan, 2.5)).toBe(62.5))
+  it('no sugiere con 12-11-10', () => expect(suggestWeight(sets(60, 12, 11, 10), plan, 2.5)).toBeNull())
+  it('no sugiere si las series tienen distinto peso', () =>
+    expect(suggestWeight([...sets(60, 12), ...sets(55, 12)], plan, 2.5)).toBeNull())
+  it('no cuenta un drop como segunda serie', () =>
+    expect(suggestWeight([...sets(10, 20), { type: 'drop', weightKg: 10, reps: 20 }], plan, 2.5)).toBeNull())
+  it('con una sola serie planeada alcanza esa', () =>
+    expect(suggestWeight(sets(60, 12), { ...plan, sets: 1 }, 2.5)).toBe(62.5))
+  it('sin historial no sugiere', () => expect(suggestWeight([], plan, 2.5)).toBeNull())
+})
+
+describe('semana', () => {
+  it('empieza el lunes, también vista desde el domingo', () => {
+    expect(weekStart(new Date(2026, 11, 21, 10))).toBe('2026-12-21')
+    expect(weekStart(new Date(2026, 11, 27, 23, 59))).toBe('2026-12-21')
+    expect(weekStart(new Date(2027, 0, 1))).toBe('2026-12-28')
+  })
+  it('usa la fecha local a la noche', () => expect(localDate(new Date(2026, 11, 21, 23, 30))).toBe('2026-12-21'))
+})
+
+const days = ['lower', 'upper', 'pierna'].map((id) => ({ id, exercises: [{ id: `${id}-1` }, { id: `${id}-2` }] }))
+const w = (routineDayId: string, day: number) => ({ routineDayId, startedAt: `2026-12-${day}T12:00:00Z` })
+
+describe('RN-08 · día que toca', () => {
+  it('arranca por el primero', () => expect(nextDay(days, [])).toBe('lower'))
+  it('sigue después del último entrenado', () => expect(nextDay(days, [w('lower', 21)])).toBe('upper'))
+  it('después de saltear un día, no vuelve atrás enseguida', () => expect(nextDay(days, [w('upper', 21)])).toBe('pierna'))
+  it('al final ofrece el que se salteó', () => expect(nextDay(days, [w('upper', 21), w('pierna', 22)])).toBe('lower'))
+  it('con todo hecho no toca ninguno', () =>
+    expect(nextDay(days, [w('lower', 21), w('upper', 22), w('pierna', 23)])).toBeNull())
+})
+
+describe('RN-09 · pendientes', () => {
+  it('incluye lo que faltó de días entrenados y salteados, no los días futuros', () =>
+    expect(pendingExercises(days, [w('upper', 21)], new Set(['upper-1']))).toEqual(['lower-1', 'lower-2', 'upper-2']))
+  it('sin entrenamientos no hay pendientes', () => expect(pendingExercises(days, [], new Set())).toEqual([]))
+})
+
+describe('RN-10 · cierre automático', () => {
+  const start = '2026-12-21T12:00:00.000Z'
+  const last = '2026-12-21T13:00:00.000Z'
+  it('sigue abierto antes de las 3 horas', () =>
+    expect(autoClose(start, [last], new Date('2026-12-21T15:59:00Z'))).toEqual({ action: 'keep' }))
+  it('termina con la hora de la última serie', () =>
+    expect(autoClose(start, [last, start], new Date('2026-12-21T16:00:00Z'))).toEqual({ action: 'finish', at: last }))
+  it('se descarta si no tiene series', () =>
+    expect(autoClose(start, [], new Date('2026-12-22T12:00:00Z'))).toEqual({ action: 'discard' }))
+})

@@ -1,0 +1,47 @@
+/** Tipos del dominio. Ver docs/modelo-de-datos.md. */
+
+export type Equipment = 'barbell' | 'dumbbell' | 'machine' | 'smith' | 'cable' | 'bodyweight'
+
+export type Muscle =
+  | 'chest'
+  | 'lats'
+  | 'upper_back'
+  | 'front_delts'
+  | 'side_delts'
+  | 'rear_delts'
+  | 'biceps'
+  | 'triceps'
+  | 'forearms'
+  | 'quads'
+  | 'hamstrings'
+  | 'glutes'
+  | 'adductors'
+  | 'calves'
+  | 'abs'
+
+export type SetType = 'warmup' | 'working' | 'drop'
+
+/** Peso y reps de una serie. `null` = todavía sin dato. */
+export interface SetValues {
+  type: SetType
+  weightKg: number | null
+  reps: number | null
+}
+
+export interface Prescription {
+  sets: number
+  repsMin: number
+  repsMax: number
+}
+
+/** Un ejercicio ya entrenado, con lo necesario para aplicar las reglas. */
+export interface PastExercise {
+  exerciseId: string
+  routineExerciseId: string | null
+  gymId: string
+  startedAt: string
+  /** Falso si fue un día malo o una semana de descarga. */
+  isNormal: boolean
+  /** Solo series confirmadas, en orden. */
+  sets: SetValues[]
+}
