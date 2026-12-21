@@ -1,3 +1,4 @@
+import type { BodyData } from '../domain/nutrition'
 import { alive, type BodyMeasurement, type BodyWeight, type GymmyDb, newRow, type Profile, PROFILE_ID } from './schema'
 
 export const MEASUREMENTS = ['waist', 'neck', 'chest', 'arm', 'thigh'] as const
@@ -29,8 +30,6 @@ export async function deleteWeight(db: GymmyDb, date: string, now = new Date()):
   await db.bodyWeights.update(weightId(date), { deletedAt: at, updatedAt: at })
 }
 
-export type ProfileData = Pick<Profile, 'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'goal'>
-
 export async function getProfile(db: GymmyDb): Promise<Profile | undefined> {
   const profile = await db.profile.get(PROFILE_ID)
   return profile && alive(profile) ? profile : undefined
@@ -40,10 +39,10 @@ export async function getProfile(db: GymmyDb): Promise<Profile | undefined> {
  * Si no cambió nada, no escribe: `updatedAt` indica desde cuándo rige el
  * objetivo de calorías, y el ajuste por tendencia solo mira los pesos posteriores.
  */
-export async function saveProfile(db: GymmyDb, data: ProfileData, now = new Date()): Promise<void> {
+export async function saveProfile(db: GymmyDb, data: BodyData, now = new Date()): Promise<void> {
   await db.transaction('rw', db.profile, async () => {
     const old = await getProfile(db)
-    const keys = Object.keys(data) as (keyof ProfileData)[]
+    const keys = Object.keys(data) as (keyof BodyData)[]
     if (old && keys.every((key) => old[key] === data[key])) return
     const row = newRow(now, PROFILE_ID)
     await db.profile.put({ ...row, createdAt: old?.createdAt ?? row.createdAt, ...data })

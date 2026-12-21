@@ -105,6 +105,12 @@ describe('promedios y tendencia', () => {
     expect(weightTrend([kg('2026-12-13', 80), kg('2026-12-16', 80), kg('2026-12-21', 80)], today)).toEqual({ status: 'missing_days', days: 6 })
   })
 
+  it('ignora los pesos anteriores a definir el objetivo', () => {
+    const weights = [kg('2026-12-01', 80), kg('2026-12-07', 80), kg('2026-12-14', 80), kg('2026-12-21', 80)]
+    expect(weightTrend(weights, today).status).toBe('ready')
+    expect(weightTrend(weights, today, '2026-12-14')).toEqual({ status: 'missing_weeks', weeks: 1 })
+  })
+
   it('no usa datos viejos', () => {
     expect(weightTrend([kg('2026-11-16', 80), kg('2026-11-23', 80), kg('2026-12-01', 80)], today)).toEqual({ status: 'stale' })
     expect(weightTrend([kg('2026-10-05', 80), kg('2026-10-12', 80), kg('2026-10-19', 80)], today)).toEqual({ status: 'missing_weeks', weeks: 3 })

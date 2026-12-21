@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
+import type { BodyData } from '../domain/nutrition'
 import {
-  deleteMeasurement, deleteWeight, getMeasurements, getProfile, getWeights, type ProfileData, saveMeasurement, saveProfile, saveWeight,
+  deleteMeasurement, deleteWeight, getMeasurements, getProfile, getWeights, saveMeasurement, saveProfile, saveWeight,
 } from './body'
 import { GymmyDb } from './schema'
 
@@ -36,7 +37,7 @@ it('borrar es lógico y se puede volver a cargar ese día', async () => {
 })
 
 it('guarda el perfil y no lo toca si no cambió', async () => {
-  const data: ProfileData = { heightCm: 180, birthDate: '1996-05-10', sex: 'male', activityLevel: 'moderate', goal: 'bulk' }
+  const data: BodyData = { heightCm: 180, birthDate: '1996-05-10', sex: 'male', activityLevel: 'moderate', goal: 'bulk' }
   expect(await getProfile(db)).toBeUndefined()
   await saveProfile(db, data, monday)
   await saveProfile(db, data, tuesday)

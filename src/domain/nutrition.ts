@@ -43,7 +43,7 @@ export const ACTIVITY_FACTOR: Record<ActivityLevel, number> = {
 
 const GOAL_ADJUSTMENT: Record<Goal, number> = { bulk: 0.1, maintain: 0, cut: -0.15 }
 
-export const ADULT_AGE = 18
+const ADULT_AGE = 18
 const LOW_BMI = 18.5
 const MAX_DEFICIT = 500
 /** Piso habitual para una dieta sin seguimiento profesional. */
@@ -56,6 +56,8 @@ export function ageOn(birthDate: string, today: Date): number {
     today.getMonth() > birth.getMonth() || (today.getMonth() === birth.getMonth() && today.getDate() >= birth.getDate())
   return today.getFullYear() - birth.getFullYear() - (hadBirthday ? 0 : 1)
 }
+
+export const isAdult = (birthDate: string, today: Date) => ageOn(birthDate, today) >= ADULT_AGE
 
 /** Gasto en reposo, en kcal por día. */
 export function restingCalories(weightKg: number, heightCm: number, age: number, sex: Sex): number {
@@ -83,9 +85,9 @@ export interface CaloriePlan {
 
 /** `null` para menores de 18: ni la fórmula ni los ajustes son adecuados para quien está creciendo. */
 export function caloriePlan(body: BodyData, weightKg: number, today: Date): CaloriePlan | null {
-  const age = ageOn(body.birthDate, today)
-  if (age < ADULT_AGE) return null
+  if (!isAdult(body.birthDate, today)) return null
 
+  const age = ageOn(body.birthDate, today)
   const resting = restingCalories(weightKg, body.heightCm, age, body.sex)
   const factor = ACTIVITY_FACTOR[body.activityLevel]
   const expenditure = resting * factor
@@ -152,11 +154,14 @@ export type Trend =
  * Ritmo de las últimas 6 semanas: pendiente de la recta que mejor sigue a los
  * promedios semanales. Usa todas las semanas y no solo la primera y la última,
  * que podrían ser justo las más raras.
+ *
+ * `since` descarta lo anterior a una fecha: los pesos previos a definir un
+ * objetivo no dicen nada sobre ese objetivo.
  */
-export function weightTrend(weights: DatedWeight[], today: Date): Trend {
+export function weightTrend(weights: DatedWeight[], today: Date, since = ''): Trend {
   const now = dayNumber(localDate(today))
   const from = dayNumber(weekStart(today)) - (TREND_WEEKS - 1) * 7
-  const recent = weights.filter((w) => dayNumber(w.date) >= from && dayNumber(w.date) <= now)
+  const recent = weights.filter((w) => w.date >= since && dayNumber(w.date) >= from && dayNumber(w.date) <= now)
   const weeks = weeklyAverages(recent)
   const days = recent.map((w) => dayNumber(w.date))
   if (recent.length > 0 && now - Math.max(...days) > STALE_DAYS) return { status: 'stale' }
