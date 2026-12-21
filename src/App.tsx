@@ -3,6 +3,7 @@ import { useRoute } from './app/route'
 import { db } from './db/schema'
 import { seedIfEmpty } from './db/seed'
 import { closeStaleSession } from './db/workouts'
+import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { TodayScreen } from './features/today/TodayScreen'
 
 export function App() {
@@ -32,6 +33,7 @@ export function App() {
   return (
     <main className="mx-auto max-w-xl px-4 pb-32 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {route.name === 'today' && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
+      {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
     </main>
   )
 }

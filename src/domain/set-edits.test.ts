@@ -1,0 +1,40 @@
+import { expect, it } from 'vitest'
+import { addDrop, addWarmup, applySuggestion, shiftWeights, toggleSet } from './set-edits'
+import type { SetType } from './types'
+
+const AT = '2026-12-21T12:00:00Z'
+const set = (weightKg: number | null, reps: number | null, completedAt: string | null = null, type: SetType = 'working') =>
+  ({ id: null, type, weightKg, reps, completedAt })
+
+it('confirma y desmarca', () => {
+  const done = toggleSet([set(60, 10)], 0, AT)
+  expect(done[0]?.completedAt).toBe(AT)
+  expect(toggleSet(done, 0, AT)[0]?.completedAt).toBeNull()
+})
+
+it('no confirma sin peso o sin reps', () => {
+  expect(toggleSet([set(null, 10)], 0, AT)[0]?.completedAt).toBeNull()
+  expect(toggleSet([set(60, 0)], 0, AT)[0]?.completedAt).toBeNull()
+})
+
+it('acepta 0 kg: peso corporal sin lastre', () => expect(toggleSet([set(0, 8)], 0, AT)[0]?.completedAt).toBe(AT))
+
+it('la primera vez copia los valores a las series vacías, sin pisar las cargadas', () => {
+  const r = toggleSet([set(60, 10), set(null, null), set(55, 9)], 0, AT)
+  expect(r[1]).toMatchObject({ weightKg: 60, reps: 10, completedAt: null })
+  expect(r[2]).toMatchObject({ weightKg: 55, reps: 9 })
+})
+
+it('cambia solo las efectivas sin confirmar y no baja de 0', () => {
+  const r = shiftWeights([set(60, 10, AT), set(60, 10), set(30, 10, null, 'drop'), set(1, 10)], -2.5)
+  expect(r.map((s) => s.weightKg)).toEqual([60, 57.5, 30, 0])
+})
+
+it('al aceptar la sugerencia vuelve al mínimo de reps', () =>
+  expect(applySuggestion([set(60, 12)], 62.5, 8)[0]).toMatchObject({ weightKg: 62.5, reps: 8 }))
+
+it('agrega calentamiento al principio y drop después de la última hecha', () => {
+  const sets = [set(65, 10, AT), set(65, 9)]
+  expect(addWarmup(sets, 2.5)[0]).toMatchObject({ type: 'warmup', weightKg: 32.5, reps: 8 })
+  expect(addDrop(sets, 2.5).map((s) => s.type)).toEqual(['working', 'drop', 'working'])
+})
