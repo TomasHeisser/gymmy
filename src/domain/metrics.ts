@@ -359,6 +359,28 @@ function sumWeek(workouts: DoneWorkout[], catalog: Map<string, MetricExercise>, 
   return { volumeKg, workingSets, isPartial, muscles }
 }
 
+export interface Streak {
+  /** Semanas cumplidas seguidas. La semana en curso suma recién cuando se cumple. */
+  weeks: number
+  /** Días que faltan para cumplir la semana en curso. */
+  missing: number
+}
+
+/**
+ * RN-16: una semana cumple con todos los días planeados menos uno. Se cuentan
+ * semanas y no días para que descansar no corte la racha.
+ */
+export function countStreak(weeks: WeekMetrics[]): Streak {
+  const missingIn = ({ adherence, workouts }: WeekMetrics) =>
+    // Sin un plan con el cual comparar, alcanza con haber entrenado.
+    adherence ? Math.max(0, Math.max(1, adherence.planned - 1) - adherence.done) : workouts > 0 ? 0 : 1
+  const current = weeks.at(-1)
+  const past = weeks.filter((w) => !w.isCurrent)
+  const missing = current?.isCurrent ? missingIn(current) : 0
+  const broken = past.findLastIndex((w) => missingIn(w) > 0)
+  return { weeks: past.length - 1 - broken + (current?.isCurrent && missing === 0 ? 1 : 0), missing }
+}
+
 /** Semanas que sirven de referencia: terminadas, con entrenamientos y sin descarga. */
 const isTypical = (w: WeekMetrics) => !w.isCurrent && !w.isDeload && w.workouts > 0
 

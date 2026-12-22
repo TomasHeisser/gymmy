@@ -61,3 +61,11 @@ export function parseLocalDate(text: string): Date {
   const [year = 0, month = 1, day = 1] = text.split('-').map(Number)
   return new Date(year, month - 1, day)
 }
+
+/** Días de un mes (AAAA-MM) para una grilla de lunes a domingo. `null` en los huecos del principio. */
+export function monthDays(month: string): (string | null)[] {
+  const first = parseLocalDate(`${month}-01`)
+  const gaps = (first.getDay() + 6) % 7
+  const total = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
+  return [...Array<null>(gaps).fill(null), ...Array.from({ length: total }, (_, i) => `${month}-${String(i + 1).padStart(2, '0')}`)]
+}

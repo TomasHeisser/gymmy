@@ -12,7 +12,7 @@ export function SummaryScreen({ id }: { id: string }) {
   const summary = useLiveQuery(async () => ({ found: await getSummary(db, id) }), [id])
   if (!summary) return null
   if (!summary.found) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
-  const { dayName, date, minutes, sets, volumeKg, isPartial, isNormal, improvements, raises, week } = summary.found
+  const { dayName, date, minutes, sets, volumeKg, isPartial, isNormal, improvements, raises, week, streakWeeks } = summary.found
 
   return (
     <>
@@ -33,6 +33,7 @@ export function SummaryScreen({ id }: { id: string }) {
           <div aria-hidden className="flex gap-1.5">
             {Array.from({ length: week.planned }, (_, i) => <span key={i} className={`h-2 grow rounded-full ${i < week.done ? 'bg-ok' : 'bg-linea'}`} />)}
           </div>
+          {streakWeeks !== null && <p className="mt-2 font-semibold text-ok">{streakWeeks === 1 ? 'Racha: 1 semana' : `Racha: ${streakWeeks} semanas`}</p>}
         </section>
       )}
 

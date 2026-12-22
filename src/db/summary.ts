@@ -1,4 +1,4 @@
-import { bodyWeightOn, buildTracks, buildWeeks, setVolume, type TrackPoint } from '../domain/metrics'
+import { bodyWeightOn, buildTracks, buildWeeks, countStreak, setVolume, type TrackPoint } from '../domain/metrics'
 import { improvement, suggestWeight } from '../domain/progression'
 import { weekStart } from '../domain/week'
 import { loadMetrics } from './metrics'
@@ -21,6 +21,8 @@ export interface WorkoutSummary {
   /** Ejercicios que la próxima vez van a sugerir más peso (RN-04). */
   raises: { name: string; weightKg: number }[]
   week: { done: number; planned: number } | null
+  /** Solo si el entrenamiento es de esta semana y ya la cumplió. */
+  streakWeeks: number | null
 }
 
 /** Cierre de un entrenamiento terminado. Se calcula cada vez: si se corrige una serie, cambia. */
@@ -47,7 +49,9 @@ export async function getSummary(db: GymmyDb, id: string, now = new Date()): Pro
   })
 
   const currentWeek = weekStart(now)
-  const week = buildWeeks(metrics, currentWeek, metrics.currentPlan).find((w) => w.weekStart === workout.weekStart)
+  const weeks = buildWeeks(metrics, currentWeek, metrics.currentPlan)
+  const week = weeks.find((w) => w.weekStart === workout.weekStart)
+  const streak = countStreak(weeks)
   return {
     dayName: session.dayName,
     date: session.date,
@@ -58,6 +62,7 @@ export async function getSummary(db: GymmyDb, id: string, now = new Date()): Pro
     isNormal, improvements,
     raises: isNormal ? await getRaises(db, id) : [],
     week: week?.adherence ? { done: week.adherence.done, planned: week.adherence.planned } : null,
+    streakWeeks: week?.isCurrent && streak.missing === 0 ? streak.weeks : null,
   }
 }
 

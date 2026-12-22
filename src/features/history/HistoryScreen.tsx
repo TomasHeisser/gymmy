@@ -1,21 +1,27 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { paths } from '../../app/route'
 import { getWorkouts, type PastWorkout } from '../../db/history'
 import { db } from '../../db/schema'
-import { parseLocalDate } from '../../domain/week'
+import { localDate, parseLocalDate } from '../../domain/week'
 import { formatDay, formatWeek } from '../../ui/format'
+import { Calendar } from './Calendar'
 import { Tags } from './Tags'
 
 export function HistoryScreen() {
   const workouts = useLiveQuery(() => getWorkouts(db), [])
+  const today = localDate(new Date())
+  const [month, setMonth] = useState(today.slice(0, 7))
   if (!workouts) return null
-  const weeks = [...Map.groupBy(workouts, (w) => w.weekStart)]
+  const shown = workouts.filter((w) => w.date.startsWith(month))
+  const weeks = [...Map.groupBy(shown, (w) => w.weekStart)]
 
   return (
     <div className="lg:-mx-48">
       <a href={paths.week} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Semana</a>
-      <h1 className="mb-4 text-3xl font-bold">Historial</h1>
-      {weeks.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
+      <h1 className="mb-4 text-3xl font-bold">Calendario</h1>
+      <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} onChange={setMonth} />
+      {workouts.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
 
       {weeks.map(([monday, items]) => (
         <section key={monday} className="mb-6">

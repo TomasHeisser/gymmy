@@ -1,4 +1,5 @@
-import type { BodyWeightEntry, DoneExercise, DoneWorkout, MetricsInput, PlanDay } from '../domain/metrics'
+import { type BodyWeightEntry, buildWeeks, countStreak, type DoneExercise, type DoneWorkout, type MetricsInput, type PlanDay, type Streak } from '../domain/metrics'
+import { weekStart } from '../domain/week'
 import { alive, byPosition, type GymmyDb, type Session, type SessionExercise, type WorkoutSet } from './schema'
 import { getActiveRoutine } from './workouts'
 
@@ -24,6 +25,12 @@ export async function loadMetrics(db: GymmyDb): Promise<MetricsData> {
       currentPlan: active?.days.map((d) => ({ dayId: d.id, exercises: d.exercises.map((e) => ({ routineExerciseId: e.id })) })) ?? null,
     }
   })
+}
+
+/** RN-16. `null` antes del primer entrenamiento. */
+export async function getStreak(db: GymmyDb, now = new Date()): Promise<Streak | null> {
+  const data = await loadMetrics(db)
+  return data.workouts.length === 0 ? null : countStreak(buildWeeks(data, weekStart(now), data.currentPlan))
 }
 
 /** Como `loadMetrics`, pero solo con el historial de un ejercicio. */
