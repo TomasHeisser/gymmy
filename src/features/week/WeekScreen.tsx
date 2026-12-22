@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
+import { getStreak } from '../../db/metrics'
 import { addPending, getWeek, type WeekView } from '../../db/week'
 import { changeSessionDay, removeFromSession, setDeload } from '../../db/workouts'
+import type { Streak } from '../../domain/metrics'
 import { parseLocalDate, weekStart } from '../../domain/week'
 import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
@@ -18,6 +20,7 @@ type Day = WeekView['days'][number]
 
 export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
   const week = useLiveQuery(() => getWeek(db, now), [now])
+  const streak = useLiveQuery(() => getStreak(db, now), [now])
   if (!week) return null
 
   async function open(day: Day) {
@@ -32,6 +35,7 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
     <>
       <h1 className="text-3xl font-bold">Esta semana</h1>
       <p className="mb-4 text-suave">{formatWeek(parseLocalDate(weekStart(now)))}</p>
+      {streak && <StreakCard streak={streak} />}
 
       <ul className="space-y-2">
         {week.days.map((day) => (
@@ -77,7 +81,7 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
         </section>
       )}
 
-      <a href={paths.history} className="mt-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 font-semibold">Entrenamientos anteriores <span aria-hidden className="text-suave">›</span></a>
+      <a href={paths.history} className="mt-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 font-semibold">Calendario y entrenamientos <span aria-hidden className="text-suave">›</span></a>
       <div className="mt-2">
         <Switch
           label="Semana de descarga"
@@ -87,6 +91,19 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
         />
       </div>
     </>
+  )
+}
+
+function StreakCard({ streak: { weeks, missing } }: { streak: Streak }) {
+  const goal = missing === 0 ? 'Esta semana ya suma.' : `${missing === 1 ? 'Falta 1 día' : `Faltan ${missing} días`} para sumar esta semana.`
+  return (
+    <p className="mb-4 flex items-center gap-3 rounded-xl bg-panel px-4 py-3">
+      <span className={`text-3xl font-bold tabular-nums ${weeks > 0 ? 'text-ok' : 'text-suave'}`}>{weeks}</span>
+      <span>
+        <span className="block font-semibold">{weeks === 1 ? 'semana de racha' : 'semanas de racha'}</span>
+        <span className="text-suave">{goal}</span>
+      </span>
+    </p>
   )
 }
 

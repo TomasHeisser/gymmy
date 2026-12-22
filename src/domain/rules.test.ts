@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { autoClose } from './auto-close'
 import { improvement, pendingRaise, suggestWeight } from './progression'
 import type { SetValues } from './types'
-import { localDate, nextDay, pendingExercises, weekStart } from './week'
+import { localDate, monthDays, nextDay, pendingExercises, weekStart } from './week'
 
 const sets = (weightKg: number, ...reps: number[]): SetValues[] => reps.map((r) => ({ type: 'working', weightKg, reps: r }))
 const plan = { sets: 3, repsMin: 8, repsMax: 12 }
@@ -77,4 +77,11 @@ describe('RN-10 · cierre automático', () => {
     expect(autoClose(start, [last, start], new Date('2026-12-21T16:00:00Z'))).toEqual({ action: 'finish', at: last }))
   it('se descarta si no tiene series', () =>
     expect(autoClose(start, [], new Date('2026-12-22T12:00:00Z'))).toEqual({ action: 'discard' }))
+})
+
+it('la grilla del mes empieza en lunes', () => {
+  // 1/12/2026 fue martes; 1/2/2027, lunes.
+  expect(monthDays('2026-12').slice(0, 2)).toEqual([null, '2026-12-01'])
+  expect(monthDays('2026-12').at(-1)).toBe('2026-12-31')
+  expect(monthDays('2027-02')).toHaveLength(28)
 })

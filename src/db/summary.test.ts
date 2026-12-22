@@ -27,7 +27,7 @@ beforeEach(async () => {
 it('la primera vez informa los totales y qué sube, sin mejoras', async () => {
   expect(await train(100, [10, 10, 8], monday)).toMatchObject({
     dayName: 'Lower', minutes: 60, sets: 3, volumeKg: 2800, isNormal: true, improvements: [],
-    raises: [{ name: 'Hack squat', weightKg: 102.5 }], week: { done: 1, planned: 5 },
+    raises: [{ name: 'Hack squat', weightKg: 102.5 }], week: { done: 1, planned: 5 }, streakWeeks: null,
   })
 })
 

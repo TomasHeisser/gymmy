@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addDays, bodyWeightOn, buildTracks, buildWeeks, compareProgress, type DoneWorkout, epley, findRecords, findStall, findTrend, isActive,
-  type MetricExercise, type MetricsInput, compareWeek, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekRecord,
+  addDays, bodyWeightOn, buildTracks, buildWeeks, compareProgress, countStreak, type DoneWorkout, epley, findRecords, findStall, findTrend, isActive,
+  type MetricExercise, type MetricsInput, compareWeek, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekMetrics, type WeekRecord,
 } from './metrics'
 import type { SetType, SetValues } from './types'
 
@@ -298,4 +298,19 @@ it('un ejercicio deja de generar avisos a las 4 semanas', () => {
   const [track] = buildTracks(input([benchDay(0)]))
   expect(isActive(track!, '2026-02-02')).toBe(true)
   expect(isActive(track!, '2026-02-03')).toBe(false)
+})
+
+describe('RN-16 · racha', () => {
+  /** Días hechos de 5 planeados; la última es la semana en curso. */
+  const streak = (...done: number[]) => countStreak(done.map((d, i) => ({
+    isCurrent: i === done.length - 1, workouts: d, adherence: { done: d, planned: 5, isInferred: false },
+  }) as WeekMetrics))
+
+  it('cumple con un día menos de los planeados', () => expect(streak(4, 5, 0)).toEqual({ weeks: 2, missing: 4 }))
+  it('la semana en curso no la corta, y suma al cumplirse', () => {
+    expect(streak(5, 3)).toEqual({ weeks: 1, missing: 1 })
+    expect(streak(5, 4)).toEqual({ weeks: 2, missing: 0 })
+  })
+  it('una semana incumplida la reinicia', () => expect(streak(5, 5, 3, 4, 1)).toEqual({ weeks: 1, missing: 3 }))
+  it('la primera semana arranca en 0', () => expect(streak(1)).toEqual({ weeks: 0, missing: 3 }))
 })
