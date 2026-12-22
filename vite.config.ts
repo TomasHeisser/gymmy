@@ -30,5 +30,10 @@ export default defineConfig({
       },
     }),
   ],
-  test: { include: ['src/**/*.test.ts'], passWithNoTests: true },
+  test: {
+    // Las pruebas corren sin nube, aunque haya un .env.local con datos reales.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
+    include: ['src/**/*.test.ts'],
+    passWithNoTests: true,
+  },
 })
