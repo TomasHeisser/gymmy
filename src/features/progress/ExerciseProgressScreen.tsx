@@ -26,7 +26,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   const [gymId, setGymId] = useState<string | null>(null)
   if (!data) return null
 
-  const back = <a href={paths.progress} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Progreso</a>
+  const back = <a href={paths.progressView('ejercicios')} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Ejercicios</a>
   const exercise = data.exercises.find((e) => e.id === id)
   if (!exercise) return <>{back}<p className="text-suave">Este ejercicio no existe.</p></>
   const track = tracks.find((t) => t.gymId === gymId) ?? tracks[0]

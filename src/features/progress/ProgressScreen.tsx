@@ -4,20 +4,24 @@ import { paths } from '../../app/route'
 import { loadMetrics, type MetricsData } from '../../db/metrics'
 import { db } from '../../db/schema'
 import {
-  buildTracks, buildWeeks, compareWeek, findStall, findTrend, isActive, ratedPoints, summarizeWeeks, type Track, type WeekMetrics,
+  buildTracks, buildWeeks, compareWeek, findStall, isActive, summarizeWeeks, type Track, type WeekMetrics,
 } from '../../domain/metrics'
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
 import { DataTable } from './DataTable'
-import { describeTrend, formatChange, formatDecimal, formatShortDate, formatWhole, gymOf, plural, trackName } from './labels'
+import { ExerciseList } from './ExerciseList'
+import { formatChange, formatDecimal, formatShortDate, formatWhole, plural, trackName } from './labels'
 import { MuscleSets } from './MuscleSets'
 import { RoutineComparison } from './RoutineComparison'
-import { Sparkline } from './Sparkline'
 import { WeeksChart } from './WeeksChart'
 
 const SHOWN_WEEKS = 12
 
-export function ProgressScreen() {
+const VIEWS = { resumen: 'Resumen', musculos: 'Músculos', ejercicios: 'Ejercicios' }
+type View = keyof typeof VIEWS
+
+export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
+  const current: View = view in VIEWS ? (view as View) : 'resumen'
   const data = useLiveQuery(() => loadMetrics(db))
   if (!data) return null
   return (
@@ -28,25 +32,57 @@ export function ProgressScreen() {
           <p className="text-suave">Todavía no hay entrenamientos. Con el primero vas a ver el volumen y las series; con tres del mismo ejercicio, su tendencia.</p>
           <a href={paths.today} className="mt-2 inline-flex min-h-11 items-center font-semibold text-acento">Ir a Hoy</a>
         </>
-      ) : <Metrics data={data} />}
+      ) : (
+        <>
+          <nav aria-label="Vistas de progreso" className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-panel p-1">
+            {(Object.keys(VIEWS) as View[]).map((v) => (
+              <a
+                key={v}
+                href={paths.progressView(v)}
+                aria-current={v === current ? 'page' : undefined}
+                className="grid min-h-11 place-items-center rounded-lg text-suave aria-[current]:bg-linea aria-[current]:font-semibold aria-[current]:text-texto"
+              >
+                {VIEWS[v]}
+              </a>
+            ))}
+          </nav>
+          <Metrics data={data} view={current} />
+        </>
+      )}
     </>
   )
 }
 
-function Metrics({ data }: { data: MetricsData }) {
+function Metrics({ data, view }: { data: MetricsData; view: View }) {
   const now = new Date()
   const today = localDate(now)
   const currentWeek = weekStart(now)
   const tracks = useMemo(() => buildTracks(data), [data])
   const weeks = useMemo(() => buildWeeks(data, currentWeek, data.currentPlan), [data, currentWeek])
 
+  const [chosen, setChosen] = useState<string | null>(null)
+  if (view === 'ejercicios') return <ExerciseList tracks={tracks} today={today} gymNames={data.gymNames} />
+
+  const found = weeks.findIndex((w) => w.weekStart === chosen)
+  const index = found === -1 ? weeks.length - 1 : found
+  const week = weeks[index]
+  if (!week) return null
+  const comparison = compareWeek(weeks, week.weekStart)
+  const picker = <WeekPicker weeks={weeks} index={index} onChoose={setChosen} />
+  if (view === 'musculos') return <>{picker}<MuscleSets week={comparison} /></>
+
   return (
-    // App limita el ancho pensando en el iPhone; en la Mac esta pantalla usa dos columnas.
+    // App limita el ancho pensando en el iPhone; en la Mac esta vista usa dos columnas.
     <div className="space-y-8 lg:-mx-48 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
-      {weeks.length > 0 && <Weeks weeks={weeks} />}
+      <div className="space-y-8">
+        <section>
+          {picker}
+          <WeekTiles week={week} averageVolumeKg={comparison.averageVolumeKg} />
+        </section>
+        {weeks.length > 1 && <RecentWeeks weeks={weeks} index={index} onChoose={setChosen} />}
+      </div>
       <div className="space-y-8">
         <Stalls tracks={tracks} today={today} gymNames={data.gymNames} />
-        <Exercises tracks={tracks} today={today} gymNames={data.gymNames} />
         <Section title="Comparar rutinas">
           <RoutineComparison weeks={weeks} tracks={tracks} routineNames={data.routineNames} gymNames={data.gymNames} />
         </Section>
@@ -64,44 +100,38 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-function Weeks({ weeks }: { weeks: WeekMetrics[] }) {
-  const [chosen, setChosen] = useState<string | null>(null)
-  const found = weeks.findIndex((w) => w.weekStart === chosen)
-  const index = found === -1 ? weeks.length - 1 : found
+interface WeeksProps {
+  weeks: WeekMetrics[]
+  index: number
+  onChoose: (weekStart: string) => void
+}
+
+function WeekPicker({ weeks, index, onChoose }: WeeksProps) {
   const week = weeks[index]!
-  const comparison = compareWeek(weeks, week.weekStart)
+  const step = 'grid size-11 shrink-0 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
+  return (
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <button aria-label="Semana anterior" disabled={index === 0} onClick={() => onChoose(weeks[index - 1]!.weekStart)} className={step}>‹</button>
+      <h2 className="text-center text-xl font-bold leading-tight">
+        {week.isCurrent ? 'Esta semana' : formatWeek(parseLocalDate(week.weekStart))}
+        <span className="block text-base font-normal text-suave">
+          {week.isCurrent ? 'En curso' : week.weekStart.slice(0, 4)}{week.isDeload && ' · Descarga'}
+        </span>
+      </h2>
+      <button aria-label="Semana siguiente" disabled={index === weeks.length - 1} onClick={() => onChoose(weeks[index + 1]!.weekStart)} className={step}>›</button>
+    </div>
+  )
+}
+
+function RecentWeeks({ weeks, index, onChoose }: WeeksProps) {
   // Al ir hacia atrás, las semanas visibles acompañan a la elegida.
   const start = Math.max(0, Math.min(weeks.length - SHOWN_WEEKS, index))
   const shown = weeks.slice(start, start + SHOWN_WEEKS)
-  const step = 'grid size-11 shrink-0 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
-
   return (
-    <div className="space-y-8">
-      <section>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <button aria-label="Semana anterior" disabled={index === 0} onClick={() => setChosen(weeks[index - 1]!.weekStart)} className={step}>‹</button>
-          <h2 className="text-center text-xl font-bold leading-tight">
-            {week.isCurrent ? 'Esta semana' : formatWeek(parseLocalDate(week.weekStart))}
-            <span className="block text-base font-normal text-suave">
-              {week.isCurrent ? 'En curso' : week.weekStart.slice(0, 4)}{week.isDeload && ' · Descarga'}
-            </span>
-          </h2>
-          <button aria-label="Semana siguiente" disabled={index === weeks.length - 1} onClick={() => setChosen(weeks[index + 1]!.weekStart)} className={step}>›</button>
-        </div>
-        <WeekTiles week={week} averageVolumeKg={comparison.averageVolumeKg} />
-      </section>
-
-      {weeks.length > 1 && (
-        <Section title={shown.at(-1)!.isCurrent ? `Últimas ${shown.length} semanas` : `${shown.length} semanas`}>
-          <WeeksChart weeks={shown} selected={week.weekStart} onSelect={setChosen} />
-          <WeeksSummary weeks={shown} />
-        </Section>
-      )}
-
-      <Section title="Series por músculo">
-        <MuscleSets week={comparison} />
-      </Section>
-    </div>
+    <Section title={shown.at(-1)!.isCurrent ? `Últimas ${shown.length} semanas` : `${shown.length} semanas`}>
+      <WeeksChart weeks={shown} selected={weeks[index]!.weekStart} onSelect={onChoose} />
+      <WeeksSummary weeks={shown} />
+    </Section>
   )
 }
 
@@ -198,57 +228,5 @@ function Stalls({ tracks, today, gymNames }: ListProps) {
       </ul>
       <p className="mt-2 text-[0.9375rem] text-suave">Si hace poco subiste el peso y estás recuperando reps, es esperable.</p>
     </Section>
-  )
-}
-
-function Exercises({ tracks, today, gymNames }: ListProps) {
-  const sorted = tracks.toSorted((a, b) => a.exercise.name.localeCompare(b.exercise.name, 'es'))
-  const active = sorted.filter((t) => isActive(t, today))
-  const old = sorted.filter((t) => !isActive(t, today))
-  const list = (items: Track[]) => (
-    <ul className="space-y-2">
-      {items.map((track) => <ExerciseRow key={track.key} track={track} gym={gymOf(track, tracks, gymNames)} />)}
-    </ul>
-  )
-  return (
-    <Section title="Ejercicios">
-      {tracks.length === 0 && <p className="text-suave">Van a aparecer cuando finalices el entrenamiento.</p>}
-      {active.length > 0 && (
-        <>
-          <p className="mb-2 text-suave">Tendencia del 1RM estimado: los últimos entrenamientos (hasta 3) contra los anteriores.</p>
-          {list(active)}
-        </>
-      )}
-      {old.length > 0 && (
-        <details className="mt-2">
-          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-acento">Sin hacer hace más de 4 semanas ({old.length})</summary>
-          {list(old)}
-        </details>
-      )}
-    </Section>
-  )
-}
-
-function ExerciseRow({ track, gym }: { track: Track; gym: string | null }) {
-  const trend = findTrend(track.points)
-  const isKnown = trend.kind !== 'insufficient'
-  const detail = isKnown ? formatShortDate(track.points.at(-1)!.date)
-    : track.points.some((p) => p.isPartial) ? 'Falta registrar tu peso corporal'
-    : describeTrend(trend)
-  return (
-    <li>
-      <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
-        <span className="min-w-0">
-          <span className="block font-semibold leading-snug">{track.exercise.name}</span>
-          <span className="block text-[0.9375rem] text-suave">{[gym, detail].filter(Boolean).join(' · ')}</span>
-        </span>
-        {isKnown && (
-          <span className="flex shrink-0 items-center gap-3">
-            <Sparkline values={ratedPoints(track.points).slice(-6).map((p) => p.e1rm)} />
-            <span className={`w-17 text-right text-[0.9375rem] tabular-nums ${trend.kind === 'up' ? 'text-ok' : 'text-suave'}`}>{describeTrend(trend)}</span>
-          </span>
-        )}
-      </a>
-    </li>
   )
 }

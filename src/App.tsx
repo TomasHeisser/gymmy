@@ -62,7 +62,7 @@ export function App() {
         {route.name === 'summary' && <SummaryScreen key={route.id} id={route.id} />}
         {route.name === 'routines' && <RoutinesScreen />}
         {route.name === 'routine' && <RoutineScreen key={route.id} id={route.id} />}
-        {route.name === 'progress' && <ProgressScreen />}
+        {route.name === 'progress' && <ProgressScreen view={route.view} />}
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
         {route.name === 'body' && <BodyScreen />}
       </Suspense>

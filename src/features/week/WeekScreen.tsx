@@ -4,6 +4,7 @@ import { db } from '../../db/schema'
 import { addPending, getWeek, type WeekView } from '../../db/week'
 import { changeSessionDay, removeFromSession, setDeload } from '../../db/workouts'
 import { parseLocalDate, weekStart } from '../../domain/week'
+import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
 import { formatPlan, formatWeek, formatWeekday } from '../../ui/format'
 
@@ -39,9 +40,10 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
               // Con un entrenamiento en curso, primero hay que finalizarlo.
               disabled={week.inProgress && day.status !== 'in_progress'}
               onClick={() => void open(day)}
-              className={`flex min-h-16 w-full items-center justify-between gap-3 rounded-xl border bg-panel px-4 py-2 text-left active:bg-linea ${day.status === 'next' || day.status === 'in_progress' ? 'border-acento' : 'border-transparent'}`}
+              className={`flex min-h-16 w-full items-center gap-3 rounded-xl border bg-panel px-4 py-2 text-left active:bg-linea ${day.status === 'next' || day.status === 'in_progress' ? 'border-acento' : 'border-transparent'}`}
             >
-              <span>
+              <DayMark day={day} />
+              <span className="grow">
                 <span className="block text-lg font-semibold leading-snug">{day.name}</span>
                 <span className="text-suave">{describe(day)}</span>
               </span>
@@ -85,6 +87,19 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
         />
       </div>
     </>
+  )
+}
+
+/** Tilde si está completo; si no, un anillo verde con lo que se hizo. Punteado si se salteó. */
+function DayMark({ day }: { day: Day }) {
+  if (day.missing === 0) return <Check on />
+  const done = (day.total - day.missing) / day.total
+  const isSkipped = day.status === 'skipped' && done === 0
+  return (
+    <svg aria-hidden viewBox="0 0 28 28" className="size-7 shrink-0 -rotate-90" fill="none" strokeWidth="3">
+      <circle cx="14" cy="14" r="12" className={isSkipped ? 'stroke-suave' : 'stroke-linea'} strokeDasharray={isSkipped ? '3 3.28' : undefined} />
+      {done > 0 && <circle cx="14" cy="14" r="12" pathLength="100" strokeDasharray={`${done * 100} 100`} className="stroke-ok" />}
+    </svg>
   )
 }
 
