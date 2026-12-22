@@ -74,7 +74,7 @@ describe('pendientes de una superserie de otro día', () => {
     expect(await getSuperset(db, EXT, tuesday)).toBeNull()
     await load(EXT, tuesday)
     await setCompleted(db, EXT, 0, true, tuesday)
-    expect(await restSeconds()).toBe(120)
+    expect(await restSeconds()).toBe(150)
   })
 
   it('si se suman los dos, siguen siendo superserie', async () => {

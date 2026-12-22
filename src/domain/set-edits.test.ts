@@ -49,3 +49,8 @@ it('agrega calentamiento al principio y drop después de la última hecha', () =
   expect(addWarmup(sets, 2.5)[0]).toMatchObject({ type: 'warmup', weightKg: 32.5, reps: 8 })
   expect(addDrop(sets, 2.5).map((s) => s.type)).toEqual(['working', 'drop', 'working'])
 })
+
+it('al volver a confirmar una serie anterior, queda antes de la siguiente', () => {
+  const r = toggleSet([set(60, 10), set(60, 9, AT), set(60, 8)], 0, '2026-12-21T12:05:00Z')
+  expect(r.map((s) => s.completedAt)).toEqual([AT, AT, null])
+})

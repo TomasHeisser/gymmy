@@ -9,14 +9,21 @@ const isOpenWorking = (s: EditableSet) => s.type === 'working' && s.completedAt 
 
 export const canConfirm = (s: SetValues) => s.weightKg !== null && s.reps !== null && s.reps > 0
 
-/** Confirma o desmarca. Al confirmar, completa las series vacías que siguen: la primera vez se escribe una sola. */
+/** Hora de la primera serie ya hecha después de esta. Si hay una, volver a confirmar esta es corregirla. */
+export const laterDoneAt = (sets: Pick<EditableSet, 'completedAt'>[], index: number): string | null =>
+  sets.slice(index + 1).find((s) => s.completedAt !== null)?.completedAt ?? null
+
+/**
+ * Confirma o desmarca. Al confirmar, completa las series vacías que siguen: la primera vez se escribe una sola.
+ * Una corrección no puede quedar con una hora posterior a la serie que sigue.
+ */
 export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: string): T[] {
   const target = sets[index]
   if (!target) return sets
   if (target.completedAt !== null) return sets.map((s, i) => (i === index ? { ...s, completedAt: null } : s))
   if (!canConfirm(target)) return sets
   return sets.map((s, i) => {
-    if (i === index) return { ...s, completedAt: at }
+    if (i === index) return { ...s, completedAt: laterDoneAt(sets, index) ?? at }
     if (i > index && target.type === 'working' && isOpenWorking(s)) {
       return { ...s, weightKg: s.weightKg ?? target.weightKg, reps: s.reps ?? target.reps }
     }

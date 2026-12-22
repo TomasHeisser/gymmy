@@ -1,7 +1,7 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
 import { toPlan } from '../domain/routine-edits'
-import { needsRest, toggleSet } from '../domain/set-edits'
+import { laterDoneAt, needsRest, toggleSet } from '../domain/set-edits'
 import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
@@ -219,8 +219,10 @@ export async function setCompleted(
     // Sin peso o sin reps, la serie no se confirma.
     if (!completed || !(await isCompleted())) return
 
-    const superset = await getSuperset(db, routineExerciseId, now)
     const state = await getExercise(db, routineExerciseId)
+    // Corregir una serie anterior no reinicia el descanso de la última.
+    if (state && laterDoneAt(state.sets, index) !== null) return
+    const superset = await getSuperset(db, routineExerciseId, now)
     const seconds = superset ? supersetRest(superset.members, routineExerciseId, index)
       : state && needsRest(state.sets, index) ? state.restSeconds : 0
     if (seconds > 0) await startRest(db, seconds, now)

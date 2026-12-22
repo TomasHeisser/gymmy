@@ -166,6 +166,14 @@ export class GymmyDb extends Dexie {
     this.version(2)
       .stores({ profile: 'id', bodyWeights: 'id, date', bodyMeasurements: 'id, date' })
       .upgrade((tx) => tx.table('routineExercises').toCollection().modify({ supersetGroup: null }))
+    // El descanso de los músculos chicos pasó de 2:00 a 2:30.
+    this.version(3).stores({}).upgrade((tx) =>
+      tx.table<Exercise>('exercises').filter((e) => e.defaultRestSeconds === 120).modify((e) => {
+        e.defaultRestSeconds = 150
+        // Un milisegundo y no la hora actual: así los dos dispositivos llegan a la misma
+        // versión, y no se pisa un cambio más nuevo hecho en el otro.
+        e.updatedAt = new Date(Date.parse(e.updatedAt) + 1).toISOString()
+      }))
   }
 }
 
