@@ -5,12 +5,15 @@ import { paths } from '../../app/route'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
 import { isCloudConfigured } from '../../sync/start'
+import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
 import { saveFile } from '../../ui/save-file'
 
 export function DataScreen() {
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<Extract<GymmyFile, { type: 'backup' }> | null>(null)
+  const cloud = useCloudStatus()
+  const signedIn = cloud.phase === 'signed-in'
 
   async function save() {
     const backup = await exportBackup(db)
@@ -68,6 +71,7 @@ export function DataScreen() {
         <div className="mt-4 rounded-xl bg-panel p-4">
           <p className="mb-3">
             Este backup es del {new Date(pending.exportedAt).toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' })}. Reemplaza todo lo que hay en este dispositivo.
+            {signedIn && ' Si la nube tiene algo más nuevo, después vas a poder elegir qué conservar.'}
           </p>
           <div className="grid grid-cols-2 gap-3">
             <button onClick={() => setPending(null)} className="h-12 rounded-xl border border-linea font-semibold">Cancelar</button>
@@ -75,7 +79,10 @@ export function DataScreen() {
           </div>
         </div>
       )}
-      <p role="status" className="mt-4">{message}</p>
+      <p role="status" className="mt-4">
+        {message}
+        {signedIn && cloud.activity === 'restored' && ' Falta un paso: arriba, en Cuenta, elegí qué datos conservar.'}
+      </p>
       <ExportSection />
     </>
   )

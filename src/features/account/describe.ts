@@ -9,8 +9,8 @@ export function describeSync(activity: SyncActivity, pending: number): string {
     case 'offline': return `Sin conexión${waiting}`
     case 'error': return `Hubo un problema${waiting}`
     case 'not-allowed': return 'Esta cuenta no está autorizada. Tus datos siguen solo en este dispositivo.'
-    case 'other-account':
-    case 'restored': return 'Sincronización en pausa'
+    case 'other-account': return 'Sincronización en pausa'
+    case 'restored': return 'Sincronización en pausa hasta que elijas'
     case 'idle': return pending > 0 ? formatPending(pending) : 'Todo sincronizado'
   }
 }

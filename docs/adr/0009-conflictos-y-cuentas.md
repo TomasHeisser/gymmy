@@ -22,8 +22,8 @@
 
 **Importar un backup.** Si los datos retroceden, la sincronización se detiene y pregunta:
 
-- **Combinar** (recomendado): vuelve a bajar todo y conserva lo más nuevo de cada fila.
-- **Volver al backup:** la nube y los otros dispositivos quedan como en el backup. Pide una segunda confirmación.
+- **Juntar los dos** (recomendado): vuelve a bajar todo y conserva lo más nuevo de cada fila.
+- **Usar solo el backup:** la nube y los otros dispositivos quedan como en el backup. Pide una segunda confirmación.
 
 ## Consecuencias
 - ✅ Ningún caso borra datos de la nube sin una decisión explícita.

@@ -69,15 +69,22 @@ export function AccountPanel() {
       )}
 
       {activity === 'restored' && confirming !== 'replace' && (
-        <Choice text="Se importó un backup con datos anteriores a los de la nube. Combinar conserva lo más nuevo de cada lado y no borra entrenamientos. Volver al backup deshace todo lo posterior.">
-          <button disabled={busy} onClick={() => setConfirming('replace')} className={secondary}>Volver al backup</button>
-          <button disabled={busy} onClick={() => void run((c) => c.restore('merge'))} className={primary}>Combinar</button>
-        </Choice>
+        <div className="mt-4 space-y-5">
+          <p>El backup que importaste es más viejo que lo guardado en la nube. Elegí con qué te quedás:</p>
+          <Option
+            text="Suma lo del backup y lo de la nube. Si algo está en los dos, queda lo más nuevo. No borra entrenamientos."
+            button={<button disabled={busy} onClick={() => void run((c) => c.restore('merge'))} className={`${primary} w-full`}>Juntar los dos (recomendado)</button>}
+          />
+          <Option
+            text="Vuelve todo a como estaba en el backup, también en la nube y en tus otros dispositivos. Lo que hiciste después se borra."
+            button={<button disabled={busy} onClick={() => setConfirming('replace')} className={`${secondary} w-full`}>Usar solo el backup</button>}
+          />
+        </div>
       )}
       {activity === 'restored' && confirming === 'replace' && (
-        <Choice text="Lo que hiciste después del backup se borra de la nube y de tus otros dispositivos.">
+        <Choice text="¿Seguro? Lo que hiciste después del backup se borra de este dispositivo, de la nube y de los demás.">
           <button disabled={busy} onClick={() => setConfirming(null)} className={secondary}>Cancelar</button>
-          <button disabled={busy} onClick={() => void run((c) => c.restore('replace'))} className={primary}>Volver al backup</button>
+          <button disabled={busy} onClick={() => void run((c) => c.restore('replace'))} className={primary}>Usar el backup</button>
         </Choice>
       )}
 
@@ -115,6 +122,15 @@ function Choice({ text, children }: { text: string; children: ReactNode }) {
     <div className="mt-4">
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">{children}</div>
+    </div>
+  )
+}
+
+function Option({ text, button }: { text: string; button: ReactNode }) {
+  return (
+    <div>
+      {button}
+      <p className="mt-2 text-suave">{text}</p>
     </div>
   )
 }
