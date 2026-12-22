@@ -1,7 +1,9 @@
+import { pendingRaise } from '../domain/progression'
 import { toBlocks } from '../domain/supersets'
 import { localDate } from '../domain/week'
 import type { GymmyDb } from './schema'
 import { loadWeek } from './week'
+import { getExercise } from './workouts'
 
 export interface TodayExercise {
   id: string
@@ -11,6 +13,10 @@ export interface TodayExercise {
   repsMax: number
   /** Series efectivas hechas esta semana. */
   done: number
+  /** Peso de la primera serie efectiva: el de hoy o el que trae el prellenado. */
+  weightKg: number | null
+  /** Peso sugerido, si toca subir (RN-04). */
+  raiseTo: number | null
   /** Igual en los ejercicios de una misma superserie. `null` si va solo. */
   supersetId: string | null
   /** Nombre del planeado, si hoy se reemplazó por otro (RF-26). */
@@ -42,7 +48,20 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
   const supersets = new Map(active.days.flatMap((d) => toBlocks(d.exercises))
     .filter((block) => block.length > 1).flatMap((block) => block.map((e) => [e.id, block[0]!.id])))
   const nameOf = (id: string) => names.get(id) ?? 'Ejercicio'
+  const recoveredRows = openRows.filter((r) => r.routineExerciseId && !day?.exercises.some((e) => e.id === r.routineExerciseId))
+  const shownIds = [...(day?.exercises.map((e) => e.id) ?? []), ...recoveredRows.map((r) => r.routineExerciseId!)]
+  const states = new Map((await Promise.all(shownIds.map((id) => getExercise(db, id)))).map((state, i) => [shownIds[i]!, state]))
+  const weights = (id: string) => {
+    const state = states.get(id)
+    if (!state) return { weightKg: null, raiseTo: null }
+    return {
+      weightKg: state.sets.find((s) => s.type === 'working')?.weightKg ?? null,
+      // En una descarga no tiene sentido proponer subir.
+      raiseTo: week.isDeload ? null : pendingRaise(state.sets, state.prefill.previous, state.planned, state.exercise.weightStepKg),
+    }
+  }
   const describe = (id: string, plannedId: string, actualId = plannedId) => ({
+    ...weights(id),
     name: nameOf(actualId),
     replaced: actualId === plannedId ? null : nameOf(plannedId),
     done: done.get(id) ?? 0,
