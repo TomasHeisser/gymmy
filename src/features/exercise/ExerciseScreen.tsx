@@ -7,7 +7,7 @@ import {
   type SetState, type Superset,
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
-import { suggestWeight } from '../../domain/progression'
+import { improvement, pendingRaise } from '../../domain/progression'
 import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, shiftWeights } from '../../domain/set-edits'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
@@ -104,10 +104,9 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, edit)
 
   // En una descarga no tiene sentido proponer subir.
-  const suggestion = isDeload ? null : suggestWeight(prefill.previous, planned, step)
+  const suggestion = isDeload ? null : pendingRaise(sets, prefill.previous, planned, step)
   const open = sets.filter((s) => s.type === 'working' && s.completedAt === null)
   const untouched = open.length > 0 && open.length === sets.filter((s) => s.type === 'working').length
-  const showSuggestion = suggestion !== null && untouched && open.some((s) => (s.weightKg ?? 0) < suggestion)
   const deloadTo = isDeload && untouched ? suggestDeload(sets, prefill.sets, step) : null
   const current = sets.findIndex((s) => s.completedAt === null)
   const canShift = open.some((s) => s.weightKg !== null)
@@ -115,7 +114,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
 
   return (
     <>
-      {showSuggestion && (
+      {suggestion !== null && (
         <button
           onClick={() => change((s) => applySuggestion(s, suggestion, planned.repsMin))}
           className="mb-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-acento/15 px-4 text-left"
@@ -146,11 +145,12 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
           const last = prefill.previous.filter((s) => s.type === set.type)[nth]
           const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
           const done = set.completedAt !== null
+          const better = done && set.type === 'working' ? improvement(last, set) : null
           return (
             <li
               // Por posición: el id aparece al guardar la primera tecla y cambiarlo cerraría el teclado.
               key={i}
-              className={`grid grid-cols-[1fr_5.5rem_4.5rem_3rem] items-center gap-2 rounded-xl border bg-panel px-3 py-2 ${i === current ? 'border-acento' : 'border-transparent'}`}
+              className={`grid grid-cols-[1fr_5.5rem_4.5rem_3rem] items-center gap-2 rounded-xl border px-3 py-2 ${done ? 'border-transparent bg-ok/15' : i === current ? 'border-acento bg-panel' : 'border-transparent bg-panel'}`}
             >
               <div className="min-w-0 text-suave">
                 {set.type !== 'working' && (
@@ -160,6 +160,11 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                 )}
                 {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
                 {!last && set.type === 'working' && '—'}
+                {better && (
+                  <span className="block text-sm font-semibold text-ok">
+                    {'kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`}
+                  </span>
+                )}
               </div>
               <NumberField label={`${name}, kilos`} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
               <NumberField label={`${name}, repeticiones`} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />

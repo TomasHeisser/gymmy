@@ -3,7 +3,7 @@ import { beforeEach, expect, it } from 'vitest'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
-import { changeSets, finishSession } from './workouts'
+import { changeSets, finishSession, setDeload } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
@@ -43,4 +43,14 @@ it('el lunes siguiente vuelve a empezar', async () => {
   const next = await getToday(db, null, after(7 * 24))
   expect(next).toMatchObject({ day: { name: 'Lower' }, finishedToday: null })
   expect(next?.day?.exercises[0]?.done).toBe(0)
+})
+
+it('muestra el peso de la última vez y cuándo toca subir', async () => {
+  const first = async (at: Date) => (await getToday(db, 'seed-day-1', at))?.day?.exercises[0]
+  expect(await first(monday)).toMatchObject({ weightKg: null, raiseTo: null })
+  await train('seed-day-1-hack', monday)
+  await finishSession(db, after(1))
+  expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: 52.5 })
+  await setDeload(db, true, after(7 * 24))
+  expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: null })
 })

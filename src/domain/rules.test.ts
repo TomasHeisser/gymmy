@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { autoClose } from './auto-close'
-import { suggestWeight } from './progression'
+import { improvement, pendingRaise, suggestWeight } from './progression'
 import type { SetValues } from './types'
 import { localDate, nextDay, pendingExercises, weekStart } from './week'
 
@@ -17,6 +17,26 @@ describe('RN-04 · subir peso', () => {
   it('con una sola serie planeada alcanza esa', () =>
     expect(suggestWeight(sets(60, 12), { ...plan, sets: 1 }, 2.5)).toBe(62.5))
   it('sin historial no sugiere', () => expect(suggestWeight([], plan, 2.5)).toBeNull())
+})
+
+describe('sugerencia pendiente', () => {
+  const open = (weightKg: number, completedAt: string | null = null) => sets(weightKg, 12, 12).map((s) => ({ ...s, completedAt }))
+  it('aparece hasta que se acepta o se hace una serie', () => {
+    expect(pendingRaise(open(60), sets(60, 12, 12), plan, 2.5)).toBe(62.5)
+    expect(pendingRaise(open(62.5), sets(60, 12, 12), plan, 2.5)).toBeNull()
+    expect(pendingRaise(open(60, '2026-12-21T12:00:00Z'), sets(60, 12, 12), plan, 2.5)).toBeNull()
+  })
+})
+
+describe('mejora contra la última vez', () => {
+  const s = (weightKg: number | null, reps: number | null) => ({ weightKg, reps })
+  it('más peso', () => expect(improvement(s(60, 12), s(62.5, 8))).toEqual({ kg: 2.5 }))
+  it('mismo peso y más reps', () => expect(improvement(s(60, 9), s(60, 11))).toEqual({ reps: 2 }))
+  it('igual, menos peso o sin datos no es mejora', () => {
+    expect(improvement(s(60, 9), s(60, 9))).toBeNull()
+    expect(improvement(s(60, 9), s(55, 15))).toBeNull()
+    expect(improvement(undefined, s(60, 9))).toBeNull()
+  })
 })
 
 describe('semana', () => {

@@ -2,12 +2,12 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
-import { getToday, type TodayExercise } from '../../db/today'
+import { getToday, type Today, type TodayExercise } from '../../db/today'
 import { changeSessionDay, finishSession, setBadDay } from '../../db/workouts'
 import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
-import { formatDay, formatPlan } from '../../ui/format'
+import { formatDay, formatKg, formatPlan } from '../../ui/format'
 
 interface Props {
   selectedDayId: string | null
@@ -30,29 +30,15 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
 
   return (
     <>
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-3xl font-bold">{day?.name ?? 'Semana completa'}</h1>
-          <p className="text-suave">
-            {formatDay(now)}
-            {day && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
-          </p>
-          {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
-        </div>
-        {!inProgress && (
-          <select
-            aria-label="Elegir otro día"
-            value=""
-            onChange={(e) => void selectDay(e.target.value)}
-            className="h-11 w-28 appearance-none rounded-xl border border-linea bg-panel text-center text-base font-semibold"
-          >
-            <option value="" disabled>Otro día</option>
-            {days.map((d) => (
-              <option key={d.id} value={d.id}>{d.trained ? `${d.name} ✓` : d.name}</option>
-            ))}
-          </select>
-        )}
+      <header className="mb-4">
+        <h1 className="text-3xl font-bold">{day?.name ?? 'Semana completa'}</h1>
+        <p className="text-suave">
+          {formatDay(now)}
+          {day && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
+        </p>
+        {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
       </header>
+      {!inProgress && <DayPicker days={days} selectedId={day?.id ?? null} onSelect={(id) => void selectDay(id)} />}
 
       {finishedToday && !inProgress && (
         <p className="mb-4 rounded-xl bg-panel px-4 py-3">
@@ -82,6 +68,30 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
         <KeepScreenOnSwitch />
       </div>
     </>
+  )
+}
+
+interface DayPickerProps {
+  days: Today['days']
+  selectedId: string | null
+  onSelect: (id: string) => void
+}
+
+function DayPicker({ days, selectedId, onSelect }: DayPickerProps) {
+  return (
+    <div role="group" aria-label="Elegir día" className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+      {days.map((d) => (
+        <button
+          key={d.id}
+          aria-pressed={d.id === selectedId}
+          onClick={() => onSelect(d.id)}
+          className="flex min-h-11 grow items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-linea px-2 text-[0.9375rem] text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
+        >
+          {d.name}
+          {d.trained && <><span aria-hidden className="text-ok">✓</span><span className="sr-only">, hecho</span></>}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -119,9 +129,11 @@ function ExerciseLink({ exercise: e }: { exercise: ListedExercise }) {
       >
         <span>
           <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
-          <span className="text-suave">{formatPlan(e)}{e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}</span>
+          <span className="text-suave">{formatPlan(e)}{e.weightKg ? ` · ${formatKg(e.weightKg)} kg` : ''}{e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}</span>
         </span>
-        {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></> : e.done > 0 && <span className="font-semibold text-acento">{e.done}/{e.sets}</span>}
+        {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></>
+          : e.done > 0 ? <span className="font-semibold text-acento">{e.done}/{e.sets}</span>
+          : e.raiseTo !== null && <span className="shrink-0 text-[0.9375rem] font-semibold text-acento">Subí a {formatKg(e.raiseTo)}</span>}
       </a>
     </li>
   )
