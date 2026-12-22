@@ -13,6 +13,8 @@ export default defineConfig({
       // La versión nueva se instala sola y se usa la próxima vez que se abre la app.
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
+      // Las ilustraciones también se guardan: en el gimnasio puede no haber señal.
+      workbox: { globPatterns: ['**/*.{js,css,html,webp}'] },
       manifest: {
         name: 'Gymmy',
         short_name: 'Gymmy',

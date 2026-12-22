@@ -12,6 +12,7 @@ import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, shiftWeights 
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
+import { Illustration } from './Illustration'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 
@@ -51,6 +52,7 @@ export function ExerciseScreen({ id }: { id: string }) {
       {!isStarted && (
         <button onClick={() => setIsReplacing(true)} className="mt-4 min-h-11 w-full text-suave underline underline-offset-4">Reemplazar solo por hoy</button>
       )}
+      <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
     </>
   )
 }
