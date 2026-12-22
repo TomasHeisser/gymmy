@@ -41,10 +41,10 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       {!inProgress && <DayPicker days={days} selectedId={day?.id ?? null} onSelect={(id) => void selectDay(id)} />}
 
       {finishedToday && !inProgress && (
-        <p className="mb-4 rounded-xl bg-panel px-4 py-3">
-          Hoy hiciste {finishedToday.dayName} en {finishedToday.minutes} min.
-          {day && <span className="text-suave"> Lo próximo es {day.name}.</span>}
-        </p>
+        <a href={paths.summary(finishedToday.id)} className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
+          <span>Hoy hiciste {finishedToday.dayName} en {finishedToday.minutes} min.</span>
+          <span className="shrink-0 font-semibold text-acento">Ver resumen</span>
+        </a>
       )}
 
       {day ? (
@@ -143,8 +143,9 @@ function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }
   const [asking, setAsking] = useState(false)
 
   async function finish() {
-    await finishSession(db)
+    const id = await finishSession(db)
     onFinish()
+    if (id) window.location.hash = paths.summary(id)
   }
 
   if (!asking) {

@@ -1,7 +1,7 @@
 import { paths, type Route } from './route'
 
 const TABS: { label: string; href: string; routes: Route['name'][] }[] = [
-  { label: 'Hoy', href: paths.today, routes: ['today'] },
+  { label: 'Hoy', href: paths.today, routes: ['today', 'summary'] },
   { label: 'Semana', href: paths.week, routes: ['week', 'history', 'workout'] },
   { label: 'Rutinas', href: paths.routines, routes: ['routines', 'routine'] },
   { label: 'Progreso', href: paths.progress, routes: ['progress', 'exerciseProgress'] },

@@ -33,7 +33,7 @@ export interface Today {
   inProgress: boolean
   isBadDay: boolean
   isDeload: boolean
-  finishedToday: { dayName: string; minutes: number } | null
+  finishedToday: { id: string; dayName: string; minutes: number } | null
 }
 
 export async function getToday(db: GymmyDb, selectedDayId: string | null, now = new Date()): Promise<Today | undefined> {
@@ -92,7 +92,7 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
     isBadDay: open?.isBadDay ?? false,
     isDeload: week.isDeload,
     finishedToday: last
-      ? { dayName: last.dayName, minutes: Math.round((Date.parse(last.finishedAt!) - Date.parse(last.startedAt)) / 60_000) }
+      ? { id: last.id, dayName: last.dayName, minutes: Math.round((Date.parse(last.finishedAt!) - Date.parse(last.startedAt)) / 60_000) }
       : null,
   }
 }

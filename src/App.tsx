@@ -15,6 +15,7 @@ import { startCloud } from './sync/start'
 // Se descargan aparte para que Hoy abra rápido. El service worker igual las guarda para usar sin conexión.
 const HistoryScreen = lazy(() => import('./features/history/HistoryScreen').then((m) => ({ default: m.HistoryScreen })))
 const WorkoutScreen = lazy(() => import('./features/history/WorkoutScreen').then((m) => ({ default: m.WorkoutScreen })))
+const SummaryScreen = lazy(() => import('./features/today/SummaryScreen').then((m) => ({ default: m.SummaryScreen })))
 const RoutinesScreen = lazy(() => import('./features/routines/RoutinesScreen').then((m) => ({ default: m.RoutinesScreen })))
 const RoutineScreen = lazy(() => import('./features/routines/RoutineScreen').then((m) => ({ default: m.RoutineScreen })))
 const ProgressScreen = lazy(() => import('./features/progress/ProgressScreen').then((m) => ({ default: m.ProgressScreen })))
@@ -58,6 +59,7 @@ export function App() {
       <Suspense fallback={null}>
         {route.name === 'history' && <HistoryScreen />}
         {route.name === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
+        {route.name === 'summary' && <SummaryScreen key={route.id} id={route.id} />}
         {route.name === 'routines' && <RoutinesScreen />}
         {route.name === 'routine' && <RoutineScreen key={route.id} id={route.id} />}
         {route.name === 'progress' && <ProgressScreen />}

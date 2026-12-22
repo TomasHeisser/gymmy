@@ -299,15 +299,16 @@ async function getCompletedTimes(db: GymmyDb, sessionId: string): Promise<string
   return sets.flatMap((s) => s.completedAt ?? [])
 }
 
-/** Termina el entrenamiento abierto. Si no tiene series hechas, lo descarta. */
-export async function finishSession(db: GymmyDb, now = new Date(), finishedAt = now.toISOString()): Promise<void> {
-  await db.transaction('rw', db.tables, async () => {
+/** Termina el entrenamiento abierto y devuelve su id. Si no tiene series hechas, lo descarta y devuelve `null`. */
+export async function finishSession(db: GymmyDb, now = new Date(), finishedAt = now.toISOString()): Promise<string | null> {
+  return db.transaction('rw', db.tables, async () => {
     const session = await getOpenSession(db)
-    if (!session) return
+    if (!session) return null
     const hasSets = (await getCompletedTimes(db, session.id)).length > 0
     await db.sessions.update(session.id, {
       finishedAt, restStartedAt: null, restEndsAt: null, updatedAt: now.toISOString(), deletedAt: hasSets ? null : now.toISOString(),
     })
+    return hasSets ? session.id : null
   })
 }
 
