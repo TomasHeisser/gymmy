@@ -17,6 +17,7 @@ const SCREENS = {
 const DETAILS = {
   exercise: 'ejercicio',
   workout: 'entrenamiento',
+  summary: 'resumen',
   routine: 'rutina',
   exerciseProgress: 'progreso-ejercicio',
 } as const
@@ -38,6 +39,7 @@ export const paths = {
   data: '#/datos',
   exercise: detail('exercise'),
   workout: detail('workout'),
+  summary: detail('summary'),
   routine: detail('routine'),
   exerciseProgress: detail('exerciseProgress'),
 }
