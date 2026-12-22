@@ -47,7 +47,7 @@ export type DayStatus = 'in_progress' | 'trained' | 'recovered' | 'next' | 'skip
 export interface WeekView {
   inProgress: boolean
   isDeload: boolean
-  days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number }[]
+  days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number; total: number }[]
   pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; addedToday: boolean }[]
 }
 
@@ -72,7 +72,7 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
         : !inProgress && day.id === nextDayId ? 'next'
         : i < furthest ? 'skipped'
         : 'upcoming'
-      return { id: day.id, name: day.name, status, trainedOn: session?.date ?? null, plannedWeekday: day.plannedWeekday, missing }
+      return { id: day.id, name: day.name, status, trainedOn: session?.date ?? null, plannedWeekday: day.plannedWeekday, missing, total: day.exercises.length }
     }),
     pending: active.days
       // Lo del día en curso ya se ve en Hoy.

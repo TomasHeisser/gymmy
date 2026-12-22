@@ -25,7 +25,8 @@ const DETAILS = {
 type Screen = keyof typeof SCREENS
 type Detail = keyof typeof DETAILS
 
-export type Route = { name: Screen } | { name: Detail; id: string }
+/** `view` es la vista interna de una pantalla: va en la ruta para no perderla al volver atrás. */
+export type Route = { name: Screen; view?: string } | { name: Detail; id: string }
 
 const detail = (name: Detail) => (id: string) => `#/${DETAILS[name]}/${encodeURIComponent(id)}`
 
@@ -35,6 +36,7 @@ export const paths = {
   history: '#/historial',
   routines: '#/rutinas',
   progress: '#/progreso',
+  progressView: (view: string) => `#/progreso/${view}`,
   body: '#/cuerpo',
   data: '#/datos',
   exercise: detail('exercise'),
@@ -51,7 +53,7 @@ export function parseRoute(hash: string): Route {
   const [, segment = '', id] = hash.split('/')
   const detailName = findName(DETAILS, segment)
   if (detailName && id) return { name: detailName, id: decodeURIComponent(id) }
-  return { name: findName(SCREENS, segment) ?? 'today' }
+  return { name: findName(SCREENS, segment) ?? 'today', view: id }
 }
 
 export function useRoute(): Route {
