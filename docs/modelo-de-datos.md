@@ -48,7 +48,7 @@ erDiagram
 | `is_unilateral` | booleano | Peso y reps por lado |
 | `uses_two_dumbbells` | booleano | Se anota una; el volumen cuenta dos |
 | `weight_step_kg` | decimal | 2,5 por defecto |
-| `default_rest_seconds` | entero | 180 compuestos, 120 aislamiento |
+| `default_rest_seconds` | entero | 180 compuestos, 150 aislamiento |
 | `notes` | texto | "Asiento en 4" |
 
 Que el historial se separe por gimnasio **no es un campo**: se deduce de `equipment` (`machine`, `smith` y `cable` se separan). Guardarlo aparte permitiría que se contradigan.

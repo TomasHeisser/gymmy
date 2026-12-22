@@ -2,7 +2,7 @@
 
 App web instalable (PWA) para armar rutinas de gimnasio y registrar pesos y repeticiones, pensada para usarse con una mano entre serie y serie y sin depender de la señal.
 
-**Estado:** Fase 1, MVP local.
+**Estado:** en uso, con sincronización entre iPhone y Mac.
 
 ## Idea central
 
@@ -18,6 +18,7 @@ Cada entrenamiento arranca con los pesos y las repeticiones de la última vez. S
 | 3. Métricas | Progresión, volumen, adherencia y estancamiento |
 | 4. Cuerpo | Peso corporal y objetivo de calorías |
 | 5. Extras | Superseries, reemplazos, exportación a PDF y Sheets |
+| 6. Mejoras de uso | Resumen al finalizar, calendario, racha, mapa del cuerpo e ilustraciones |
 
 ## Cómo se trabaja
 
@@ -40,3 +41,7 @@ npm run dev
 | `npm run preview` | Sirve `dist/`, con el modo sin conexión activo |
 
 El diseño está en [requisitos](docs/requisitos.md), [modelo de datos](docs/modelo-de-datos.md), [ADRs](docs/adr/README.md) y [wireframes](docs/wireframes/README.md).
+
+## Créditos
+
+Ilustraciones de ejercicios de [Everkinetic](https://github.com/everkinetic/data), con licencia [CC BY-SA 4.0](public/ejercicios/LICENCIA.md).
