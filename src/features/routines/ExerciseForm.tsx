@@ -28,7 +28,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
     isUnilateral: exercise?.isUnilateral ?? false,
     usesTwoDumbbells: exercise?.usesTwoDumbbells ?? false,
     weightStepKg: exercise?.weightStepKg ?? 2.5,
-    defaultRestSeconds: exercise?.defaultRestSeconds ?? 120,
+    defaultRestSeconds: exercise?.defaultRestSeconds ?? 150,
     notes: exercise?.notes ?? '',
   }))
   const [asking, setAsking] = useState(false)
