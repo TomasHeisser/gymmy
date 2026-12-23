@@ -1,34 +1,34 @@
 # 0010 · Avisar el fin del descanso con un push
 
-**Estado:** en prueba · 2026-12-23. Está hecho el paso 1 de la propuesta (`docs/nube.md`, punto 8); el aviso definitivo, no (RF-24).
+**Estado:** aceptada · 2026-12-23 (RF-24).
 
 ## Contexto
-iOS pausa la app en segundo plano y no permite que una PWA programe una notificación local. Para avisar mientras se usa otra app, un servidor tiene que enviar un push cuando termina el descanso. El aviso tiene que ser **visual, sin sonido**.
+iOS pausa la app en segundo plano y no permite que una PWA programe una notificación local. Para avisar mientras se usa otra app, un servidor tiene que enviar un push cuando termina el descanso. El aviso tiene que poder ser **solo visual, sin sonido**.
 
 ## Qué permite iOS
 - El push funciona solo con la app instalada en la pantalla de inicio (desde iOS 16.4) y con permiso, pedido a partir de un toque.
 - Todo push tiene que mostrar una notificación. Si no, iOS puede anular la suscripción.
-- **Sin sonido:** la web define la opción `silent: true`. WebKit la transmite al sistema [desde 2023](https://bugs.webkit.org/show_bug.cgi?id=254562), y el formato declarativo de Safari [también la incluye](https://webkit.org/blog/16535/meet-declarative-web-push/), pero no encontramos una fuente de Apple que asegure que el iPhone la respeta. **Hay que probarlo.**
+- **Sin sonido:** la web define la opción `silent: true`. WebKit la transmite al sistema [desde 2023](https://bugs.webkit.org/show_bug.cgi?id=254562), y el formato declarativo de Safari [también la incluye](https://webkit.org/blog/16535/meet-declarative-web-push/), y **lo comprobamos en un iPhone 15 con iOS 27.3**: con la pantalla bloqueada y usando Spotify, el aviso llegó sin sonar ni vibrar.
 
 ## Opciones gratuitas
 | Opción | Precisión | En contra |
 |---|---|---|
 | **Supabase Cron:** una tarea SQL revisa cada pocos segundos si terminó un descanso y, solo entonces, llama a una Edge Function | Unos segundos | La tarea corre siempre, también cuando no se entrena; hay que limpiar su registro |
 | **Cloudflare Durable Objects:** una alarma por descanso, incluida en el [plan gratis](https://developers.cloudflare.com/durable-objects/platform/pricing/) | La mejor | Otra cuenta, otro despliegue y otro lugar con claves |
-| **Edge Function que espera** | Buena | No sirve: en el plan gratis vive [150 segundos](https://supabase.com/docs/guides/functions/limits) y hay descansos de 180 |
+| **Edge Function que espera** y, si el descanso es largo, se llama a sí misma | Exacta | Cada proceso vive [150 segundos](https://supabase.com/docs/guides/functions/limits) y puede apagarse antes |
 | **No hacerlo** | — | Hay que volver a la app para ver el timer |
 
-## Propuesta
-1. **Primero una prueba corta en el iPhone:** un push con `silent: true`, con la pantalla bloqueada y en otra app. Si suena, no se implementa.
-2. Si no suena, **Supabase Cron**: no suma cuentas y unos segundos de diferencia no importan. Si se atrasa demasiado, Durable Objects.
+## Decisión
+**Una Edge Function que espera.** Al empezar un descanso, la app le manda cuándo termina. La función responde enseguida, espera y avisa. A los 110 segundos de vida se llama a sí misma con los mismos datos, y sigue otro proceso.
 
-## Riesgos
-- Necesita señal al empezar **y** al terminar el descanso. El timer de la app sigue siendo el principal.
-- Saltar o cambiar el descanso tiene que cancelar el aviso; sin señal, puede llegar uno viejo.
-- La clave privada que firma los push es secreta: va en Supabase, nunca en la app.
+Antes de avisar mira la sesión en la nube, que ya se sincroniza (ADR 0008): si después se salteó el descanso o empezó otro, no avisa.
 
-## A confirmar antes de aceptarla
-- [ ] `silent: true` no suena ni vibra en iPhone 15 con iOS 27.3.
-- [ ] Cuánto tarda en llegar con la pantalla bloqueada y con un modo de concentración.
-- [ ] Límites del plan gratis para Cron y Edge Functions.
-- [ ] Si las notificaciones se acumulan o cada una reemplaza a la anterior (`tag`).
+Le gana a Supabase Cron, que era la propuesta inicial, porque no deja nada corriendo cuando nadie entrena, no necesita tablas ni permisos nuevos y avisa en el segundo justo. La función actúa con la sesión de quien la llama: no puede ver más datos que esa persona.
+
+## Consecuencias
+- Es un aviso «si se puede»: si el proceso se apaga antes de tiempo o falta señal, no llega. El timer de la app sigue siendo el principal. Si fallara seguido, la alternativa es Cron.
+- Necesita señal al empezar **y** al terminar el descanso. Saltarlo sin señal puede dejar llegar un aviso viejo.
+- El [plan gratis](https://supabase.com/docs/guides/functions/pricing) incluye 500.000 llamadas por mes; un descanso usa una o dos.
+- En iPhone, sonido y vibración van juntos: una web no puede elegir uno solo. Con sonido activado y el teléfono en silencio, decide iOS.
+- La clave privada que firma los avisos es secreta: va en Supabase, nunca en la app.
+- Las notificaciones comparten `tag`, para que cada una reemplace a la anterior.

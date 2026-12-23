@@ -3,7 +3,9 @@
 self.addEventListener('push', (event) => {
   if (event.notification || !event.data) return
   const { title, navigate, ...options } = event.data.json().notification
-  event.waitUntil(self.registration.showNotification(title, { ...options, icon: 'icon-192.png', data: { navigate } }))
+  // Con `renotify` vuelve a avisar aunque el anterior siga en pantalla. En silencio, el navegador rechaza `vibrate`.
+  const alert = options.silent ? {} : { renotify: true, vibrate: [200, 100, 200] }
+  event.waitUntil(self.registration.showNotification(title, { ...options, ...alert, icon: 'icon-192.png', data: { navigate } }))
 })
 
 self.addEventListener('notificationclick', (event) => {

@@ -91,16 +91,15 @@ rollback;
 
 Si en el iPhone el inicio de sesión termina en Safari en vez de volver a la app, avisá: es un punto que solo se puede comprobar en el teléfono.
 
-## 8. Probar el aviso de descanso (opcional)
-Responde una sola pregunta: si el iPhone muestra el aviso **sin sonar**. Mientras no se complete, el botón de prueba no aparece.
+## 8. Aviso de descanso (opcional)
+Avisa el fin del descanso con la app cerrada. El porqué está en el [ADR 0010](adr/0010-aviso-fin-de-descanso.md). Sin esto, la opción no aparece en la app.
 
 1. **Crear las claves.** En la terminal: `npx web-push generate-vapid-keys`. Son dos: la app usa la pública para suscribirse, y el servidor firma cada aviso con la privada. Así Apple sabe que lo mandamos nosotros.
 2. **Guardarlas en Supabase.** En **Edge Functions → Secrets**, creá `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. La privada no va en ningún otro lado.
-3. **Crear la función.** En **Edge Functions → Deploy a new function → Via Editor**, con el nombre `probar-aviso`. Pegá todo `supabase/functions/probar-aviso/index.ts` y tocá **Deploy**.
-4. **Mostrar el botón.** Creá en GitHub la variable `VITE_VAPID_PUBLIC_KEY` con la clave pública y volvé a ejecutar el workflow **Publicar**.
-5. **Probar** en el iPhone, desde el ícono de la app: **Cuenta y datos → Mandar un aviso de prueba**, con el modo silencio desactivado. Repetilo con el teléfono bloqueado y desde otra app.
+3. **Crear la función.** En **Edge Functions → Deploy a new function → Via Editor**, con el nombre `avisar-descanso`: tiene que ser ese, porque se llama a sí misma. Pegá todo `supabase/functions/avisar-descanso/index.ts` y tocá **Deploy**. Para actualizarla, se reemplaza el código y se despliega otra vez.
+4. **Mostrar la opción.** Creá en GitHub la variable `VITE_VAPID_PUBLIC_KEY` con la clave pública y volvé a ejecutar el workflow **Publicar**.
 
-Si no llega, mirá **Edge Functions → probar-aviso → Logs**.
+Si un aviso no llega, mirá **Edge Functions → avisar-descanso → Logs**.
 
 ## Para tener en cuenta
 - **Pausa:** en el plan gratis, el proyecto se pausa tras una semana de poca actividad. Se reactiva desde el panel. Mientras tanto la app sigue guardando en el dispositivo.
