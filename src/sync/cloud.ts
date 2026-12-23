@@ -134,6 +134,12 @@ export function createCloud(url: string, publishableKey: string) {
       if (error) throw error
     },
 
+    /** Qué descanso tiene que avisar la nube en este dispositivo. `null`: ninguno. */
+    async setAwaitedRest(deviceId: string, endsAt: string | null): Promise<void> {
+      const { error } = await client.from('rest_alerts').upsert({ device_id: deviceId, ends_at: endsAt })
+      if (error) throw error
+    },
+
     async restore(mode: RestoreMode) {
       await chooseRestore(device, mode)
       await scheduler.now()

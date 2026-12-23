@@ -59,7 +59,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
-| RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app. Se activa en cada dispositivo y se elige si suena y vibra; por defecto, no | 2 |
+| RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app o con el teléfono bloqueado; con Gymmy a la vista alcanza el timer. Necesita internet. Se activa en cada dispositivo y se elige si suena y vibra; por defecto, no | 2 |
 | RF-25 | Proponer una reducción durante la semana de descarga | 5 |
 | RF-26 | Reemplazar un ejercicio solo por hoy | 5 |
 | RF-27 | Ver en la lista del día el peso de cada ejercicio y si toca subirlo | 6 |

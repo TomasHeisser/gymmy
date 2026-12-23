@@ -4,7 +4,7 @@ import { getNextStep } from '../../db/next-step'
 import { db } from '../../db/schema'
 import { getOpenSession } from '../../db/workouts'
 import { setMode, useAlertMode } from '../../push/mode'
-import { requestAlert, requestTest, type Rest } from '../../push/request'
+import { cancelAlert, muteWhileVisible, requestAlert, requestTest, type Rest } from '../../push/request'
 import { askPermission, canNotify, clearNotifications, subscribe, vapidPublicKey } from '../../push/subscribe'
 import { useCloudStatus } from '../../sync/status'
 import { Switch } from '../../ui/Switch'
@@ -16,18 +16,20 @@ export function useRestAlert() {
   const mode = useAlertMode()
   const rest = useLiveQuery(async (): Promise<Rest | null> => {
     const session = supported && mode !== 'off' ? await getOpenSession(db) : undefined
-    if (!session?.restStartedAt || !session.restEndsAt) return null
-    return { sessionId: session.id, startedAt: session.restStartedAt, endsAt: session.restEndsAt, next: await getNextStep(db) }
+    return session?.restEndsAt ? { endsAt: session.restEndsAt, next: await getNextStep(db) } : null
   }, [mode])
+  const endsAt = rest?.endsAt
 
   useEffect(() => {
-    if (!rest) return
+    if (!supported || rest === undefined) return
     // Si falla no se muestra nada: el timer de la app sigue siendo el principal.
-    const request = () => void requestAlert(rest, mode).catch(console.error)
-    request()
-    window.addEventListener('online', request)
-    return () => window.removeEventListener('online', request)
+    const update = () => void (rest ? requestAlert(rest, mode) : cancelAlert()).catch(console.error)
+    update()
+    window.addEventListener('online', update)
+    return () => window.removeEventListener('online', update)
   }, [rest, mode])
+
+  useEffect(() => (endsAt ? muteWhileVisible(endsAt) : undefined), [endsAt])
 
   useEffect(() => {
     if (!supported) return
@@ -81,7 +83,7 @@ export function RestAlertSwitch() {
 
   return (
     <>
-      <Switch label="Avisar el fin del descanso" hint="Aunque estés en otra app o con el teléfono bloqueado" on={mode !== 'off'} onChange={toggle} />
+      <Switch label="Avisar el fin del descanso" hint="Si estás en otra app o con el teléfono bloqueado" on={mode !== 'off'} onChange={toggle} />
       {mode !== 'off' && (
         <>
           <Switch label="Con sonido y vibración" hint="Si está apagado, el aviso solo se ve" on={mode === 'sound'} onChange={(on) => setMode(on ? 'sound' : 'silent')} />
