@@ -7,7 +7,7 @@ import { useCloudStatus } from '../../sync/status'
 import { NameForm } from '../routines/parts'
 import { Title } from '../../ui/Title'
 
-const card = 'w-full rounded-xl bg-panel px-4 py-3 text-left active:bg-linea disabled:opacity-60'
+const card = 'w-full rounded-xl border border-linea px-4 py-3 text-left active:bg-panel disabled:opacity-60'
 
 interface ChoiceProps {
   title: string
@@ -19,7 +19,7 @@ interface ChoiceProps {
 function Choice({ title, hint, disabled, onClick }: ChoiceProps) {
   return (
     <button onClick={onClick} disabled={disabled} className={card}>
-      <span className="block text-lg font-semibold">{title}</span>
+      <span className="block text-xl font-semibold leading-tight">{title}</span>
       <span className="text-suave">{hint}</span>
     </button>
   )

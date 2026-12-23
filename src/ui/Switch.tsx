@@ -7,10 +7,10 @@ interface Props {
 
 export function Switch({ label, hint, on, onChange }: Props) {
   return (
-    <label className="relative flex min-h-16 cursor-pointer items-center justify-between gap-4 rounded-xl bg-panel px-4 py-2 has-focus-visible:outline-2 has-focus-visible:outline-acento">
+    <label className="relative flex min-h-16 cursor-pointer items-center justify-between gap-4 border-b border-linea py-2 has-focus-visible:outline-2 has-focus-visible:outline-acento">
       <span>
         <span className="block font-semibold">{label}</span>
-        <span className="text-suave">{hint}</span>
+        <span className="text-[0.9375rem] text-suave">{hint}</span>
       </span>
       <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
       <span

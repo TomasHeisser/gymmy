@@ -101,20 +101,20 @@ function Summary({ weights, now }: { weights: BodyWeight[]; now: Date }) {
   const previous = weeks.at(-2)
   const trend = weightTrend(weights, now)
   return (
-    <dl className="mt-4 grid grid-cols-2 gap-3">
-      <div className="rounded-xl bg-panel p-4">
+    <dl className="mt-6 grid grid-cols-2 border-y border-linea py-4">
+      <div className="pr-4">
         <dt className="text-suave">
           {last.weekStart === weekStart(now) ? 'Promedio de esta semana' : `Promedio del ${formatWeek(parseLocalDate(last.weekStart))}`}
         </dt>
-        <dd className="text-2xl font-bold tabular-nums">{formatKg(round(last.averageKg, 1))} kg</dd>
-        {previous && <dd className="text-suave">{formatChange(last.averageKg - previous.averageKg)} kg contra la semana anterior con datos</dd>}
+        <dd className="font-titulo text-4xl font-bold leading-none tabular-nums">{formatKg(round(last.averageKg, 1))} kg</dd>
+        {previous && <dd className="mt-1 text-[0.9375rem] leading-snug text-suave">{formatChange(last.averageKg - previous.averageKg)} kg contra la semana anterior con datos</dd>}
       </div>
-      <div className="rounded-xl bg-panel p-4">
+      <div className="border-l border-linea pl-4">
         <dt className="text-suave">Tendencia</dt>
         {trend.status === 'ready' ? (
           <>
-            <dd className="text-2xl font-bold tabular-nums">{formatChange(trend.kgPerWeek, 2)} kg</dd>
-            <dd className="text-suave">por semana, según las últimas 6</dd>
+            <dd className="font-titulo text-4xl font-bold leading-none tabular-nums">{formatChange(trend.kgPerWeek, 2)} kg</dd>
+            <dd className="mt-1 text-[0.9375rem] leading-snug text-suave">por semana, según las últimas 6</dd>
           </>
         ) : (
           <dd>{trend.status === 'stale' ? 'Falta un peso reciente.' : 'Aparece con 3 semanas de datos.'}</dd>
@@ -131,7 +131,7 @@ function WeightList({ weights, onEdit }: { weights: BodyWeight[]; onEdit: (date:
   const weeks = weeklyAverages(weights).reverse()
 
   return (
-    <details className="mt-4 rounded-xl bg-panel px-4">
+    <details className="mt-4 border-y border-linea">
       <summary className="flex min-h-14 cursor-pointer items-center justify-between font-semibold">
         Pesos cargados <span aria-hidden className="text-suave">⌄</span>
       </summary>
