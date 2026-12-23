@@ -29,7 +29,8 @@ export function WorkoutScreen({ id }: { id: string }) {
   const [isDeleting, setIsDeleting] = useState(false)
   if (workout === undefined) return null
 
-  const back = <a href={paths.history} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Historial</a>
+  const history = workout ? paths.historyDay(workout.date) : paths.history
+  const back = <a href={history} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Historial</a>
   if (!workout) return <>{back}<p className="mt-2">Este entrenamiento no existe o todavía está en curso.</p></>
 
   async function remove() {

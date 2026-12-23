@@ -1,4 +1,3 @@
-import { paths } from '../../app/route'
 import type { PastWorkout } from '../../db/history'
 import { monthDays, parseLocalDate } from '../../domain/week'
 
@@ -13,6 +12,7 @@ interface Props {
   today: string
   workouts: PastWorkout[]
   onChange: (month: string) => void
+  onPick: (date: string) => void
 }
 
 export function shiftMonth(month: string, by: number): string {
@@ -21,7 +21,7 @@ export function shiftMonth(month: string, by: number): string {
   return `${moved.getFullYear()}-${String(moved.getMonth() + 1).padStart(2, '0')}`
 }
 
-export function Calendar({ month, first, last, today, workouts, onChange }: Props) {
+export function Calendar({ month, first, last, today, workouts, onChange, onPick }: Props) {
   const byDate = Map.groupBy(workouts, (w) => w.date)
   const title = monthName.format(parseLocalDate(`${month}-01`)).replace(' de ', ' ')
   const step = 'grid size-11 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
@@ -47,14 +47,14 @@ export function Calendar({ month, first, last, today, workouts, onChange }: Prop
           }
           const names = done.map((w) => w.dayName).join(' y ')
           return (
-            <a
+            <button
               key={i}
-              href={paths.workout(done[0]!.id)}
+              onClick={() => onPick(date)}
               aria-label={`${day}: ${names}`}
               className={`grid h-11 place-items-center rounded-xl bg-ok font-bold tabular-nums text-[#0c1a11] ${isToday ? 'outline-2 outline-offset-1 outline-texto' : ''}`}
             >
               {day}
-            </a>
+            </button>
           )
         })}
       </div>

@@ -34,6 +34,8 @@ export const paths = {
   today: '#/',
   week: '#/semana',
   history: '#/historial',
+  /** Abre ese día (AAAA-MM-DD). */
+  historyDay: (date: string) => `#/historial/${date}`,
   routines: '#/rutinas',
   progress: '#/progreso',
   progressView: (view: string) => `#/progreso/${view}`,

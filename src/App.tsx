@@ -64,7 +64,7 @@ export function App() {
       {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
       {route.name === 'data' && <DataScreen />}
       <Suspense fallback={null}>
-        {route.name === 'history' && <HistoryScreen />}
+        {route.name === 'history' && <HistoryScreen view={route.view} />}
         {route.name === 'workout' && <WorkoutScreen key={route.id} id={route.id} />}
         {route.name === 'summary' && <SummaryScreen key={route.id} id={route.id} />}
         {route.name === 'routines' && <RoutinesScreen />}
