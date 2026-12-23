@@ -17,7 +17,7 @@ const CATALOG = {
   crunch: ['Crunch en polea', 'cable', 'abs', [], 2.5],
   inclineSmith: ['Press inclinado Smith', 'smith', 'chest', ['front_delts', 'triceps'], 3],
   neutralPull: ['Jalón neutro triángulo', 'cable', 'lats', ['biceps', 'upper_back'], 3],
-  cableFly: ['Cruce de poleas', 'cable', 'chest', [], 2.5],
+  cableFly: ['Cruce de poleas bajo a alto', 'cable', 'chest', [], 2.5],
   tRow: ['Remo T pecho apoyado', 'machine', 'upper_back', ['lats', 'biceps'], 3],
   lateral: ['Vuelos laterales polea', 'cable', 'side_delts', [], 2.5],
   bayesian: ['Curl bayesiano polea', 'cable', 'biceps', [], 2.5],
@@ -46,7 +46,9 @@ const CATALOG = {
   declineBarbell: ['Press declinado con barra', 'barbell', 'chest', ['triceps'], 3],
   dbFly: ['Aperturas con mancuernas', 'dumbbell', 'chest', [], 2.5, { usesTwoDumbbells: true }],
   dip: ['Fondos', 'bodyweight', 'chest', ['triceps', 'front_delts'], 3],
-  pullUp: ['Dominadas', 'bodyweight', 'lats', ['biceps', 'upper_back'], 3],
+  pullUp: ['Dominadas pronas', 'bodyweight', 'lats', ['upper_back', 'biceps'], 3],
+  chinUp: ['Dominadas supinas', 'bodyweight', 'lats', ['biceps'], 3],
+  cableCross: ['Cruce de poleas', 'cable', 'chest', [], 2.5],
   squat: ['Sentadilla con barra', 'barbell', 'quads', ['glutes'], 3],
   ezCurl: ['Curl de bíceps con barra W', 'barbell', 'biceps', ['forearms'], 2.5],
 } satisfies Record<string, Entry>
@@ -71,6 +73,27 @@ const catalogRows = (now: Date): Exercise[] => (Object.entries(CATALOG) as [Key,
   }),
 )
 
+/** Nombre anterior de los que cambiaron. El id es el mismo, así que conservan su historial. */
+const OLD_NAMES: Partial<Record<Key, string>> = { cableFly: 'Cruce de poleas', pullUp: 'Dominadas' }
+/** Después de esta fecha, un nombre viejo es porque alguien lo eligió. */
+const RENAME_UNTIL = '2027-01-15T00:00:00.000Z'
+
+/**
+ * No alcanza con hacerlo una vez, al actualizar: si se reinstala la app, la nube
+ * puede traer el nombre viejo.
+ */
+async function renameOld(db: GymmyDb): Promise<void> {
+  for (const [key, oldName] of Object.entries(OLD_NAMES) as [Key, string][]) {
+    const exercise = await db.exercises.get(`seed-ex-${key}`)
+    if (exercise?.name !== oldName || exercise.updatedAt >= RENAME_UNTIL) continue
+    const [name] = CATALOG[key]
+    const taken = await db.exercises.filter((e) => alive(e) && normalizeText(e.name) === normalizeText(name)).count()
+    if (taken > 0) continue
+    // Un milisegundo: los dos dispositivos llegan a la misma versión (ver `schema.ts`).
+    await db.exercises.update(exercise.id, { name, updatedAt: new Date(Date.parse(exercise.updatedAt) + 1).toISOString() })
+  }
+}
+
 /**
  * Suma los ejercicios que trae una versión nueva de la app. Los borrados siguen
  * guardados con su fecha de borrado, así que no vuelven. Si ya creaste uno con
@@ -78,6 +101,8 @@ const catalogRows = (now: Date): Exercise[] => (Object.entries(CATALOG) as [Key,
  */
 export async function addNewExercises(db: GymmyDb, now = new Date()): Promise<void> {
   await db.transaction('rw', db.exercises, async () => {
+    // Primero: el nombre que se libera lo usa uno de los nuevos.
+    await renameOld(db)
     const existing = await db.exercises.toArray()
     const ids = new Set(existing.map((e) => e.id))
     const names = new Set(existing.filter(alive).map((e) => normalizeText(e.name)))
