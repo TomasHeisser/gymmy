@@ -10,6 +10,8 @@ import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
+import { useWelcome } from './features/welcome/use-welcome'
+import { Welcome } from './features/welcome/Welcome'
 import { startCloud } from './sync/start'
 
 // Se descargan aparte para que Hoy abra rápido. El service worker igual las guarda para usar sin conexión.
@@ -27,6 +29,7 @@ export function App() {
   const [ready, setReady] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
+  const { isNew, finish } = useWelcome(ready)
 
   useEffect(() => {
     async function refresh() {
@@ -55,10 +58,12 @@ export function App() {
     if (ready) void startCloud()
   }, [ready])
 
-  if (!ready) return null
+  if (!ready || isNew === undefined) return null
+  const isWelcome = isNew && route.name === 'today'
   return (
     <main className="mx-auto max-w-xl px-4 pb-48 pt-[calc(env(safe-area-inset-top)+1rem)]">
-      {route.name === 'today' && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
+      {isWelcome && <Welcome onDone={finish} />}
+      {route.name === 'today' && !isWelcome && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
       {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
       {route.name === 'data' && <DataScreen />}
       <Suspense fallback={null}>
@@ -72,7 +77,7 @@ export function App() {
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
         <RestBar />
-        {route.name !== 'exercise' && <Tabs current={route.name} />}
+        {route.name !== 'exercise' && !isWelcome && <Tabs current={route.name} />}
       </div>
     </main>
   )

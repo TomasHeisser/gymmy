@@ -3,6 +3,7 @@ import type { Equipment, Muscle } from '../domain/types'
 import { alive, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise } from './schema'
 
 export const SETTINGS_ID = 'settings'
+export const SEED_ROUTINE_ID = 'seed-routine'
 
 type Extra = Partial<Pick<Exercise, 'isUnilateral' | 'usesTwoDumbbells'>>
 type Entry = [name: string, equipment: Equipment, primary: Muscle, secondary: Muscle[], restMinutes: number, extra?: Extra]
@@ -156,7 +157,7 @@ export async function seedIfEmpty(db: GymmyDb, now = new Date()): Promise<void> 
 
     const exercises = catalogRows(now)
     const days: RoutineDay[] = DAYS.map(([name, plannedWeekday], i) => ({
-      ...newRow(now, `seed-day-${i + 1}`), routineId: 'seed-routine', name, position: i, plannedWeekday,
+      ...newRow(now, `seed-day-${i + 1}`), routineId: SEED_ROUTINE_ID, name, position: i, plannedWeekday,
     }))
     const planned: RoutineExercise[] = DAYS.flatMap(([, , list], d) =>
       list.map(([key, sets, repsMin, repsMax], i) => ({
@@ -168,9 +169,9 @@ export async function seedIfEmpty(db: GymmyDb, now = new Date()): Promise<void> 
 
     await db.gyms.add({ ...newRow(now, 'seed-gym'), name: 'Mi gimnasio' })
     await db.exercises.bulkAdd(exercises)
-    await db.routines.add({ ...newRow(now, 'seed-routine'), name: 'UL PPL', gymId: 'seed-gym' })
+    await db.routines.add({ ...newRow(now, SEED_ROUTINE_ID), name: 'UL PPL', gymId: 'seed-gym' })
     await db.routineDays.bulkAdd(days)
     await db.routineExercises.bulkAdd(planned)
-    await db.settings.add({ ...newRow(now, SETTINGS_ID), activeRoutineId: 'seed-routine', keepScreenOn: false })
+    await db.settings.add({ ...newRow(now, SETTINGS_ID), activeRoutineId: SEED_ROUTINE_ID, keepScreenOn: false })
   })
 }
