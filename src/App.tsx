@@ -10,7 +10,6 @@ import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
-import { WeekScreen } from './features/week/WeekScreen'
 import { startCloud } from './sync/start'
 
 // Se descargan aparte para que Hoy abra rápido. El service worker igual las guarda para usar sin conexión.
@@ -73,7 +72,6 @@ export function App() {
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
         {route.name === 'body' && <BodyScreen />}
       </Suspense>
-      {route.name === 'week' && <WeekScreen now={now} onSelectDay={setSelectedDayId} selectedDayId={selectedDayId} />}
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
         <RestBar />
         {route.name !== 'exercise' && <Tabs current={route.name} />}

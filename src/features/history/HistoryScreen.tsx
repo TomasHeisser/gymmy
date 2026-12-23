@@ -6,6 +6,7 @@ import { db } from '../../db/schema'
 import { localDate, parseLocalDate } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
 import { Calendar } from './Calendar'
+import { WeekCard } from './WeekCard'
 import { WorkoutCard } from './WorkoutCard'
 
 const cardId = (date: string) => `dia-${date}`
@@ -40,8 +41,8 @@ export function HistoryScreen({ view }: { view?: string }) {
 
   return (
     <div className="lg:-mx-48">
-      <a href={paths.week} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Semana</a>
       <h1 className="mb-4 text-3xl font-bold">Historial</h1>
+      <WeekCard />
       <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} onChange={setMonth} onPick={pick} />
       {workouts.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
 

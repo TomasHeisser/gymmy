@@ -6,7 +6,6 @@ import { useSyncExternalStore } from 'react'
  */
 const SCREENS = {
   today: '',
-  week: 'semana',
   history: 'historial',
   routines: 'rutinas',
   progress: 'progreso',
@@ -32,7 +31,6 @@ const detail = (name: Detail) => (id: string) => `#/${DETAILS[name]}/${encodeURI
 
 export const paths = {
   today: '#/',
-  week: '#/semana',
   history: '#/historial',
   /** Abre ese día (AAAA-MM-DD). */
   historyDay: (date: string) => `#/historial/${date}`,

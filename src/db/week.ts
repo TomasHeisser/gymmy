@@ -2,7 +2,7 @@ import { nextDay, pendingExercises, weekStart } from '../domain/week'
 import { alive, type GymmyDb } from './schema'
 import { changeSets, getActiveRoutine, getOpenSession, startSession } from './workouts'
 
-/** Datos de la semana que comparten las pantallas Hoy y Semana. */
+/** Datos de la semana que comparten Hoy, los pendientes y el Historial. */
 export async function loadWeek(db: GymmyDb, now: Date) {
   const routine = await getActiveRoutine(db)
   if (!routine) return undefined
