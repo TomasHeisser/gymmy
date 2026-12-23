@@ -25,6 +25,8 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

@@ -13,8 +13,8 @@ export default defineConfig({
       // La versión nueva se instala sola y se usa la próxima vez que se abre la app.
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
-      // Las ilustraciones también se guardan: en el gimnasio puede no haber señal.
-      workbox: { globPatterns: ['**/*.{js,css,html,webp}'] },
+      // Las letras y las ilustraciones también se guardan: en el gimnasio puede no haber señal.
+      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'] },
       manifest: {
         name: 'Gymmy',
         short_name: 'Gymmy',
@@ -22,8 +22,8 @@ export default defineConfig({
         lang: 'es',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#111417',
-        theme_color: '#111417',
+        background_color: '#0f1011',
+        theme_color: '#0f1011',
         icons: [
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
