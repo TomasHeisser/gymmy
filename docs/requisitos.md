@@ -54,7 +54,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida | 1 |
 | RF-19 | Finalizar la sesión con un botón y registrar su duración | 1 |
-| RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana | 1 |
+| RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |

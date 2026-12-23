@@ -3,13 +3,14 @@ import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
-import { finishSession, setBadDay } from '../../db/workouts'
+import { finishSession, setBadDay, setDeload } from '../../db/workouts'
 import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
 import { DayReview, SwitchDay } from './DayReview'
+import { Pending } from './Pending'
 
 interface Props {
   selectedDayId: string | null
@@ -69,11 +70,14 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
         </section>
       )}
 
+      {!review && !current && <Pending now={now} dayId={day?.id ?? null} />}
+
       {inProgress && !current && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
       <div className="mt-6 space-y-2">
         {inProgress && !current && (
           <Switch label="Día malo" hint="La próxima vez no trae estos pesos" on={isBadDay} onChange={(on) => void setBadDay(db, on)} />
         )}
+        <Switch label="Semana de descarga" hint="La semana que viene no trae estos pesos" on={isDeload} onChange={(on) => void setDeload(db, on)} />
         <KeepScreenOnSwitch />
       </div>
     </>
