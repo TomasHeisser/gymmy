@@ -8,6 +8,7 @@ import { finishSession, setBadDay, setDeload } from '../../db/workouts'
 import { Switch } from '../../ui/Switch'
 import { Tick } from '../../ui/Tick'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
+import { RestAlertSwitch } from '../rest/RestAlert'
 import { findNextUp, isCovered, isDone } from '../../domain/next-up'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
@@ -84,6 +85,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
         )}
         <Switch label="Semana de descarga" hint="La semana que viene no trae estos pesos" on={isDeload} onChange={(on) => void setDeload(db, on)} />
         <KeepScreenOnSwitch />
+        <RestAlertSwitch />
       </div>
     </>
   )

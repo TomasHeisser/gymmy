@@ -8,6 +8,7 @@ import { Tabs } from './app/Tabs'
 import { DataScreen } from './features/data/DataScreen'
 import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { useKeepScreenOn } from './features/rest/KeepScreenOn'
+import { useRestAlert } from './features/rest/RestAlert'
 import { RestBar } from './features/rest/RestBar'
 import { TodayScreen } from './features/today/TodayScreen'
 import { useWelcome } from './features/welcome/use-welcome'
@@ -26,6 +27,7 @@ const ExerciseProgressScreen = lazy(() => import('./features/progress/ExercisePr
 export function App() {
   const route = useRoute()
   useKeepScreenOn()
+  useRestAlert()
   const [ready, setReady] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const [selectedDayId, setSelectedDayId] = useState<string | null>(null)

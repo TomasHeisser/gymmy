@@ -1,5 +1,6 @@
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js'
 import { db } from '../db/schema'
+import type { RestAlert } from '../push/request'
 import { chooseRestore, countPending, resetDevice, sync } from './engine'
 import { onLocalChange } from './local-changes'
 import { RemoteError } from './remote'
@@ -125,11 +126,12 @@ export function createCloud(url: string, publishableKey: string) {
 
     syncNow: () => scheduler.now(),
 
-    /** Devuelve en cuántos segundos llega. */
-    async sendTestPush(subscription: PushSubscriptionJSON): Promise<number> {
-      const { data, error } = await client.functions.invoke<{ seconds: number }>('probar-aviso', { body: { subscription } })
-      if (error || !data) throw error ?? new Error('Respuesta vacía')
-      return data.seconds
+    async sendRestAlert(alert: RestAlert): Promise<void> {
+      const { data } = await client.auth.getSession()
+      // La función usa esta sesión hasta que termina el descanso: que no venza en el medio.
+      if (data.session && (data.session.expires_at ?? 0) * 1000 < Date.now() + 20 * 60_000) await client.auth.refreshSession()
+      const { error } = await client.functions.invoke('avisar-descanso', { body: alert })
+      if (error) throw error
     },
 
     async restore(mode: RestoreMode) {

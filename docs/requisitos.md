@@ -51,7 +51,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
 | RF-14 | Cambiar el peso con −/+ (2,5 kg por defecto) o escribiéndolo; aplicar un cambio a todas las series | 1 |
 | RF-15 | Agregar series de calentamiento y drops en el momento, aunque no estén planeados | 1 |
-| RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue. **Solo visual, sin sonido** | 1 |
+| RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida | 1 |
 | RF-19 | Finalizar la sesión con un botón y registrar su duración | 1 |
@@ -59,7 +59,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
-| RF-24 | Avisar el fin del descanso con una notificación silenciosa cuando se está en otra app | 2 |
+| RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app. Se activa en cada dispositivo y se elige si suena y vibra; por defecto, no | 2 |
 | RF-25 | Proponer una reducción durante la semana de descarga | 5 |
 | RF-26 | Reemplazar un ejercicio solo por hoy | 5 |
 | RF-27 | Ver en la lista del día el peso de cada ejercicio y si toca subirlo | 6 |
