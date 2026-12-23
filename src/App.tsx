@@ -61,7 +61,7 @@ export function App() {
   if (!ready || isNew === undefined) return null
   const isWelcome = isNew && route.name === 'today'
   return (
-    <main className="mx-auto max-w-xl px-4 pb-48 pt-[calc(env(safe-area-inset-top)+1rem)]">
+    <main className="mx-auto max-w-xl px-4 pb-60 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {isWelcome && <Welcome onDone={finish} />}
       {route.name === 'today' && !isWelcome && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
       {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
