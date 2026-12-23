@@ -84,7 +84,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-43 | Adherencia: días entrenados contra planeados | 3 |
 | RF-44 | Aviso de estancamiento | 3 |
 | RF-45 | Comparación entre rutinas | 3 |
-| RF-46 | Calendario mensual con los días entrenados | 6 |
+| RF-46 | Calendario mensual con los días entrenados. Al tocar uno se ve lo que se hizo; corregirlo es un paso aparte | 6 |
 | RF-47 | Racha de semanas cumplidas | 6 |
 | RF-48 | Mapa del cuerpo con las series por músculo | 6 |
 | RF-50 | Registrar peso corporal y ver el promedio semanal | 4 |
