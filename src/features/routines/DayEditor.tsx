@@ -33,14 +33,14 @@ export function DayEditor({ view, day }: Props) {
         <p className="mb-3 text-suave">Este día no tiene ejercicios. Agregá uno para poder entrenarlo.</p>
       )}
       {mode === 'order' ? <OrderList exercises={day.exercises} /> : (
-        <ul className="space-y-2">
+        <ul className="border-t border-linea">
           {day.exercises.map((e, i) => {
             const inGroup = e.supersetGroup !== null
             const startsGroup = inGroup && !isLinked(day.exercises[i - 1], e)
             return (
-              <li key={e.id} className={inGroup ? 'border-l-4 border-acento pl-2' : ''}>
-                {startsGroup && <p className="pb-1 font-semibold text-acento">Superserie</p>}
-                <a href={links.planned(routine.id, day.id, e.id)} className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
+              <li key={e.id} className={inGroup ? 'border-l-3 border-acento pl-3' : ''}>
+                {startsGroup && <p className="pt-2 text-[0.9375rem] font-semibold text-acento">Superserie</p>}
+                <a href={links.planned(routine.id, day.id, e.id)} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5 active:bg-panel">
                   <Summary planned={e} />
                   <span aria-hidden className="text-suave">›</span>
                 </a>
@@ -49,7 +49,7 @@ export function DayEditor({ view, day }: Props) {
           })}
         </ul>
       )}
-      {mode !== 'order' && <a href={links.addExercise(routine.id, day.id)} className={`${primary} mt-3 grid place-items-center`}>Agregar ejercicio</a>}
+      {mode !== 'order' && <a href={links.addExercise(routine.id, day.id)} className={`${primary} mt-5 grid place-items-center`}>Agregar ejercicio</a>}
     </>
   )
 }
@@ -57,8 +57,8 @@ export function DayEditor({ view, day }: Props) {
 function Summary({ planned: p }: { planned: PlannedExercise }) {
   return (
     <span className="min-w-0">
-      <span className="block text-lg font-semibold leading-snug wrap-anywhere">{p.exercise.name}</span>
-      <span className="text-suave">{formatPlan(p)} · {formatClock(p.restSeconds ?? p.exercise.defaultRestSeconds)}</span>
+      <span className="block text-lg font-semibold leading-tight wrap-anywhere">{p.exercise.name}</span>
+      <span className="text-[0.9375rem] text-suave">{formatPlan(p)} · {formatClock(p.restSeconds ?? p.exercise.defaultRestSeconds)}</span>
     </span>
   )
 }
@@ -103,8 +103,8 @@ function OrderList({ exercises }: { exercises: PlannedExercise[] }) {
           const next = exercises[i + 1]
           const linked = isLinked(e, next)
           return (
-            <li key={e.id} className={e.supersetGroup !== null ? 'border-l-4 border-acento pl-2' : ''}>
-              <div className="flex min-h-16 items-center gap-2 rounded-xl bg-panel py-2 pl-4 pr-2">
+            <li key={e.id} className={e.supersetGroup !== null ? 'border-l-3 border-acento pl-3' : ''}>
+              <div className="flex min-h-15 items-center gap-2 border-t border-linea py-1.5">
                 <span className="min-w-0 flex-1"><Summary planned={e} /></span>
                 {arrow(e, -1, i === 0)}
                 {arrow(e, 1, !next)}
