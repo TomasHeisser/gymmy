@@ -19,11 +19,19 @@ export async function loadWeek(db: GymmyDb, now: Date) {
 
   /** Series efectivas hechas en la semana, por ejercicio de la rutina. */
   const done = new Map<string, number>()
+  /** Solo las del entrenamiento abierto. */
+  const doneNow = new Map<string, number>()
+  /** Fecha en que se hizo, si fue en un entrenamiento ya terminado de esta semana. */
+  const doneOn = new Map<string, string>()
   const withSets = new Set<string>()
   for (const set of sets) {
     const row = rows.find((r) => r.id === set.sessionExerciseId)!
     withSets.add(row.sessionId)
-    if (set.type === 'working' && row.routineExerciseId) done.set(row.routineExerciseId, (done.get(row.routineExerciseId) ?? 0) + 1)
+    const id = row.routineExerciseId
+    if (set.type !== 'working' || !id) continue
+    done.set(id, (done.get(id) ?? 0) + 1)
+    if (row.sessionId === open?.id) doneNow.set(id, (doneNow.get(id) ?? 0) + 1)
+    else doneOn.set(id, sessions.find((s) => s.id === row.sessionId)!.date)
   }
   const trained = sessions.filter((s) => withSets.has(s.id))
 
@@ -37,6 +45,8 @@ export async function loadWeek(db: GymmyDb, now: Date) {
     inProgress: open !== undefined && withSets.has(open.id),
     trained,
     done,
+    doneNow,
+    doneOn,
     nextDayId: nextDay(active.days, trained, new Set(done.keys())),
     names: new Map((await db.exercises.toArray()).map((e) => [e.id, e.name])),
   }

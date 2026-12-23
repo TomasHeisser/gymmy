@@ -2,12 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { db } from '../../db/schema'
-import { getToday, type Today, type TodayExercise } from '../../db/today'
-import { changeSessionDay, finishSession, setBadDay } from '../../db/workouts'
+import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
+import { finishSession, setBadDay } from '../../db/workouts'
 import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
-import { formatDay, formatKg, formatPlan } from '../../ui/format'
+import { parseLocalDate } from '../../domain/week'
+import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
+import { DayReview, SwitchDay } from './DayReview'
 
 interface Props {
   selectedDayId: string | null
@@ -19,12 +21,12 @@ interface Props {
 export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
   const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
   if (!today) return null
-  const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday } = today
-  const doneCount = day?.exercises.filter(isDone).length ?? 0
-  const missing = [...(day?.exercises ?? []), ...recovered].filter((e) => !isDone(e)).length
+  const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday, current, review } = today
+  const doneCount = day?.exercises.filter(isCovered).length ?? 0
+  const missing = [...(day?.exercises ?? []), ...recovered].filter((e) => !isCovered(e)).length
 
   async function selectDay(id: string) {
-    await changeSessionDay(db, id)
+    await pickDay(db, id, now)
     onSelectDay(id)
   }
 
@@ -33,36 +35,43 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       <header className="mb-4">
         <h1 className="text-3xl font-bold">{day?.name ?? 'Semana completa'}</h1>
         <p className="text-suave">
-          {formatDay(now)}
-          {day && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
+          {review ? `Lo hiciste el ${formatDay(parseLocalDate(review.date)).toLowerCase()} · ${review.minutes} min` : formatDay(now)}
+          {day && !review && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
         </p>
         {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
       </header>
-      {!inProgress && <DayPicker days={days} selectedId={day?.id ?? null} onSelect={(id) => void selectDay(id)} />}
+      <DayPicker days={days} selectedId={day?.id ?? null} onSelect={(id) => void selectDay(id)} />
 
-      {finishedToday && !inProgress && (
+      {finishedToday && !inProgress && !review && (
         <a href={paths.summary(finishedToday.id)} className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
           <span>Hoy hiciste {finishedToday.dayName} en {finishedToday.minutes} min.</span>
           <span className="shrink-0 font-semibold text-acento">Ver resumen</span>
         </a>
       )}
 
-      {day ? (
+      {review && current && (
+        <button onClick={() => onSelectDay(null)} className="mb-4 min-h-12 w-full rounded-xl bg-acento px-4 font-semibold text-sobre-acento">Volver a {current.dayName}</button>
+      )}
+      {day && review ? (
+        <DayReview workout={review} dayId={day.id} missing={day.exercises.filter((e) => e.doneOn === null && e.done === 0).map((e) => e.name)} canTrain={!inProgress} />
+      ) : day && current ? (
+        <SwitchDay current={current} target={day.name} onStay={() => onSelectDay(null)} />
+      ) : day ? (
         <ExerciseList exercises={day.exercises} />
       ) : (
         <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
       )}
 
-      {recovered.length > 0 && (
+      {recovered.length > 0 && !review && !current && (
         <section className="mt-6">
           <h2 className="mb-2 text-xl font-bold">Recuperás hoy</h2>
           <ExerciseList exercises={recovered} />
         </section>
       )}
 
-      {inProgress && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
+      {inProgress && !current && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
       <div className="mt-6 space-y-2">
-        {inProgress && (
+        {inProgress && !current && (
           <Switch label="Día malo" hint="La próxima vez no trae estos pesos" on={isBadDay} onChange={(on) => void setBadDay(db, on)} />
         )}
         <KeepScreenOnSwitch />
@@ -96,6 +105,8 @@ function DayPicker({ days, selectedId, onSelect }: DayPickerProps) {
 }
 
 const isDone = (e: TodayExercise) => e.done >= e.sets
+/** Hecho ahora o en otro entrenamiento de la semana. */
+const isCovered = (e: TodayExercise) => isDone(e) || (e.done === 0 && e.doneOn !== null)
 
 /** `dayName` solo viene en los recuperados. */
 type ListedExercise = TodayExercise & { dayName?: string }
@@ -133,6 +144,7 @@ function ExerciseLink({ exercise: e }: { exercise: ListedExercise }) {
         </span>
         {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></>
           : e.done > 0 ? <span className="font-semibold text-acento">{e.done}/{e.sets}</span>
+          : e.doneOn !== null ? <span className="shrink-0 text-[0.9375rem] text-suave">Hecho el {formatWeekday(parseLocalDate(e.doneOn)).toLowerCase()}</span>
           : e.raiseTo !== null && <span className="shrink-0 text-[0.9375rem] font-semibold text-acento">Subí a {formatKg(e.raiseTo)}</span>}
       </a>
     </li>

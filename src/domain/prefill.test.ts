@@ -45,11 +45,15 @@ describe('RN-01 · prellenado', () => {
     expect(r.sets).toEqual([s(30, 12), s(30, 12), s(30, 12)])
   })
 
-  it('sin ningún dato deja las series vacías', () => {
+  it('sin ningún dato pide solo el peso', () => {
     const r = prefill(input({}))
     expect(r.source).toBe('empty')
     expect(r.sets).toHaveLength(3)
-    expect(r.sets[0]).toEqual({ type: 'working', weightKg: null, reps: null })
+    expect(r.sets[0]).toEqual({ type: 'working', weightKg: null, reps: 12 })
+  })
+
+  it('con el peso del cuerpo arranca sin lastre', () => {
+    expect(prefill(input({ equipment: 'bodyweight' })).sets[0]).toMatchObject({ weightKg: 0, reps: 12 })
   })
 
   it('completa las series que faltan y recorta las que sobran', () => {

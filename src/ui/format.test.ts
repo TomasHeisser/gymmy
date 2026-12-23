@@ -1,7 +1,7 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { parseRoute, paths } from '../app/route'
 import { parseLocalDate } from '../domain/week'
-import { formatClock, formatKg, formatWeek, formatWeekday, parseNumber } from './format'
+import { formatClock, formatKg, formatWeek, formatWeekday, parseNumber, formatSets } from './format'
 
 it('acepta coma y punto decimal', () => {
   expect(parseNumber('17,5')).toBe(17.5)
@@ -28,4 +28,12 @@ it('muestra la semana, también entre dos meses', () => {
 it('la ruta de un ejercicio va y vuelve', () => {
   expect(parseRoute(paths.exercise('seed-day-1-hack'))).toEqual({ name: 'exercise', id: 'seed-day-1-hack' })
   expect(parseRoute('')).toEqual({ name: 'today' })
+})
+
+describe('formatSets', () => {
+  const set = (weightKg: number | null, reps: number, type: 'warmup' | 'working' | 'drop' = 'working') => ({ type, weightKg, reps })
+  it('junta las series con el mismo peso', () => expect(formatSets([set(110, 10), set(110, 9), set(110, 8)])).toBe('110 kg × 10, 9, 8'))
+  it('separa pesos distintos y nombra calentamientos y drops', () =>
+    expect(formatSets([set(20, 8, 'warmup'), set(40, 12), set(42.5, 10), set(20, 15, 'drop')])).toBe('calent. 20 kg × 8 · 40 kg × 12 · 42,5 kg × 10 · drop 20 kg × 15'))
+  it('sin lastre muestra solo las reps', () => expect(formatSets([set(0, 10), set(0, 8)])).toBe('10, 8 reps'))
 })

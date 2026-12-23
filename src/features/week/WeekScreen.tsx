@@ -3,7 +3,8 @@ import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { getStreak } from '../../db/metrics'
 import { addPending, getWeek, type WeekView } from '../../db/week'
-import { changeSessionDay, removeFromSession, setDeload } from '../../db/workouts'
+import { pickDay } from '../../db/today'
+import { removeFromSession, setDeload } from '../../db/workouts'
 import type { Streak } from '../../domain/metrics'
 import { parseLocalDate, weekStart } from '../../domain/week'
 import { Check } from '../../ui/Check'
@@ -24,10 +25,8 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
   if (!week) return null
 
   async function open(day: Day) {
-    if (day.status !== 'in_progress') {
-      await changeSessionDay(db, day.id)
-      onSelectDay(day.id)
-    }
+    await pickDay(db, day.id, now)
+    onSelectDay(day.id)
     window.location.hash = paths.today
   }
 
@@ -41,8 +40,6 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
         {week.days.map((day) => (
           <li key={day.id}>
             <button
-              // Con un entrenamiento en curso, primero hay que finalizarlo.
-              disabled={week.inProgress && day.status !== 'in_progress'}
               onClick={() => void open(day)}
               className={`flex min-h-16 w-full items-center gap-3 rounded-xl border bg-panel px-4 py-2 text-left active:bg-linea ${day.status === 'next' || day.status === 'in_progress' ? 'border-acento' : 'border-transparent'}`}
             >
@@ -51,7 +48,7 @@ export function WeekScreen({ now, selectedDayId, onSelectDay }: Props) {
                 <span className="block text-lg font-semibold leading-snug">{day.name}</span>
                 <span className="text-suave">{describe(day)}</span>
               </span>
-              {(!week.inProgress || day.status === 'in_progress') && <span aria-hidden className="text-suave">›</span>}
+              <span aria-hidden className="text-suave">›</span>
             </button>
           </li>
         ))}
