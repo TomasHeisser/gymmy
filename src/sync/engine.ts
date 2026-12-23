@@ -131,7 +131,10 @@ async function mergeWeeks(db: GymmyDb, now: Date): Promise<void> {
     const [kept, ...rest] = group.toSorted((a, b) => (a.id < b.id ? -1 : 1))
     const latest = group.reduce((a, b) => (Date.parse(b.updatedAt) > Date.parse(a.updatedAt) ? b : a))
     await db.trainingWeeks.bulkPut(rest.map((w) => ({ ...w, deletedAt: at, updatedAt: at })))
-    if (kept!.isDeload !== latest.isDeload) await db.trainingWeeks.update(kept!.id, { isDeload: latest.isDeload, updatedAt: at })
+    const isPaused = latest.isPaused ?? false
+    if (kept!.isDeload !== latest.isDeload || (kept!.isPaused ?? false) !== isPaused) {
+      await db.trainingWeeks.update(kept!.id, { isDeload: latest.isDeload, isPaused, updatedAt: at })
+    }
   }
 }
 

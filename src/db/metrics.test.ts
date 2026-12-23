@@ -1,11 +1,11 @@
 import 'fake-indexeddb/auto'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { buildTracks, buildWeeks } from '../domain/metrics'
-import { loadExerciseMetrics, loadMetrics } from './metrics'
+import { getStreak, loadExerciseMetrics, loadMetrics } from './metrics'
 import { GymmyDb, newRow } from './schema'
 import { seedIfEmpty } from './seed'
 import { addPending } from './week'
-import { changeSets, finishSession, setBadDay, setDeload } from './workouts'
+import { changeSets, finishSession, setBadDay, setDeload, setPaused } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
@@ -88,4 +88,30 @@ it('una semana pasada se mide con su plan guardado, y un día recuperado entero 
   expect(data.currentPlan).toHaveLength(4)
   const [week] = buildWeeks(data, '2026-12-28', data.currentPlan)
   expect(week).toMatchObject({ workouts: 1, adherence: { done: 2, planned: 5, isInferred: false } })
+})
+
+describe('RN-16 · pausar una semana', () => {
+  const streak = (weeks: number) => getStreak(db, after(weeks * 7 * 24))
+  beforeEach(async () => {
+    await train(HACK, monday)
+    await finishSession(db, after(1))
+  })
+
+  it('la semana en curso, y se puede volver atrás', async () => {
+    await setPaused(db, '2026-12-21', true, after(24))
+    expect(await streak(0)).toMatchObject({ days: 1, isPaused: true })
+    expect(await streak(1)).toMatchObject({ days: 1, cutBy: null })
+    await setPaused(db, '2026-12-21', false, after(24))
+    expect(await streak(1)).toMatchObject({ days: 0, cutBy: '2026-12-21' })
+  })
+
+  it('las que pasaron sin abrir la app, de la última a la primera', async () => {
+    for (const week of ['2027-01-04', '2026-12-28', '2026-12-21']) {
+      expect(await streak(3)).toMatchObject({ days: 0, cutBy: week })
+      await setPaused(db, week, true, after(3 * 7 * 24))
+    }
+    expect(await streak(3)).toMatchObject({ days: 1, cutBy: null })
+    const [first, second] = await db.trainingWeeks.orderBy('weekStart').toArray()
+    expect(second).toMatchObject({ weekStart: '2026-12-28', isDeload: false, plan: first!.plan })
+  })
 })

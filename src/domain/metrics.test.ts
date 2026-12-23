@@ -301,23 +301,38 @@ it('un ejercicio deja de generar avisos a las 4 semanas', () => {
 })
 
 describe('RN-16 · racha', () => {
-  /** Días hechos de 5 planeados; la última es la semana en curso. */
-  const streak = (...done: number[]) => countStreak(done.map((d, i) => ({
-    isCurrent: i === done.length - 1, workouts: d, trainedDays: d, adherence: { done: d, planned: 5, isInferred: false },
+  /** Días hechos de 5 planeados; la última es la semana en curso. `paused` son sus posiciones. */
+  const streak = (done: number[], paused: number[] = []) => countStreak(done.map((d, i) => ({
+    weekStart: `semana ${i}`, isCurrent: i === done.length - 1, isPaused: paused.includes(i),
+    workouts: d, trainedDays: d, adherence: { done: d, planned: 5, isInferred: false },
   }) as WeekMetrics))
 
   it('suma cada día entrenado, también los de la semana en curso', () => {
-    expect(streak(1)).toEqual({ days: 1, missing: 3 })
-    expect(streak(4, 5, 2)).toEqual({ days: 11, missing: 2 })
+    expect(streak([1])).toMatchObject({ days: 1, missing: 3, cutBy: null })
+    expect(streak([4, 5, 2])).toMatchObject({ days: 11, missing: 2, cutBy: null })
   })
-  it('no se corta antes de que termine la semana', () => expect(streak(5, 0)).toEqual({ days: 5, missing: 4 }))
+  it('no se corta antes de que termine la semana', () => expect(streak([5, 0])).toMatchObject({ days: 5, missing: 4 }))
   it('con un día sin hacer sigue; con dos, vuelve a cero', () => {
-    expect(streak(5, 4, 1).days).toBe(10)
-    expect(streak(5, 3, 1).days).toBe(1)
+    expect(streak([5, 4, 1]).days).toBe(10)
+    expect(streak([5, 3, 1]).days).toBe(1)
   })
-  it('después de cortarse vuelve a sumar', () => expect(streak(5, 3, 4, 2).days).toBe(6))
+  it('después de cortarse vuelve a sumar', () => expect(streak([5, 3, 4, 2]).days).toBe(6))
   it('dos entrenamientos el mismo día cuentan un solo día', () => {
     const twice = [benchDay(0), { ...benchDay(0), id: 'otro', routineDayId: 'd2' }]
     expect(countStreak(buildWeeks(input(twice), '2026-01-05', null)).days).toBe(1)
+  })
+  it('una semana en pausa no la corta, y lo entrenado en ella suma', () => {
+    expect(streak([5, 0, 1], [1]).days).toBe(6)
+    expect(streak([5, 2, 1], [1]).days).toBe(8)
+    expect(streak([5, 0], [1])).toMatchObject({ days: 5, missing: 0, isPaused: true })
+  })
+  it('señala la semana que la cortó, de a una, mientras se pueda recuperar', () => {
+    expect(streak([5, 0, 0, 0]).cutBy).toBe('semana 2')
+    expect(streak([5, 0, 0, 0], [2]).cutBy).toBe('semana 1')
+    expect(streak([5, 0, 0, 0], [1, 2])).toMatchObject({ days: 5, cutBy: null })
+    // Ya hay una semana cumplida después: la racha nueva está en marcha.
+    expect(streak([5, 0, 4, 0]).cutBy).toBeNull()
+    // Antes no había nada que recuperar.
+    expect(streak([0, 0, 0]).cutBy).toBeNull()
   })
 })

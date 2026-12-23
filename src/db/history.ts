@@ -2,6 +2,7 @@ import { canConfirm } from '../domain/set-edits'
 import type { SetValues } from '../domain/types'
 import { localDate, parseLocalDate, weekStart } from '../domain/week'
 import { alive, byPosition, type GymmyDb, newRow, type Session, type SessionExercise, type WorkoutSet } from './schema'
+import { ensurePastWeek } from './workouts'
 
 export interface PastSet extends SetValues {
   id: string
@@ -187,11 +188,4 @@ export async function reschedule(
     await db.sessions.update(id, { date: change.date, weekStart: week, startedAt, finishedAt, updatedAt })
     return null
   })
-}
-
-/** Una semana con entrenamientos necesita su plan. Se copia el que se estaba siguiendo, no el de la rutina de hoy (RN-12). */
-async function ensurePastWeek(db: GymmyDb, from: string, to: string, now: Date): Promise<void> {
-  if (await db.trainingWeeks.where({ weekStart: to }).filter(alive).first()) return
-  const original = await db.trainingWeeks.where({ weekStart: from }).filter(alive).first()
-  if (original) await db.trainingWeeks.add({ ...original, ...newRow(now), weekStart: to, isDeload: false })
 }

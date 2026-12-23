@@ -44,6 +44,7 @@ export interface WeekRecord {
   weekStart: string
   routineId: string
   isDeload: boolean
+  isPaused?: boolean
   plan: PlanDay[]
 }
 
@@ -277,6 +278,7 @@ export interface WeekMetrics {
   routineId: string | null
   isCurrent: boolean
   isDeload: boolean
+  isPaused: boolean
   workouts: number
   /** Fechas con entrenamiento: dos el mismo día cuentan una vez. */
   trainedDays: number
@@ -312,7 +314,7 @@ export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan
     // Con entrenamientos pero sin registro no se sabe qué se había planeado.
     const plan = (isCurrent && currentPlan) || record?.plan || (workouts.length === 0 ? known?.plan : undefined)
     result.push({
-      weekStart, isCurrent, isDeload: record?.isDeload ?? false,
+      weekStart, isCurrent, isDeload: record?.isDeload ?? false, isPaused: record?.isPaused ?? false,
       routineId: (record ?? (workouts.length === 0 ? known : undefined))?.routineId ?? null,
       workouts: workouts.length,
       trainedDays: new Set(workouts.map((w) => w.date)).size,
@@ -367,22 +369,33 @@ export interface Streak {
   days: number
   /** Días que faltan para que la semana en curso no la corte al terminar. */
   missing: number
+  /** Semana en curso en pausa. */
+  isPaused: boolean
+  /** Lunes de la semana que la cortó, mientras pausarla alcance para recuperarla. */
+  cutBy: string | null
 }
 
 /**
  * RN-16: suma cada día entrenado, en cualquier orden. Descansar o faltar no la
  * corta: solo vuelve a cero al terminar una semana con dos o más días sin hacer.
+ * Una semana en pausa no la corta, y lo que se entrene en ella suma igual.
  */
 export function countStreak(weeks: WeekMetrics[]): Streak {
-  const missingIn = ({ adherence, workouts }: WeekMetrics) =>
+  const missingIn = ({ adherence, workouts, isPaused }: WeekMetrics) =>
     // Sin un plan con el cual comparar, alcanza con haber entrenado.
-    adherence ? Math.max(0, Math.max(1, adherence.planned - 1) - adherence.done) : workouts > 0 ? 0 : 1
+    isPaused ? 0 : adherence ? Math.max(0, Math.max(1, adherence.planned - 1) - adherence.done) : workouts > 0 ? 0 : 1
   const current = weeks.at(-1)
   const past = weeks.filter((w) => !w.isCurrent)
   const missing = current?.isCurrent ? missingIn(current) : 0
   const broken = past.findLastIndex((w) => missingIn(w) > 0)
-  const counted = [...past.slice(broken + 1), ...weeks.filter((w) => w.isCurrent)]
-  return { days: sum(counted.map((w) => w.trainedDays)), missing }
+  const since = past.slice(broken + 1)
+  const counted = [...since, ...weeks.filter((w) => w.isCurrent)]
+  const isRecoverable = since.every((w) => w.isPaused) && past.slice(0, broken + 1).some((w) => w.trainedDays > 0)
+  return {
+    days: sum(counted.map((w) => w.trainedDays)), missing,
+    isPaused: current?.isCurrent === true && current.isPaused,
+    cutBy: isRecoverable ? past[broken]?.weekStart ?? null : null,
+  }
 }
 
 /** Semanas que sirven de referencia: terminadas, con entrenamientos y sin descarga. */

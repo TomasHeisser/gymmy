@@ -32,7 +32,7 @@ const SAMPLES: { [T in SyncTable]: Required<Rows[T]> } = {
   },
   settings: { ...base('settings'), activeRoutineId: 'r', keepScreenOn: true },
   trainingWeeks: {
-    ...base('w'), weekStart: '2026-12-21', routineId: 'r', isDeload: false,
+    ...base('w'), weekStart: '2026-12-21', routineId: 'r', isDeload: false, isPaused: true,
     plan: [{ dayId: 'd', dayName: 'Lower', exercises: [{ routineExerciseId: 're', exerciseId: 'e', sets: 3, repsMin: 8, repsMax: 12 }] }],
   },
   sessions: {
