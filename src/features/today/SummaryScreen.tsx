@@ -22,7 +22,7 @@ export function SummaryScreen({ id }: { id: string }) {
         <p className="text-suave">{formatDay(parseLocalDate(date))}</p>
       </header>
 
-      <dl className="mb-6 grid grid-cols-3 gap-2">
+      <dl className="mb-6 flex justify-between gap-4 border-y border-linea py-4">
         <Total label="Minutos" value={whole.format(minutes)} />
         <Total label="Series" value={whole.format(sets)} />
         <Total label={isPartial ? 'Kilos (parcial)' : 'Kilos'} value={whole.format(volumeKg)} />
@@ -32,9 +32,9 @@ export function SummaryScreen({ id }: { id: string }) {
         <section className="mb-6" aria-label="Avance de la semana">
           <p className="mb-2 font-semibold">{week.done === week.planned ? 'Semana completa' : `${week.done} de ${week.planned} días esta semana`}</p>
           <div aria-hidden className="flex gap-1.5">
-            {Array.from({ length: week.planned }, (_, i) => <span key={i} className={`h-2 grow rounded-full ${i < week.done ? 'bg-ok' : 'bg-linea'}`} />)}
+            {Array.from({ length: week.planned }, (_, i) => <span key={i} className={`h-2 grow ${i < week.done ? 'bg-acento' : 'bg-linea'}`} />)}
           </div>
-          {streakWeeks !== null && <p className="mt-2 font-semibold text-ok">{streakWeeks === 1 ? 'Racha: 1 semana' : `Racha: ${streakWeeks} semanas`}</p>}
+          {streakWeeks !== null && <p className="mt-2 font-semibold text-acento">{streakWeeks === 1 ? 'Racha: 1 semana' : `Racha: ${streakWeeks} semanas`}</p>}
         </section>
       )}
 
@@ -44,7 +44,7 @@ export function SummaryScreen({ id }: { id: string }) {
         <List title={improvements.length === 1 ? 'Mejoraste en 1 ejercicio' : `Mejoraste en ${improvements.length} ejercicios`}>
           {improvements.map(({ name, before, now, isRecord }) => (
             <Row key={name} name={name} detail={isRecord ? 'Récord de 1RM estimado' : `Antes ${formatSet(before)}`}>
-              <span className="font-semibold text-ok">{formatSet(now)}</span>
+              <span className="font-semibold text-acento">{formatSet(now)}</span>
             </Row>
           ))}
         </List>
@@ -65,9 +65,9 @@ const formatSet = (s: { weightKg: number; reps: number }) => `${formatKg(s.weigh
 
 function Total({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col-reverse rounded-xl bg-panel px-3 py-3 text-center">
+    <div className="flex flex-col-reverse">
       <dt className="text-sm text-suave">{label}</dt>
-      <dd className="text-2xl font-bold tabular-nums">{value}</dd>
+      <dd className="font-titulo text-5xl font-bold leading-none">{value}</dd>
     </div>
   )
 }
@@ -76,7 +76,7 @@ function List({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="mb-6">
       <h2 className="mb-2 text-xl font-bold">{title}</h2>
-      <ul className="divide-y divide-linea rounded-xl bg-panel px-4">{children}</ul>
+      <ul className="divide-y divide-linea border-y border-linea">{children}</ul>
     </section>
   )
 }
@@ -88,7 +88,7 @@ function Row({ name, detail, children }: { name: string; detail?: string; childr
         <span className="block leading-snug">{name}</span>
         {detail && <span className="block text-[0.9375rem] text-suave">{detail}</span>}
       </span>
-      <span className="shrink-0 whitespace-nowrap tabular-nums">{children}</span>
+      <span className="shrink-0 whitespace-nowrap font-titulo text-2xl">{children}</span>
     </li>
   )
 }

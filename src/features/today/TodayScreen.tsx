@@ -5,11 +5,13 @@ import { ScreenTitle } from '../../app/ScreenTitle'
 import { db } from '../../db/schema'
 import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
 import { finishSession, setBadDay, setDeload } from '../../db/workouts'
-import { Check } from '../../ui/Check'
 import { Switch } from '../../ui/Switch'
+import { Tick } from '../../ui/Tick'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
+import { findNextUp, isCovered, isDone } from '../../domain/next-up'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
+import { tab, tabRow } from '../../ui/tab-styles'
 import { DayReview, SwitchDay } from './DayReview'
 import { Pending } from './Pending'
 
@@ -25,7 +27,9 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
   if (!today) return null
   const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday, current, review } = today
   const doneCount = day?.exercises.filter(isCovered).length ?? 0
-  const missing = [...(day?.exercises ?? []), ...recovered].filter((e) => !isCovered(e)).length
+  const listed = [...(day?.exercises ?? []), ...recovered]
+  const missing = listed.filter((e) => !isCovered(e)).length
+  const nextId = findNextUp(listed)
 
   async function selectDay(id: string) {
     await pickDay(db, id, now)
@@ -59,7 +63,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       ) : day && current ? (
         <SwitchDay current={current} target={day.name} onStay={() => onSelectDay(null)} />
       ) : day ? (
-        <ExerciseList exercises={day.exercises} />
+        <ExerciseList exercises={day.exercises} nextId={nextId} />
       ) : (
         <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
       )}
@@ -67,7 +71,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
       {recovered.length > 0 && !review && !current && (
         <section className="mt-6">
           <h2 className="mb-2 text-xl font-bold">Recuperás hoy</h2>
-          <ExerciseList exercises={recovered} />
+          <ExerciseList exercises={recovered} nextId={nextId} />
         </section>
       )}
 
@@ -93,64 +97,78 @@ interface DayPickerProps {
 
 function DayPicker({ days, selectedId, onSelect }: DayPickerProps) {
   return (
-    <div role="group" aria-label="Elegir día" className="-mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 [scrollbar-width:none]">
+    <div role="group" aria-label="Elegir día" className={`${tabRow} mb-2`}>
       {days.map((d) => (
         <button
           key={d.id}
           aria-pressed={d.id === selectedId}
           onClick={() => onSelect(d.id)}
-          className="flex min-h-11 grow items-center justify-center gap-1 whitespace-nowrap rounded-xl border border-linea px-2 text-[0.9375rem] text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
+          className={tab}
         >
           {d.name}
-          {d.trained && <><span aria-hidden className="text-ok">✓</span><span className="sr-only">, hecho</span></>}
+          {d.trained && <><Tick className="size-3.5" /><span className="sr-only">, hecho</span></>}
         </button>
       ))}
     </div>
   )
 }
 
-const isDone = (e: TodayExercise) => e.done >= e.sets
-/** Hecho ahora o en otro entrenamiento de la semana. */
-const isCovered = (e: TodayExercise) => isDone(e) || (e.done === 0 && e.doneOn !== null)
-
 /** `dayName` solo viene en los recuperados. */
 type ListedExercise = TodayExercise & { dayName?: string }
 
-function ExerciseList({ exercises }: { exercises: ListedExercise[] }) {
+interface ListProps {
+  exercises: ListedExercise[]
+  /** El que toca ahora: es el único destacado. */
+  nextId: string | null
+}
+
+function ExerciseList({ exercises, nextId }: ListProps) {
   const blocks = new Map<string, ListedExercise[]>()
   for (const e of exercises) {
     const key = e.supersetId ?? e.id
     blocks.set(key, [...(blocks.get(key) ?? []), e])
   }
+  const link = (e: ListedExercise) => <ExerciseLink key={e.id} exercise={e} isNext={e.id === nextId} />
   return (
-    <ul className="space-y-2">
-      {[...blocks].map(([key, block]) => block.length === 1
-        ? <ExerciseLink key={key} exercise={block[0]!} />
-        : (
-          <li key={key} className="rounded-xl border border-linea p-2">
-            <p className="mb-1 px-2 text-suave">Superserie</p>
-            <ul className="space-y-2">{block.map((e) => <ExerciseLink key={e.id} exercise={e} />)}</ul>
-          </li>
-        ))}
+    <ul className="-mx-2">
+      {[...blocks].map(([key, block]) => block.length === 1 ? link(block[0]!) : (
+        <li key={key} className="border-b border-linea py-2">
+          <p className="px-2 text-[0.9375rem] font-semibold text-acento">Superserie</p>
+          <ul className="ml-2 border-l-3 border-acento pl-1">{block.map(link)}</ul>
+        </li>
+      ))}
     </ul>
   )
 }
 
-function ExerciseLink({ exercise: e }: { exercise: ListedExercise }) {
+/** Lo que toca se destaca por color: todos los renglones miden lo mismo (ADR 0011). */
+function ExerciseLink({ exercise: e, isNext }: { exercise: ListedExercise; isNext: boolean }) {
+  const soft = isNext ? 'text-sobre-acento-suave' : 'text-suave'
+  const extra = isNext ? '' : 'font-semibold text-acento'
   return (
-    <li>
+    // La línea se borra alrededor del destacado, para que no asome en sus esquinas.
+    <li className="border-b border-linea last:border-transparent has-[>[aria-current]]:border-transparent [&:has(+li>[aria-current])]:border-transparent">
       <a
         href={paths.exercise(e.id)}
-        className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border bg-panel px-4 py-2 active:bg-linea ${e.done > 0 && !isDone(e) ? 'border-acento' : 'border-transparent'}`}
+        aria-current={isNext ? 'step' : undefined}
+        className="flex min-h-15 items-center justify-between gap-3 rounded-xl px-2 py-1.5 active:bg-panel aria-[current]:bg-acento aria-[current]:text-sobre-acento"
       >
-        <span>
-          <span className={`block text-lg font-semibold leading-snug ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
-          <span className="text-suave">{formatPlan(e)}{e.weightKg ? ` · ${formatKg(e.weightKg)} kg` : ''}{e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}</span>
+        <span className="min-w-0">
+          <span className={`block text-lg font-semibold leading-tight ${isDone(e) ? 'text-suave' : ''}`}>{e.name}</span>
+          <span className={`block text-[0.9375rem] leading-snug ${soft}`}>
+            {formatPlan(e)}
+            {!isDone(e) && e.done > 0 && <> · <span className={extra}>{isNext ? `serie ${e.done + 1} de ${e.sets}` : `${e.done} de ${e.sets} hechas`}</span></>}
+            {e.done === 0 && e.doneOn === null && e.raiseTo !== null && <> · <span className={extra}>Subí a {formatKg(e.raiseTo)} kg</span></>}
+            {e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}
+          </span>
         </span>
-        {isDone(e) ? <><Check on /><span className="sr-only">Hecho</span></>
-          : e.done > 0 ? <span className="font-semibold text-acento">{e.done}/{e.sets}</span>
-          : e.doneOn !== null ? <span className="shrink-0 text-[0.9375rem] text-suave">Hecho el {formatWeekday(parseLocalDate(e.doneOn)).toLowerCase()}</span>
-          : e.raiseTo !== null && <span className="shrink-0 text-[0.9375rem] font-semibold text-acento">Subí a {formatKg(e.raiseTo)}</span>}
+        {isDone(e) ? <><Tick className="size-6 shrink-0 text-acento" /><span className="sr-only">Hecho</span></>
+          : isCovered(e) ? <span className={`shrink-0 text-[0.9375rem] ${soft}`}>Hecho el {formatWeekday(parseLocalDate(e.doneOn!)).toLowerCase()}</span>
+          : e.weightKg ? (
+            <span className={`shrink-0 whitespace-nowrap font-titulo text-3xl leading-none ${isNext ? 'font-bold' : 'font-semibold'}`}>
+              {formatKg(e.weightKg)}<span className={`text-lg ${soft}`}> kg</span>
+            </span>
+          ) : null}
       </a>
     </li>
   )
@@ -167,7 +185,7 @@ function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }
 
   if (!asking) {
     return (
-      <button onClick={() => (missing > 0 ? setAsking(true) : void finish())} className="mt-4 h-12 w-full rounded-xl border border-linea bg-panel font-semibold">
+      <button onClick={() => (missing > 0 ? setAsking(true) : void finish())} className="mt-4 h-12 w-full rounded-xl border border-linea font-semibold">
         Finalizar entrenamiento
       </button>
     )
