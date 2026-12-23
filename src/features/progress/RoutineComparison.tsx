@@ -31,7 +31,7 @@ export function RoutineComparison({ weeks, tracks, routineNames, gymNames }: Pro
               aria-label={side === 0 ? 'Primera rutina' : 'Segunda rutina'}
               value={current.routineId}
               onChange={(e) => setChosen(side === 0 ? [e.target.value, b.routineId] : [a.routineId, e.target.value])}
-              className="h-11 min-w-0 rounded-xl border border-linea bg-panel px-3"
+              className="h-11 min-w-0 rounded-xl border border-linea bg-fondo px-3"
             >
               {routines.filter((r) => r !== (side === 0 ? b : a)).map((r) => <option key={r.routineId} value={r.routineId}>{nameOf(r)}</option>)}
             </select>

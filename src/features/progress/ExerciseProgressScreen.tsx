@@ -100,7 +100,7 @@ function Charts({ points, chosen, onChoose }: { points: TrackPoint[]; chosen: st
   const volume = `${formatWhole(point.volumeKg)} kg`
   const heading = [formatFullDate(point.date), STATUS_LABEL[point.status]].filter(Boolean).join(' · ')
   const chart = (label: string, valueText: string, value: (p: TrackPoint) => number | null, fromZero?: boolean) => (
-    <figure className="mt-2 rounded-xl bg-panel p-3">
+    <figure className="mt-5">
       <figcaption className="mb-1 text-suave">{label}</figcaption>
       <LineChart
         label={label}
@@ -115,12 +115,12 @@ function Charts({ points, chosen, onChoose }: { points: TrackPoint[]; chosen: st
 
   return (
     <>
-      <div className="rounded-xl bg-panel px-4 py-3">
+      <div className="border-y border-linea py-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-suave">{heading}</p>
           <a href={paths.workout(point.workoutId)} aria-label={`Ver el entrenamiento del ${formatFullDate(point.date)}`} className="-my-2 -mr-2 flex min-h-11 items-center px-2 font-semibold text-acento">Ver ›</a>
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-3">
           <Fact label="1RM estimado" value={e1rm} />
           <Fact label="Mejor serie" value={point.best ? formatSet(point.best) : 'Solo drops'} />
           <Fact label="Volumen" value={volume} />
@@ -149,7 +149,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-[0.9375rem] text-suave">{label}</dt>
-      <dd className="text-xl font-semibold">{value}</dd>
+      <dd className="font-titulo text-3xl font-bold leading-none">{value}</dd>
     </div>
   )
 }
@@ -179,7 +179,7 @@ function Records({ track }: { track: Track }) {
   return (
     <section>
       <h2 className="mb-2 text-xl font-bold">Récords personales</h2>
-      <dl className="space-y-2">
+      <dl className="border-t border-linea">
         <RecordCard label="Mejor peso" value={formatSet(weight)} detail={formatFullDate(weight.date)} />
         {e1rm && <RecordCard label="Mejor 1RM estimado" value={`${formatDecimal(e1rm.e1rm)} kg`} detail={`${formatSet(e1rm)} · ${formatFullDate(e1rm.date)}`} />}
       </dl>
@@ -207,10 +207,10 @@ function Records({ track }: { track: Track }) {
 
 function RecordCard({ label, value, detail }: { label: string; value: string; detail: string }) {
   return (
-    <div className="rounded-xl bg-panel px-4 py-3">
+    <div className="border-b border-linea py-3">
       <dt className="text-suave">{label}</dt>
-      <dd className="text-2xl font-semibold">{value}</dd>
-      <dd className="text-[0.9375rem] text-suave">{detail}</dd>
+      <dd className="font-titulo text-4xl font-bold leading-none">{value}</dd>
+      <dd className="mt-1 text-[0.9375rem] text-suave">{detail}</dd>
     </div>
   )
 }

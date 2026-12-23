@@ -20,7 +20,7 @@ export function ExerciseList({ tracks, today, gymNames }: Props) {
   const active = found.filter((t) => isActive(t, today))
   const old = found.filter((t) => !isActive(t, today))
   const list = (items: Track[]) => (
-    <ul className="space-y-2">
+    <ul className="border-t border-linea">
       {items.map((track) => <ExerciseRow key={track.key} track={track} gym={gymOf(track, tracks, gymNames)} />)}
     </ul>
   )
@@ -33,7 +33,7 @@ export function ExerciseList({ tracks, today, gymNames }: Props) {
         placeholder="Buscar ejercicio"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="mb-3 h-12 w-full rounded-xl border border-linea bg-panel px-4 text-base focus:border-acento focus:outline-none"
+        className="mb-3 h-12 w-full rounded-xl border border-linea px-4 text-base focus:border-acento focus:outline-none"
       />
       {found.length === 0 && <p className="text-suave">Ningún ejercicio con ese nombre.</p>}
       {active.length > 0 && (
@@ -60,15 +60,15 @@ function ExerciseRow({ track, gym }: { track: Track; gym: string | null }) {
     : describeTrend(trend)
   return (
     <li>
-      <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
+      <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-2 active:bg-panel">
         <span className="min-w-0">
-          <span className="block font-semibold leading-snug">{track.exercise.name}</span>
+          <span className="block text-lg font-semibold leading-tight">{track.exercise.name}</span>
           <span className="block text-[0.9375rem] text-suave">{[gym, detail].filter(Boolean).join(' · ')}</span>
         </span>
         {isKnown && (
           <span className="flex shrink-0 items-center gap-3">
             <Sparkline values={ratedPoints(track.points).slice(-6).map((p) => p.e1rm)} />
-            <span className={`w-17 text-right text-[0.9375rem] tabular-nums ${trend.kind === 'up' ? 'text-ok' : 'text-suave'}`}>{describeTrend(trend)}</span>
+            <span className={`w-17 text-right text-[0.9375rem] tabular-nums ${trend.kind === 'up' ? 'font-semibold text-acento' : 'text-suave'}`}>{describeTrend(trend)}</span>
           </span>
         )}
       </a>

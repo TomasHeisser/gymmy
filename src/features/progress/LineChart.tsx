@@ -105,8 +105,8 @@ export function LineChart({ label, points, selected, onSelect, valueText, fromZe
 
 /** La forma distingue el estado, no solo el color. */
 export function Mark({ status, cx, cy, size }: { status: WorkoutStatus; cx: number; cy: number; size: number }) {
-  if (status === 'normal') return <circle cx={cx} cy={cy} r={size} strokeWidth={2} className="fill-acento stroke-panel" />
-  const className = 'fill-panel stroke-texto'
+  if (status === 'normal') return <circle cx={cx} cy={cy} r={size} strokeWidth={2} className="fill-acento stroke-fondo" />
+  const className = 'fill-fondo stroke-texto'
   return status === 'bad_day'
     ? <circle cx={cx} cy={cy} r={size} strokeWidth={2} className={className} />
     : <rect x={cx - size} y={cy - size} width={size * 2} height={size * 2} strokeWidth={2} className={className} />

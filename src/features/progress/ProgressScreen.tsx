@@ -9,6 +9,7 @@ import {
 } from '../../domain/metrics'
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
+import { tab, tabRow } from '../../ui/tab-styles'
 import { BodyView } from '../body/BodyView'
 import { DataTable } from './DataTable'
 import { ExerciseList } from './ExerciseList'
@@ -29,13 +30,13 @@ export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
   return (
     <>
       <div className="mb-4"><ScreenTitle>Progreso</ScreenTitle></div>
-      <nav aria-label="Vistas de progreso" className="mb-5 grid grid-cols-4 gap-1 rounded-xl bg-panel p-1">
+      <nav aria-label="Vistas de progreso" className={`${tabRow} mb-5`}>
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <a
             key={v}
             href={paths.progressView(v)}
             aria-current={v === current ? 'page' : undefined}
-            className="grid min-h-11 place-items-center rounded-lg text-[0.9375rem] text-suave aria-[current]:bg-linea aria-[current]:font-semibold aria-[current]:text-texto"
+            className={tab}
           >
             {VIEWS[v]}
           </a>
@@ -141,10 +142,14 @@ function WeekTiles({ week, averageVolumeKg }: { week: WeekMetrics; averageVolume
   const { adherence } = week
   return (
     <>
-      <dl className="grid grid-cols-2 gap-2">
-        <Tile label="Volumen" value={`${formatWhole(week.volumeKg)} kg`} className="col-span-2">
-          {isComparable && averageVolumeKg ? `${formatChange((week.volumeKg / averageVolumeKg - 1) * 100)} contra el promedio anterior` : null}
-        </Tile>
+      <dl className="grid grid-cols-2">
+        <div className="col-span-2 border-b border-linea pb-4">
+          <dt className="text-suave">Volumen</dt>
+          <dd className="font-titulo text-7xl font-bold leading-none text-acento">
+            {formatWhole(week.volumeKg)}<span className="text-3xl font-semibold text-suave"> kg</span>
+          </dd>
+          {isComparable && averageVolumeKg ? <dd className="mt-1 text-[0.9375rem] text-suave">{formatChange((week.volumeKg / averageVolumeKg - 1) * 100)} contra el promedio anterior</dd> : null}
+        </div>
         {adherence
           ? <Tile label="Días hechos" value={`${adherence.done} de ${adherence.planned}`}>{adherence.isInferred && 'Según el último plan'}</Tile>
           : <Tile label="Entrenamientos" value={formatWhole(week.workouts)}>Sin plan guardado</Tile>}
@@ -191,11 +196,11 @@ function WeeksSummary({ weeks }: { weeks: WeekMetrics[] }) {
   )
 }
 
-function Tile({ label, value, className = '', children }: { label: string; value: string; className?: string; children?: ReactNode }) {
+function Tile({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
   return (
-    <div className={`rounded-xl bg-panel px-4 py-3 ${className}`}>
+    <div className="border-b border-linea py-3 last:border-l last:pl-4">
       <dt className="text-suave">{label}</dt>
-      <dd className="text-2xl font-semibold">{value}</dd>
+      <dd className="font-titulo text-4xl font-bold leading-none">{value}</dd>
       {children && <dd className="text-[0.9375rem] text-suave">{children}</dd>}
     </div>
   )
@@ -213,13 +218,13 @@ function Stalls({ tracks, today, gymNames }: ListProps) {
   if (stalled.length === 0) return null
   return (
     <Section title="Estancados">
-      <ul className="space-y-2">
+      <ul className="border-t border-linea">
         {stalled.map(({ track, stall }) => (
           <li key={track.key}>
-            <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-16 items-center justify-between gap-3 rounded-xl border border-linea bg-panel px-4 py-2 active:bg-linea">
+            <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-2 active:bg-panel">
               <span>
-                <span className="block font-semibold leading-snug">{trackName(track, tracks, gymNames)}</span>
-                <span className="text-suave">{stall.workoutsSinceBest} entrenamientos sin superar {formatDecimal(stall.bestE1rm!)} kg de 1RM estimado</span>
+                <span className="block text-lg font-semibold leading-tight">{trackName(track, tracks, gymNames)}</span>
+                <span className="text-[0.9375rem] text-suave">{stall.workoutsSinceBest} entrenamientos sin superar {formatDecimal(stall.bestE1rm!)} kg de 1RM estimado</span>
               </span>
               <span aria-hidden className="text-suave">›</span>
             </a>
