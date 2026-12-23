@@ -1,13 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { alive, db, type Exercise } from '../../db/schema'
+import { swapPlanned } from '../../db/routines'
 import { type ExerciseState, replaceExercise } from '../../db/workouts'
 import { findReplacements } from '../../domain/replacements'
 import { MuscleFilter } from '../../ui/MuscleFilter'
 import { isInGroup, type MuscleGroup } from '../../ui/muscles'
 
-/** RF-26: elegir otro ejercicio del catálogo, solo para hoy. */
-export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onClose: () => void }) {
+interface Props {
+  state: ExerciseState
+  /** Solo para hoy (RF-26) o para siempre en la rutina (RF-34). */
+  scope: 'today' | 'routine'
+  onClose: () => void
+}
+
+/** Elegir otro ejercicio del catálogo. */
+export function ReplaceExercise({ state, scope, onClose }: Props) {
   const [search, setSearch] = useState('')
   const [group, setGroup] = useState<MuscleGroup | null>(null)
   const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
@@ -22,7 +30,7 @@ export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onCl
   const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id && isInGroup(e.primaryMuscle, group)), original, search)
 
   async function choose(exercise: Exercise) {
-    await replaceExercise(db, state.planned.id, exercise.id)
+    await (scope === 'today' ? replaceExercise : swapPlanned)(db, state.planned.id, exercise.id)
     onClose()
   }
 
@@ -30,8 +38,8 @@ export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onCl
     <>
       <header className="mb-4">
         <button onClick={onClose} className="-ml-2 min-h-11 px-2 font-semibold text-acento">‹ Cancelar</button>
-        <h1 className="text-2xl font-bold leading-tight">Reemplazar {original.name}</h1>
-        <p className="text-suave">Solo por hoy. La rutina no cambia.</p>
+        <h1 className="text-2xl font-bold leading-tight">{scope === 'today' ? 'Reemplazar' : 'Cambiar'} {original.name}</h1>
+        <p className="text-suave">{scope === 'today' ? 'Solo por hoy. La rutina no cambia.' : 'Queda en la rutina, con las mismas series y reps. Lo ya entrenado no se pierde.'}</p>
       </header>
       <input
         type="search"

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { paths } from '../../app/route'
 import { type DayView, type PlannedExercise, type PlannedValues, removePlanned, updatePlanned } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { MAX_SETS, resizeTargets } from '../../domain/routine-edits'
@@ -13,9 +14,11 @@ interface Props {
   routineId: string
   day: DayView
   planned: PlannedExercise
+  /** Si se abrió desde el entrenamiento, a dónde volver. */
+  exerciseHref?: string
 }
 
-export function PlannedForm({ routineId, day, planned }: Props) {
+export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   const { exercise } = planned
   const [values, setValues] = useState<PlannedValues>({
     sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, repsBySet: planned.repsBySet ?? null, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg,
@@ -24,11 +27,11 @@ export function PlannedForm({ routineId, day, planned }: Props) {
   useScrollToTop()
   const { error, run } = useAction()
   const set = (change: Partial<PlannedValues>) => setValues((v) => ({ ...v, ...change }))
-  const back = links.day(routineId, day.id)
+  const back = exerciseHref ?? links.day(routineId, day.id)
 
   return (
     <>
-      <BackLink href={back}>{day.name}</BackLink>
+      <BackLink href={back}>{exerciseHref ? 'Volver al entrenamiento' : day.name}</BackLink>
       <h1 className="text-2xl font-bold leading-tight wrap-anywhere">{exercise.name}</h1>
       <p className="mb-4 text-suave">{MUSCLES[exercise.primaryMuscle]} · {EQUIPMENT[exercise.equipment]}</p>
       <form
@@ -54,9 +57,11 @@ export function PlannedForm({ routineId, day, planned }: Props) {
         </div>
       </form>
 
-      <a href={links.plannedData(routineId, day.id, planned.id)} className={`${button} mt-6 flex items-center justify-between px-4`}>
-        Datos del ejercicio <span aria-hidden className="text-suave">›</span>
-      </a>
+      {!exerciseHref && (
+        <a href={links.plannedData(routineId, day.id, planned.id)} className={`${button} mt-6 flex items-center justify-between px-4`}>
+          Datos del ejercicio <span aria-hidden className="text-suave">›</span>
+        </a>
+      )}
       {removing ? (
         <Confirm
           text={`¿Quitarlo de ${day.name}? Lo ya entrenado no se pierde.`}
@@ -64,7 +69,7 @@ export function PlannedForm({ routineId, day, planned }: Props) {
           onCancel={() => setRemoving(false)}
           onConfirm={() => void run(async () => {
             await removePlanned(db, planned.id)
-            leaveTo(back)
+            leaveTo(exerciseHref ? paths.today : back)
           })}
         />
       ) : (

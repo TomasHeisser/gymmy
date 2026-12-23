@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
+import { swapPlanned } from './routines'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
@@ -113,4 +114,20 @@ it('la descarga se reconoce por la semana', async () => {
   await setDeload(db, true, days(7))
   expect(await isDeloadWeek(db, days(7))).toBe(true)
   expect(await isDeloadWeek(db, days(14))).toBe(false)
+})
+
+it('cambiarlo en la rutina conserva el lugar, lo hecho y el historial de los dos', async () => {
+  await swapPlanned(db, HACK, PRESS, days(7))
+  expect(await getExercise(db, HACK)).toMatchObject({ exercise: { id: PRESS }, replaced: null, planned: { sets: 3, repsMin: 6, repsMax: 10, position: 0 } })
+  expect(await weights()).toEqual([150, 150, 150])
+  // Lo entrenado la semana anterior sigue siendo de Hack squat.
+  const row = await db.sessionExercises.filter((r) => r.routineExerciseId === HACK).first()
+  expect(row?.exerciseId).toBe('seed-ex-hack')
+})
+
+it('cambiarlo en la rutina también cambia el del entrenamiento abierto, si no tiene series hechas', async () => {
+  await changeSets(db, HACK, (sets) => sets.map((s) => ({ ...s, weightKg: 105 })), days(7))
+  await swapPlanned(db, HACK, PRESS, days(7))
+  expect(await getExercise(db, HACK)).toMatchObject({ exercise: { id: PRESS }, replaced: null })
+  expect(await weights()).toEqual([150, 150, 150])
 })

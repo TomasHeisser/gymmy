@@ -5,7 +5,7 @@ import {
 import { weekStart } from '../domain/week'
 import { alive, byPosition, type Exercise, type Gym, type GymmyDb, newRow, type Routine, type RoutineDay, type RoutineExercise } from './schema'
 import { SETTINGS_ID } from './seed'
-import { changeSets, finishSession, getActiveRoutine, getOpenSession, removeFromSession } from './workouts'
+import { changeSets, finishSession, getActiveRoutine, getOpenSession, removeFromSession, replaceExercise } from './workouts'
 
 export interface RoutineSummary {
   id: string
@@ -347,6 +347,22 @@ export function toggleSuperset(db: GymmyDb, id: string, now = new Date()): Promi
   return edit(db, now, async (at) => {
     const all = await getDayExercises(db, (await find(db.routineExercises.get(id))).routineDayId)
     await saveExercises(db, all, toggleLink(all, id, crypto.randomUUID()), at)
+  })
+}
+
+/**
+ * RF-34: pone otro ejercicio en el mismo lugar. Conserva el id de lo planeado, así que
+ * lo hecho en la semana sigue contando; el historial apunta al ejercicio y no cambia.
+ */
+export function swapPlanned(db: GymmyDb, id: string, exerciseId: string, now = new Date()): Promise<void> {
+  return edit(db, now, async (updatedAt) => {
+    const planned = await find(db.routineExercises.get(id))
+    await find(db.exercises.get(exerciseId))
+    if (planned.exerciseId === exerciseId) return
+    // El peso inicial era del anterior.
+    await db.routineExercises.update(id, { exerciseId, initialWeightKg: null, updatedAt })
+    // Si ya estaba en el entrenamiento abierto, sin series hechas, también cambia ahí.
+    await replaceExercise(db, id, exerciseId, now)
   })
 }
 
