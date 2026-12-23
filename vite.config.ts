@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // La versión nueva se instala sola y se usa la próxima vez que se abre la app.
+      // La versión nueva se instala sola y se usa al cambiar de pantalla (src/app/update.ts).
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       // Las letras y las ilustraciones también se guardan: en el gimnasio puede no haber señal.
