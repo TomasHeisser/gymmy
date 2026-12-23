@@ -89,6 +89,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-46 | Calendario mensual con los días entrenados. Al tocar uno se ve lo que se hizo; corregirlo es un paso aparte | 6 |
 | RF-47 | Racha de días entrenados, con pausa por semana | 6 |
 | RF-48 | Mapa del cuerpo con las series por músculo | 6 |
+| RF-49 | Cargar desde el calendario un entrenamiento de un día pasado, con los pesos de la vez anterior | 6 |
 | RF-50 | Registrar peso corporal y ver el promedio semanal | 4 |
 | RF-51 | Calcular un objetivo de calorías según peso, altura, edad, sexo, actividad y meta | 4 |
 | RF-52 | Medidas corporales opcionales | 4 |
