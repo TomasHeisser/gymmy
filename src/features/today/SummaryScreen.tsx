@@ -4,7 +4,7 @@ import { paths } from '../../app/route'
 import { db } from '../../db/schema'
 import { getSummary } from '../../db/summary'
 import { parseLocalDate } from '../../domain/week'
-import { formatDay, formatKg } from '../../ui/format'
+import { formatDay, formatDays, formatKg } from '../../ui/format'
 import { Title } from '../../ui/Title'
 
 const whole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
@@ -13,7 +13,7 @@ export function SummaryScreen({ id }: { id: string }) {
   const summary = useLiveQuery(async () => ({ found: await getSummary(db, id) }), [id])
   if (!summary) return null
   if (!summary.found) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
-  const { dayName, date, minutes, sets, volumeKg, isPartial, isNormal, improvements, raises, week, streakWeeks } = summary.found
+  const { dayName, date, minutes, sets, volumeKg, isPartial, isNormal, improvements, raises, week, streakDays } = summary.found
 
   return (
     <>
@@ -34,7 +34,7 @@ export function SummaryScreen({ id }: { id: string }) {
           <div aria-hidden className="flex gap-1.5">
             {Array.from({ length: week.planned }, (_, i) => <span key={i} className={`h-2 grow ${i < week.done ? 'bg-acento' : 'bg-linea'}`} />)}
           </div>
-          {streakWeeks !== null && <p className="mt-2 font-semibold text-acento">{streakWeeks === 1 ? 'Racha: 1 semana' : `Racha: ${streakWeeks} semanas`}</p>}
+          {streakDays !== null && <p className="mt-2 font-semibold text-acento">Racha: {formatDays(streakDays)}</p>}
         </section>
       )}
 

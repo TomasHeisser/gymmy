@@ -303,14 +303,21 @@ it('un ejercicio deja de generar avisos a las 4 semanas', () => {
 describe('RN-16 · racha', () => {
   /** Días hechos de 5 planeados; la última es la semana en curso. */
   const streak = (...done: number[]) => countStreak(done.map((d, i) => ({
-    isCurrent: i === done.length - 1, workouts: d, adherence: { done: d, planned: 5, isInferred: false },
+    isCurrent: i === done.length - 1, workouts: d, trainedDays: d, adherence: { done: d, planned: 5, isInferred: false },
   }) as WeekMetrics))
 
-  it('cumple con un día menos de los planeados', () => expect(streak(4, 5, 0)).toEqual({ weeks: 2, missing: 4 }))
-  it('la semana en curso no la corta, y suma al cumplirse', () => {
-    expect(streak(5, 3)).toEqual({ weeks: 1, missing: 1 })
-    expect(streak(5, 4)).toEqual({ weeks: 2, missing: 0 })
+  it('suma cada día entrenado, también los de la semana en curso', () => {
+    expect(streak(1)).toEqual({ days: 1, missing: 3 })
+    expect(streak(4, 5, 2)).toEqual({ days: 11, missing: 2 })
   })
-  it('una semana incumplida la reinicia', () => expect(streak(5, 5, 3, 4, 1)).toEqual({ weeks: 1, missing: 3 }))
-  it('la primera semana arranca en 0', () => expect(streak(1)).toEqual({ weeks: 0, missing: 3 }))
+  it('no se corta antes de que termine la semana', () => expect(streak(5, 0)).toEqual({ days: 5, missing: 4 }))
+  it('con un día sin hacer sigue; con dos, vuelve a cero', () => {
+    expect(streak(5, 4, 1).days).toBe(10)
+    expect(streak(5, 3, 1).days).toBe(1)
+  })
+  it('después de cortarse vuelve a sumar', () => expect(streak(5, 3, 4, 2).days).toBe(6))
+  it('dos entrenamientos el mismo día cuentan un solo día', () => {
+    const twice = [benchDay(0), { ...benchDay(0), id: 'otro', routineDayId: 'd2' }]
+    expect(countStreak(buildWeeks(input(twice), '2026-01-05', null)).days).toBe(1)
+  })
 })

@@ -278,6 +278,8 @@ export interface WeekMetrics {
   isCurrent: boolean
   isDeload: boolean
   workouts: number
+  /** Fechas con entrenamiento: dos el mismo día cuentan una vez. */
+  trainedDays: number
   /** `null` si no hay un plan con el cual comparar. */
   adherence: { done: number; planned: number; isInferred: boolean } | null
   volumeKg: number
@@ -313,6 +315,7 @@ export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan
       weekStart, isCurrent, isDeload: record?.isDeload ?? false,
       routineId: (record ?? (workouts.length === 0 ? known : undefined))?.routineId ?? null,
       workouts: workouts.length,
+      trainedDays: new Set(workouts.map((w) => w.date)).size,
       adherence: plan ? { ...countDays(plan, workouts), isInferred: !record && !isCurrent } : null,
       ...sumWeek(workouts, catalog, input.bodyWeights),
     })
@@ -360,15 +363,15 @@ function sumWeek(workouts: DoneWorkout[], catalog: Map<string, MetricExercise>, 
 }
 
 export interface Streak {
-  /** Semanas cumplidas seguidas. La semana en curso suma recién cuando se cumple. */
-  weeks: number
-  /** Días que faltan para cumplir la semana en curso. */
+  /** Días entrenados desde la última semana que cortó la racha. */
+  days: number
+  /** Días que faltan para que la semana en curso no la corte al terminar. */
   missing: number
 }
 
 /**
- * RN-16: una semana cumple con todos los días planeados menos uno. Se cuentan
- * semanas y no días para que descansar no corte la racha.
+ * RN-16: suma cada día entrenado, en cualquier orden. Descansar o faltar no la
+ * corta: solo vuelve a cero al terminar una semana con dos o más días sin hacer.
  */
 export function countStreak(weeks: WeekMetrics[]): Streak {
   const missingIn = ({ adherence, workouts }: WeekMetrics) =>
@@ -378,7 +381,8 @@ export function countStreak(weeks: WeekMetrics[]): Streak {
   const past = weeks.filter((w) => !w.isCurrent)
   const missing = current?.isCurrent ? missingIn(current) : 0
   const broken = past.findLastIndex((w) => missingIn(w) > 0)
-  return { weeks: past.length - 1 - broken + (current?.isCurrent && missing === 0 ? 1 : 0), missing }
+  const counted = [...past.slice(broken + 1), ...weeks.filter((w) => w.isCurrent)]
+  return { days: sum(counted.map((w) => w.trainedDays)), missing }
 }
 
 /** Semanas que sirven de referencia: terminadas, con entrenamientos y sin descarga. */
