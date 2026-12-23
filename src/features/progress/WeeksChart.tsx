@@ -32,18 +32,19 @@ export function WeeksChart({ weeks, selected, onSelect }: Props) {
               className="flex min-w-0 max-w-12 flex-1 flex-col items-center gap-2 rounded-lg px-0.5 py-2 aria-pressed:bg-linea/60"
             >
               <span className="flex h-28 w-full max-w-6 items-end border-b border-suave/50">
-                <span className={`w-full rounded-t ${fill}`} style={{ height: `${(week.volumeKg / highest) * 100}%` }} />
+                <span className={`w-full ${fill}`} style={{ height: `${(week.volumeKg / highest) * 100}%` }} />
               </span>
               <span className="flex flex-col gap-1">
                 {Array.from({ length: planned }, (_, i) => (
-                  <span key={i} className={`h-1.5 w-3.5 rounded-full ${i >= done ? 'bg-linea' : isSelected ? 'bg-acento' : 'bg-suave'}`} />
+                  <span key={i} className={`h-1.5 w-3.5 ${i >= done ? 'bg-linea' : isSelected ? 'bg-acento' : 'bg-suave'}`} />
                 ))}
               </span>
             </button>
           )
         })}
       </div>
-      <div className="mt-1 flex justify-between text-[0.9375rem] text-suave">
+      {/* Con pocas semanas las columnas no llegan al borde: la última fecha queda bajo la suya. */}
+      <div className="mt-1 flex justify-between text-[0.9375rem] text-suave" style={{ maxWidth: `${Math.max(weeks.length * 3, 11)}rem` }}>
         <span>{formatShortDate(weeks[0]!.weekStart)}</span>
         <span>{last.isCurrent ? 'Esta semana' : formatShortDate(last.weekStart)}</span>
       </div>

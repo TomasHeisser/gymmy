@@ -20,10 +20,10 @@ export function MuscleSets({ week }: { week: ReturnType<typeof compareWeek> }) {
           <li key={muscle} className="grid min-h-8 grid-cols-[9.25rem_1fr_2.5rem] items-center gap-2">
             <span className="text-[0.9375rem]">{MUSCLES[muscle]}</span>
             <span aria-hidden className="relative h-3">
-              <span className="absolute inset-y-0 left-0 rounded-r bg-ok" style={{ width: percent(sets) }} />
+              <span className="absolute inset-y-0 left-0 bg-acento" style={{ width: percent(sets) }} />
               {averageSets !== null && <span className="absolute -inset-y-1 w-0.5 bg-texto" style={{ left: percent(averageSets) }} />}
             </span>
-            <span className="text-right font-semibold tabular-nums">{formatDecimal(sets)}</span>
+            <span className="text-right font-titulo text-xl font-semibold leading-none tabular-nums">{formatDecimal(sets)}</span>
           </li>
         ))}
       </ul>

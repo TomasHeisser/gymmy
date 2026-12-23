@@ -37,7 +37,7 @@ export function BodyMap({ sets }: { sets: Map<Muscle, number> }) {
         <path d={HALF_BODY} className="fill-linea" />
         {(Object.keys(shapes) as Muscle[]).map((muscle) => {
           const count = sets.get(muscle) ?? 0
-          return <path key={muscle} d={shapes[muscle]} className={count > 0 ? 'fill-ok' : 'fill-fondo'} opacity={count > 0 ? 0.25 + 0.75 * (count / highest) : 0.5} />
+          return <path key={muscle} d={shapes[muscle]} className={count > 0 ? 'fill-acento' : 'fill-fondo'} opacity={count > 0 ? 0.25 + 0.75 * (count / highest) : 0.5} />
         })}
       </>
     )
@@ -48,15 +48,15 @@ export function BodyMap({ sets }: { sets: Map<Muscle, number> }) {
           {half}
           <g transform="translate(100 0) scale(-1 1)">{half}</g>
         </svg>
-        <figcaption className="text-sm text-suave">{label}</figcaption>
+        <figcaption className="text-[0.9375rem] text-suave">{label}</figcaption>
       </figure>
     )
   }
   return (
     <div aria-hidden className="mb-4 rounded-xl bg-panel px-2 py-4">
       <div className="grid grid-cols-2">{view('De frente', FRONT)}{view('De espalda', BACK)}</div>
-      <p className="mt-3 flex items-center justify-center gap-2 text-sm text-suave">
-        Menos series <span className="h-2 w-24 rounded-full bg-linear-to-r from-ok/25 to-ok" /> Más series
+      <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] text-suave">
+        Menos series <span className="h-2 w-24 bg-linear-to-r from-acento/25 to-acento" /> Más series
       </p>
     </div>
   )
