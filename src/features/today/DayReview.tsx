@@ -6,7 +6,7 @@ import { discardWorkout, trainAgain } from '../../db/today'
 import { finishSession } from '../../db/workouts'
 import { formatSets } from '../../ui/format'
 
-const secondary = 'grid min-h-12 w-full place-items-center rounded-xl border border-linea bg-panel px-4 py-2 font-semibold'
+const secondary = 'grid min-h-12 w-full place-items-center rounded-xl border border-linea px-4 py-2 font-semibold'
 const primary = 'min-h-12 w-full rounded-xl bg-acento px-4 py-2 font-semibold text-sobre-acento'
 
 interface ReviewProps {
@@ -22,10 +22,10 @@ interface ReviewProps {
 export function DayReview({ workout, dayId, missing, canTrain }: ReviewProps) {
   return (
     <>
-      <ul className="space-y-2">
+      <ul>
         {workout.exercises.filter((e) => e.sets.length > 0).map((e) => (
-          <li key={e.id} className="rounded-xl bg-panel px-4 py-3">
-            <span className="block text-lg font-semibold leading-snug">{e.name}</span>
+          <li key={e.id} className="border-b border-linea py-2.5">
+            <span className="block text-lg font-semibold leading-tight">{e.name}</span>
             <span className="tabular-nums text-suave">{formatSets(e.sets)}</span>
           </li>
         ))}

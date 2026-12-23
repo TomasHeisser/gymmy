@@ -25,12 +25,12 @@ export function Pending({ now, dayId }: Props) {
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-xl font-bold">Te quedó de esta semana</h2>
-      <ul className="space-y-2">
+      <ul>
         {shown.map((p) => (
-          <li key={p.id} className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2">
+          <li key={p.id} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5">
             <span>
-              <span className="block text-lg font-semibold leading-snug">{p.name}</span>
-              <span className="text-suave">{formatPlan(p)} · de {p.dayName}</span>
+              <span className="block text-lg font-semibold leading-tight">{p.name}</span>
+              <span className="text-[0.9375rem] text-suave">{formatPlan(p)} · de {p.dayName}</span>
             </span>
             <button
               onClick={() => void addPending(db, p.id, dayId)}
