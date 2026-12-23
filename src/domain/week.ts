@@ -39,8 +39,9 @@ export function nextDay(days: PlannedDay[], workouts: DayWorkout[], doneRoutineE
 }
 
 /**
- * RN-09: ejercicios sin hacer de días ya entrenados o salteados. Con la semana
- * terminada, estos mismos (más los días que faltaron) son los omitidos.
+ * RN-09: ejercicios sin hacer de los días que ya se empezaron. Un día sin
+ * empezar no cuenta, aunque se haya entrenado otro posterior: el orden es libre
+ * y hay tiempo hasta que termine la semana.
  */
 export function pendingExercises(
   days: PlannedDay[],
@@ -48,9 +49,8 @@ export function pendingExercises(
   doneRoutineExerciseIds: Set<string>,
 ): string[] {
   const trained = new Set(workouts.map((w) => w.routineDayId))
-  const furthest = days.findLastIndex((d) => trained.has(d.id))
   return days
-    .slice(0, furthest + 1)
+    .filter((d) => trained.has(d.id))
     .flatMap((d) => d.exercises)
     .filter((e) => !doneRoutineExerciseIds.has(e.id))
     .map((e) => e.id)

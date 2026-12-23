@@ -30,6 +30,21 @@ it('muestra lo que faltó y el día que toca', async () => {
   expect(week?.pending).toMatchObject([{ id: ADDUCTOR, dayName: 'Lower', addedToday: false }])
 })
 
+it('faltar un día no lo saltea: al otro día sigue tocando el mismo', async () => {
+  for (const hours of [24, 48, 72]) expect(await getToday(db, null, after(hours))).toMatchObject({ day: { name: 'Upper' }, review: null })
+})
+
+it('un día sin empezar no figura como faltante, aunque se haga otro antes', async () => {
+  await changeSets(db, 'seed-day-4-pecDeck', (sets) => sets.map((s) => ({ ...s, weightKg: 50, reps: 10, completedAt: after(24).toISOString() })), after(24))
+  await finishSession(db, after(25))
+  const week = await getWeek(db, after(48))
+  expect(week?.days.map((d) => d.status)).toEqual(['trained', 'upcoming', 'upcoming', 'trained', 'next'])
+  expect(new Set(week?.pending.map((p) => p.dayName))).toEqual(new Set(['Lower', 'Empuje']))
+  expect(new Set(week?.upcoming.map((p) => p.dayName))).toEqual(new Set(['Upper', 'Pierna', 'Tirón']))
+  // Se puede hacer cuando se quiera, desde su pestaña.
+  expect(await getToday(db, 'seed-day-2', after(48))).toMatchObject({ day: { name: 'Upper' }, review: null, current: null })
+})
+
 it('recuperar un pendiente completa su día original con la fecha real', async () => {
   const tuesday = after(24)
   await addPending(db, ADDUCTOR, null, tuesday)

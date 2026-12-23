@@ -68,17 +68,17 @@ const w = (routineDayId: string, day: number) => ({ routineDayId, startedAt: `20
 describe('RN-08 · día que toca', () => {
   it('arranca por el primero', () => expect(nextDay(days, [])).toBe('lower'))
   it('sigue después del último entrenado', () => expect(nextDay(days, [w('lower', 21)])).toBe('upper'))
-  it('después de saltear un día, no vuelve atrás enseguida', () => expect(nextDay(days, [w('upper', 21)])).toBe('pierna'))
-  it('al final ofrece el que se salteó', () => expect(nextDay(days, [w('upper', 21), w('pierna', 22)])).toBe('lower'))
-  it('no ofrece un día salteado si ya se recuperaron todos sus ejercicios', () =>
+  it('si se empieza por otro día, sigue desde ahí', () => expect(nextDay(days, [w('upper', 21)])).toBe('pierna'))
+  it('al final ofrece el que quedó sin hacer', () => expect(nextDay(days, [w('upper', 21), w('pierna', 22)])).toBe('lower'))
+  it('no ofrece un día si ya se recuperaron todos sus ejercicios', () =>
     expect(nextDay(days, [w('upper', 21), w('pierna', 22)], new Set(['lower-1', 'lower-2']))).toBeNull())
   it('con todo hecho no toca ninguno', () =>
     expect(nextDay(days, [w('lower', 21), w('upper', 22), w('pierna', 23)])).toBeNull())
 })
 
 describe('RN-09 · pendientes', () => {
-  it('incluye lo que faltó de días entrenados y salteados, no los días futuros', () =>
-    expect(pendingExercises(days, [w('upper', 21)], new Set(['upper-1']))).toEqual(['lower-1', 'lower-2', 'upper-2']))
+  it('incluye lo que faltó de los días empezados, no los días sin empezar', () =>
+    expect(pendingExercises(days, [w('upper', 21)], new Set(['upper-1']))).toEqual(['upper-2']))
   it('sin entrenamientos no hay pendientes', () => expect(pendingExercises(days, [], new Set())).toEqual([]))
 })
 
