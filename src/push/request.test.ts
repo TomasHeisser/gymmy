@@ -26,7 +26,10 @@ describe('watchEnd', () => {
     const state = { awake }
     const stop = watchEnd({ ...rest, next: 'la serie 2' }, 'sound', {
       setAwaited: async (value) => void log.push(value && 'nube'),
-      notify: async (next, mode) => void log.push(`avisa ${next} (${mode})`),
+      notify: async (next, mode) => {
+        await Promise.resolve()
+        log.push(`avisa ${next} (${mode})${state.awake ? '' : ', dormida'}`)
+      },
       isAwake: () => state.awake,
       holdAwake: () => {},
       letSleep: () => { state.awake = false },
@@ -49,11 +52,11 @@ describe('watchEnd', () => {
     expect(state.awake).toBe(false)
   })
 
-  it('fuera de la app y despierta, avisa ella en lugar de la nube', () => {
+  it('fuera de la app y despierta, avisa ella en lugar de la nube y recién después suelta el audio', async () => {
     const { log, state } = open('hidden', true)
     vi.advanceTimersByTime(119_000)
     expect(log).toEqual([null])
-    vi.advanceTimersByTime(1_000)
+    await vi.advanceTimersByTimeAsync(1_000)
     expect(log).toEqual([null, 'avisa la serie 2 (sound)'])
     expect(state.awake).toBe(false)
   })

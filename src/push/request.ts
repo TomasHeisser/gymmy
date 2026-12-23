@@ -84,7 +84,7 @@ export function watchEnd({ endsAt, next }: Rest, mode: AlertMode, device = thisD
       timer = setTimeout(update, left - QUIET_MS)
       return
     }
-    timer = setTimeout(finish, left)
+    timer = setTimeout(() => void finish(), left)
     const mute = isVisible || device.isAwake()
     // Si se fue de la app en los últimos segundos y no quedó despierta, la nube lo vuelve a esperar.
     if (mute === muted) return
@@ -92,8 +92,9 @@ export function watchEnd({ endsAt, next }: Rest, mode: AlertMode, device = thisD
     void device.setAwaited(mute ? null : endsAt).catch(console.error)
   }
 
-  function finish() {
-    if (muted && doc.visibilityState !== 'visible') void device.notify(next, mode).catch(console.error)
+  async function finish() {
+    // Primero el aviso: al soltar el audio, iOS puede dormir la app en el acto.
+    if (muted && doc.visibilityState !== 'visible') await device.notify(next, mode).catch(console.error)
     device.letSleep()
   }
 
