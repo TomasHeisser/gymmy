@@ -1,5 +1,6 @@
+import { normalizeText } from '../domain/routine-edits'
 import type { Equipment, Muscle } from '../domain/types'
-import { type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise } from './schema'
+import { alive, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise } from './schema'
 
 export const SETTINGS_ID = 'settings'
 
@@ -40,6 +41,14 @@ const CATALOG = {
   shrug: ['Encogimientos', 'dumbbell', 'upper_back', [], 2.5, { usesTwoDumbbells: true }],
   preacher: ['Curl predicador máquina', 'machine', 'biceps', [], 2.5],
   hammer: ['Curl martillo', 'dumbbell', 'biceps', ['forearms'], 2.5, { usesTwoDumbbells: true }],
+  // No están en la rutina inicial: solo amplían el catálogo.
+  inclineBarbell: ['Press inclinado con barra', 'barbell', 'chest', ['front_delts', 'triceps'], 3],
+  declineBarbell: ['Press declinado con barra', 'barbell', 'chest', ['triceps'], 3],
+  dbFly: ['Aperturas con mancuernas', 'dumbbell', 'chest', [], 2.5, { usesTwoDumbbells: true }],
+  dip: ['Fondos', 'bodyweight', 'chest', ['triceps', 'front_delts'], 3],
+  pullUp: ['Dominadas', 'bodyweight', 'lats', ['biceps', 'upper_back'], 3],
+  squat: ['Sentadilla con barra', 'barbell', 'quads', ['glutes'], 3],
+  ezCurl: ['Curl de bíceps con barra W', 'barbell', 'biceps', ['forearms'], 2.5],
 } satisfies Record<string, Entry>
 
 type Key = keyof typeof CATALOG
@@ -53,6 +62,29 @@ const DAYS: [name: string, weekday: number, exercises: Planned[]][] = [
   ['Tirón', 6, [['widePull', 3, 6, 10], ['oneArmRow', 3, 8, 12], ['pullover', 2, 10, 15], ['kelso', 2, 10, 12], ['reverseDeck', 3, 12, 20], ['shrug', 2, 10, 15], ['preacher', 3, 8, 12], ['hammer', 2, 10, 12], ['crunch', 3, 10, 15]]],
 ]
 
+const catalogRows = (now: Date): Exercise[] => (Object.entries(CATALOG) as [Key, Entry][]).map(
+  ([key, [name, equipment, primaryMuscle, secondaryMuscles, restMinutes, extra]]) => ({
+    ...newRow(now, `seed-ex-${key}`),
+    name, equipment, primaryMuscle, secondaryMuscles,
+    isUnilateral: false, usesTwoDumbbells: false, ...extra,
+    weightStepKg: 2.5, defaultRestSeconds: restMinutes * 60, notes: '',
+  }),
+)
+
+/**
+ * Suma los ejercicios que trae una versión nueva de la app. Los borrados siguen
+ * guardados con su fecha de borrado, así que no vuelven. Si ya creaste uno con
+ * el mismo nombre, queda el tuyo.
+ */
+export async function addNewExercises(db: GymmyDb, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.exercises, async () => {
+    const existing = await db.exercises.toArray()
+    const ids = new Set(existing.map((e) => e.id))
+    const names = new Set(existing.filter(alive).map((e) => normalizeText(e.name)))
+    await db.exercises.bulkAdd(catalogRows(now).filter((e) => !ids.has(e.id) && !names.has(normalizeText(e.name))))
+  })
+}
+
 /**
  * Carga la rutina inicial la primera vez. Los ids son fijos para que el iPhone
  * y la Mac no dupliquen el catálogo cuando exista la sincronización.
@@ -61,14 +93,7 @@ export async function seedIfEmpty(db: GymmyDb, now = new Date()): Promise<void> 
   await db.transaction('rw', [db.settings, db.gyms, db.exercises, db.routines, db.routineDays, db.routineExercises], async () => {
     if (await db.settings.get(SETTINGS_ID)) return
 
-    const exercises: Exercise[] = (Object.entries(CATALOG) as [Key, Entry][]).map(
-      ([key, [name, equipment, primaryMuscle, secondaryMuscles, restMinutes, extra]]) => ({
-        ...newRow(now, `seed-ex-${key}`),
-        name, equipment, primaryMuscle, secondaryMuscles,
-        isUnilateral: false, usesTwoDumbbells: false, ...extra,
-        weightStepKg: 2.5, defaultRestSeconds: restMinutes * 60, notes: '',
-      }),
-    )
+    const exercises = catalogRows(now)
     const days: RoutineDay[] = DAYS.map(([name, plannedWeekday], i) => ({
       ...newRow(now, `seed-day-${i + 1}`), routineId: 'seed-routine', name, position: i, plannedWeekday,
     }))
