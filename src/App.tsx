@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useRoute } from './app/route'
 import { db } from './db/schema'
-import { seedIfEmpty } from './db/seed'
+import { addNewExercises, seedIfEmpty } from './db/seed'
 import { closeStaleSession } from './db/workouts'
 import { localDate } from './domain/week'
 import { Tabs } from './app/Tabs'
@@ -33,6 +33,7 @@ export function App() {
   useEffect(() => {
     async function refresh() {
       await seedIfEmpty(db)
+      await addNewExercises(db)
       await closeStaleSession(db)
       setNow((before) => {
         const today = new Date()

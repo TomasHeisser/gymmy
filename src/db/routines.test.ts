@@ -283,7 +283,7 @@ describe('entrenamiento abierto', () => {
 
 describe('catálogo y gimnasios', () => {
   const values = {
-    name: 'Sentadilla con barra', equipment: 'barbell', primaryMuscle: 'quads', secondaryMuscles: ['glutes'], isUnilateral: false,
+    name: 'Sentadilla frontal', equipment: 'barbell', primaryMuscle: 'quads', secondaryMuscles: ['glutes'], isUnilateral: false,
     usesTwoDumbbells: false, weightStepKg: 5, defaultRestSeconds: 180, notes: '',
   } satisfies Parameters<typeof createExercise>[1]
 
@@ -291,7 +291,7 @@ describe('catálogo y gimnasios', () => {
     const id = await createExercise(db, values)
     await updateExercise(db, id, { ...values, notes: 'Barra alta' })
     expect((await getCatalog(db)).find((e) => e.id === id)).toMatchObject({ ...values, notes: 'Barra alta' })
-    await expect(createExercise(db, { ...values, name: 'SENTADILLA con barra' })).rejects.toThrow('ese nombre')
+    await expect(createExercise(db, { ...values, name: 'SENTADILLA frontal' })).rejects.toThrow('ese nombre')
   })
 
   it('sabe si un ejercicio tiene historial', async () => {

@@ -2,11 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
 import { getCatalog } from '../../db/routines'
-import { db, type Exercise } from '../../db/schema'
+import { db } from '../../db/schema'
 import { matchesSearch } from '../../domain/routine-edits'
 import { ExerciseForm } from './ExerciseForm'
 import { MUSCLES } from '../../ui/muscles'
-import { EQUIPMENT } from './labels'
+import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links, useScrollToTop } from './nav'
 import { BackLink } from './parts'
 import { button, input } from './styles'
@@ -73,8 +73,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
     )
   }
 
-  const searchable = (e: Exercise) => `${e.name} ${EQUIPMENT[e.equipment]} ${MUSCLES[e.primaryMuscle]}`
-  const found = catalog.filter((e) => matchesSearch(searchable(e), query))
+  const found = catalog.filter((e) => matchesSearch(searchText(e), query))
   return (
     <>
       <h1 className="mb-3 text-2xl font-bold leading-tight">{title}</h1>
