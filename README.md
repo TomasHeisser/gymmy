@@ -22,7 +22,7 @@ Cada entrenamiento arranca con los pesos y las repeticiones de la última vez. S
 
 ## Cómo se trabaja
 
-GitHub Flow: cada cambio sale de `main` en una rama corta (`feat/`, `fix/`, `docs/`, `chore/`), entra por pull request y se une con squash. Los commits siguen [Conventional Commits](https://www.conventionalcommits.org/es/).
+GitHub Flow, con pull requests chicos y squash. Las reglas están en [CONTRIBUTING](CONTRIBUTING.md).
 
 ## Desarrollo
 

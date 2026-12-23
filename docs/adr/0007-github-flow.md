@@ -1,6 +1,6 @@
 # 0007 · GitHub Flow con squash
 
-**Estado:** aceptada · 2026-12-21
+**Estado:** aceptada · 2026-12-21. El tamaño de los PRs se actualizó en [CONTRIBUTING](../../CONTRIBUTING.md).
 
 ## Contexto
 Trabajan una persona y un asistente. Hay una sola versión en uso y se quiere poder rastrear cada cambio.
