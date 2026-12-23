@@ -20,7 +20,8 @@ export function formatDay(date: Date): string {
   return capitalize(text)
 }
 
-export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number }) => `${p.sets}x ${p.repsMin}-${p.repsMax}`
+export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null }) =>
+  p.repsBySet ? `${p.sets}x ${p.repsBySet.join(', ')}` : `${p.sets}x ${p.repsMin}-${p.repsMax}`
 
 type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null }
 const PREFIX = { warmup: 'calent. ', working: '', drop: 'drop ' }

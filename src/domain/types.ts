@@ -32,6 +32,8 @@ export interface Prescription {
   sets: number
   repsMin: number
   repsMax: number
+  /** Objetivo de cada serie, como 12-11-11-10. Sin esto, vale el rango para todas. */
+  repsBySet?: number[] | null
 }
 
 /** Un ejercicio ya entrenado, con lo necesario para aplicar las reglas. */

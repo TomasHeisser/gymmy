@@ -1,8 +1,7 @@
 import {
-  checkExercise, checkName, checkPrescription, type Draft, EditError, type ExerciseValues, fitOpenSets, moveExercise, moveItem,
+  checkExercise, checkName, checkPrescription, EditError, type ExerciseValues, fitOpenSets, moveExercise, moveItem, type PrescriptionDraft,
   normalizeText, type Step, tidyGroups, toggleLink, toPlan,
 } from '../domain/routine-edits'
-import type { Prescription } from '../domain/types'
 import { weekStart } from '../domain/week'
 import { alive, byPosition, type Exercise, type Gym, type GymmyDb, newRow, type Routine, type RoutineDay, type RoutineExercise } from './schema'
 import { SETTINGS_ID } from './seed'
@@ -314,14 +313,16 @@ export function addExerciseToDay(db: GymmyDb, routineDayId: string, exerciseId: 
   })
 }
 
-export type PlannedValues = Draft<Prescription> & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg'>
+export type PlannedValues = PrescriptionDraft & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg'>
 
 export function updatePlanned(db: GymmyDb, id: string, values: PlannedValues, now = new Date()): Promise<void> {
   return edit(db, now, async (updatedAt) => {
     const planned = await find(db.routineExercises.get(id))
-    const prescription = checkPrescription(values)
+    const { repsBySet, ...prescription } = checkPrescription(values)
     const { restSeconds, initialWeightKg } = values
-    await db.routineExercises.update(id, { ...prescription, restSeconds, initialWeightKg, updatedAt })
+    // Solo se guarda si se usa o se deja de usar: así las filas sin reps por serie no cambian de forma.
+    const targets = repsBySet || planned.repsBySet ? { repsBySet: repsBySet ?? null } : {}
+    await db.routineExercises.update(id, { ...prescription, ...targets, restSeconds, initialWeightKg, updatedAt })
 
     // Si está en el entrenamiento abierto, sus series tienen que coincidir o nunca figuraría completo.
     const open = await getOpenSession(db)

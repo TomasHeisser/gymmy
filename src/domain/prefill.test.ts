@@ -52,6 +52,11 @@ describe('RN-01 · prellenado', () => {
     expect(r.sets[0]).toEqual({ type: 'working', weightKg: null, reps: 12 })
   })
 
+  it('con reps por serie, cada una arranca en la suya', () => {
+    const r = prefill(input({ sets: 4, repsMin: 10, repsBySet: [12, 11, 11, 10] }))
+    expect(r.sets.map((s) => s.reps)).toEqual([12, 11, 11, 10])
+  })
+
   it('con el peso del cuerpo arranca sin lastre', () => {
     expect(prefill(input({ equipment: 'bodyweight' })).sets[0]).toMatchObject({ weightKg: 0, reps: 12 })
   })

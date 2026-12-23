@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { exportBackup, restoreBackup } from '../db/backup'
 import { alive, GymmyDb, newRow } from '../db/schema'
 import { seedIfEmpty, SETTINGS_ID } from '../db/seed'
+import { updatePlanned } from '../db/routines'
 import { changeSets, closeStaleSession, finishSession, getOpenSession, setDeload } from '../db/workouts'
 import { chooseRestore, countPending, resetDevice, sync } from './engine'
 import { type Remote, RemoteError } from './remote'
@@ -241,6 +242,19 @@ describe('uso diario', () => {
     await run(mac, 6, spy)
     expect(pushed).toBe(0)
     await expectSame(phone, mac)
+  })
+
+  it('las reps por serie llegan al otro dispositivo, y también al sacarlas', async () => {
+    const edit = (repsBySet: number[] | null, hours: number) => updatePlanned(phone.db, HACK, { sets: 3, repsMin: 6, repsMax: 10, repsBySet, restSeconds: null, initialWeightKg: null }, at(hours))
+    const onMac = async () => (await mac.db.routineExercises.get(HACK))?.repsBySet ?? null
+    await edit([12, 11, 10], 4)
+    await run(phone, 4)
+    await run(mac, 5)
+    expect(await onMac()).toEqual([12, 11, 10])
+    await edit(null, 6)
+    await run(phone, 6)
+    await run(mac, 7)
+    expect(await onMac()).toBeNull()
   })
 
   it('un borrado llega al otro dispositivo', async () => {

@@ -33,7 +33,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 |---|---|---|
 | RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa | 1 |
 | RF-02 | Agregar, renombrar y reordenar días y ejercicios | 1 |
-| RF-03 | Definir por ejercicio: series, rango de reps y descanso | 1 |
+| RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10) y descanso | 1 |
 | RF-04 | Usar un catálogo de ejercicios compartido entre rutinas. Los que suma una versión nueva aparecen solos, sin repetir los creados a mano ni traer de vuelta los borrados | 1 |
 | RF-05 | Guardar por ejercicio: equipo, músculos, si es unilateral, si usa dos mancuernas, incremento de peso y nota fija | 1 |
 | RF-06 | Traer una rutina inicial (Lower, Upper, Pierna, Empuje, Tirón) e importar pesos iniciales desde un archivo privado | 1 |
@@ -106,7 +106,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-03 · El equipo define el ejercicio.** Press plano con barra, con mancuernas y en Smith son tres ejercicios distintos.
 
-**RN-04 · Subir peso.** Se sugiere cuando las dos primeras series efectivas llegan al máximo del rango con el mismo peso. Al aceptar, las reps vuelven al mínimo del rango. Ejemplo con `3x 8-12`: 13-12-10 sugiere subir; 12-11-10, no.
+**RN-04 · Subir peso.** Se sugiere cuando las dos primeras series efectivas llegan al máximo del rango con el mismo peso. Al aceptar, las reps vuelven al mínimo del rango. Ejemplo con `3x 8-12`: 13-12-10 sugiere subir; 12-11-10, no. Con un objetivo por serie se sugiere cuando **todas** llegan al suyo, y sube lo mismo en cada una.
 
 **RN-05 · Qué peso se anota.**
 

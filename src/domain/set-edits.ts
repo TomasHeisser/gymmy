@@ -40,6 +40,16 @@ export function editSet<T extends EditableSet>(sets: T[], index: number, patch: 
   })
 }
 
+/** RN-04 con reps por serie: sube lo mismo en todas y conserva la diferencia de peso entre ellas. */
+export function raiseEach<T extends EditableSet>(sets: T[], stepKg: number, targets: number[]): T[] {
+  let nth = 0
+  return shiftWeights(sets, stepKg).map((s) => {
+    if (s.type !== 'working') return s
+    const reps = targets[nth++] ?? s.reps
+    return s.completedAt === null ? { ...s, reps } : s
+  })
+}
+
 /** Suma o resta a las efectivas sin confirmar. Nunca baja de 0. */
 export function shiftWeights<T extends EditableSet>(sets: T[], deltaKg: number): T[] {
   return sets.map((s) => (isOpenWorking(s) && s.weightKg !== null ? { ...s, weightKg: Math.max(0, s.weightKg + deltaKg) } : s))

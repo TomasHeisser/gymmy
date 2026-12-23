@@ -58,7 +58,7 @@ export interface WeekView {
   inProgress: boolean
   isDeload: boolean
   days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number; total: number }[]
-  pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; addedToday: boolean }[]
+  pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null; addedToday: boolean }[]
 }
 
 export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView | undefined> {
@@ -87,8 +87,8 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
     pending: active.days
       // Lo del día en curso ya se ve en Hoy.
       .filter((day) => !(inProgress && open?.routineDayId === day.id))
-      .flatMap((day) => day.exercises.filter((e) => pendingIds.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax }) => ({
-        id, sets, repsMin, repsMax, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
+      .flatMap((day) => day.exercises.filter((e) => pendingIds.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet }) => ({
+        id, sets, repsMin, repsMax, repsBySet, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
       }))),
   }
 }

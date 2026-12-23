@@ -150,6 +150,39 @@ describe('días y ejercicios', () => {
   })
 })
 
+describe('reps por serie', () => {
+  const values = { sets: 4, repsMin: 6, repsMax: 10, repsBySet: [12, 11, 11, 10], restSeconds: null, initialWeightKg: null }
+  const saved = () => db.routineExercises.get(HACK)
+
+  it('se guardan y el rango sale de ellas', async () => {
+    await updatePlanned(db, HACK, values, monday)
+    expect(await saved()).toMatchObject({ sets: 4, repsMin: 10, repsMax: 12, repsBySet: [12, 11, 11, 10] })
+    expect((await getToday(db, null, monday))?.day?.exercises[0]).toMatchObject({ repsBySet: [12, 11, 11, 10] })
+  })
+
+  it('recorta las que sobran y pide las que faltan', async () => {
+    await updatePlanned(db, HACK, { ...values, sets: 2 }, monday)
+    expect(await saved()).toMatchObject({ sets: 2, repsBySet: [12, 11] })
+    await expect(updatePlanned(db, HACK, { ...values, repsBySet: [12, null, 11, 10] }, monday)).rejects.toThrow('cada serie')
+  })
+
+  it('al volver al rango se limpian; si nunca se usaron, no se guarda nada', async () => {
+    await updatePlanned(db, HACK, { ...values, repsBySet: null }, monday)
+    expect(await saved()).not.toHaveProperty('repsBySet')
+    await updatePlanned(db, HACK, values, monday)
+    await updatePlanned(db, HACK, { ...values, repsBySet: null }, monday)
+    expect(await saved()).toMatchObject({ repsMin: 6, repsMax: 10, repsBySet: null })
+  })
+
+  it('el entrenamiento abierto no recibe un campo que no tiene', async () => {
+    await train(HACK, monday, 0)
+    await updatePlanned(db, HACK, values, monday)
+    const row = await db.sessionExercises.toCollection().first()
+    expect(row).toMatchObject({ sets: 4, repsMin: 10, repsMax: 12 })
+    expect(row).not.toHaveProperty('repsBySet')
+  })
+})
+
 describe('RN-12 y el plan de la semana', () => {
   it('ninguna edición cambia lo ya entrenado', async () => {
     await train(HACK, monday)
