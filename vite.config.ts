@@ -14,7 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png'],
       // Las letras y las ilustraciones también se guardan: en el gimnasio puede no haber señal.
-      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'], importScripts: ['push.js'] },
       manifest: {
         name: 'Gymmy',
         short_name: 'Gymmy',
@@ -35,6 +35,8 @@ export default defineConfig({
   test: {
     // Las pruebas corren sin nube, aunque haya un .env.local con datos reales.
     env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_PUBLISHABLE_KEY: '' },
+    // Así importa los paquetes una Edge Function, que corre en Deno.
+    alias: { 'npm:web-push@3.6.7': 'web-push' },
     include: ['src/**/*.test.ts'],
     passWithNoTests: true,
   },

@@ -1,6 +1,6 @@
 # 0010 · Avisar el fin del descanso con un push
 
-**Estado:** propuesta · 2026-12-21. No está implementada (RF-24).
+**Estado:** en prueba · 2026-12-23. Está hecho el paso 1 de la propuesta (`docs/nube.md`, punto 8); el aviso definitivo, no (RF-24).
 
 ## Contexto
 iOS pausa la app en segundo plano y no permite que una PWA programe una notificación local. Para avisar mientras se usa otra app, un servidor tiene que enviar un push cuando termina el descanso. El aviso tiene que ser **visual, sin sonido**.
@@ -8,7 +8,7 @@ iOS pausa la app en segundo plano y no permite que una PWA programe una notifica
 ## Qué permite iOS
 - El push funciona solo con la app instalada en la pantalla de inicio (desde iOS 16.4) y con permiso, pedido a partir de un toque.
 - Todo push tiene que mostrar una notificación. Si no, iOS puede anular la suscripción.
-- **Sin sonido:** la web define la opción `silent: true`. WebKit la transmite al sistema [desde 2023](https://bugs.webkit.org/show_bug.cgi?id=254562), pero no encontramos una fuente de Apple que asegure que el iPhone la respeta. **Hay que probarlo.**
+- **Sin sonido:** la web define la opción `silent: true`. WebKit la transmite al sistema [desde 2023](https://bugs.webkit.org/show_bug.cgi?id=254562), y el formato declarativo de Safari [también la incluye](https://webkit.org/blog/16535/meet-declarative-web-push/), pero no encontramos una fuente de Apple que asegure que el iPhone la respeta. **Hay que probarlo.**
 
 ## Opciones gratuitas
 | Opción | Precisión | En contra |

@@ -3,6 +3,7 @@ import { exportBackup, FileError, type GymmyFile, importInitialWeights, parseFil
 import { db } from '../../db/schema'
 import { paths } from '../../app/route'
 import { AccountSection } from '../account/AccountSection'
+import { PushTest } from '../account/PushTest'
 import { ExportSection } from '../history/ExportSection'
 import { isCloudConfigured } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
@@ -59,6 +60,7 @@ export function DataScreen() {
       <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
       <Title className="mb-4">Cuenta y datos</Title>
       <AccountSection />
+      {signedIn && cloud.activity !== 'not-allowed' && <PushTest />}
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>
 
