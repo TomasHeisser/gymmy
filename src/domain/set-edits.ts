@@ -60,17 +60,22 @@ export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: numb
   return sets.map((s) => (isOpenWorking(s) ? { ...s, weightKg, reps: repsMin } : s))
 }
 
-const half = (weightKg: number | null, stepKg: number) =>
-  weightKg === null ? null : Math.round(weightKg / 2 / stepKg) * stepKg
+const share = (weightKg: number | null, part: number, stepKg: number) =>
+  weightKg === null ? null : Math.round((weightKg * part) / stepKg) * stepKg
 
 const extra = (type: 'warmup' | 'drop', weightKg: number | null, reps: number | null) =>
   ({ id: null, type, weightKg, reps, completedAt: null })
 
-/** Agrega un calentamiento antes de las efectivas, con la mitad del peso. */
+/**
+ * RN-18: agrega antes de las efectivas una serie al 50 % y otra al 80 %. Con poco
+ * peso el redondeo las iguala entre sí o con la efectiva: ahí alcanza con la primera.
+ */
 export function addWarmup(sets: EditableSet[], stepKg: number): EditableSet[] {
-  const at = sets.findIndex((s) => s.type !== 'warmup')
-  const position = at === -1 ? sets.length : at
-  return sets.toSpliced(position, 0, extra('warmup', half(sets[position]?.weightKg ?? null, stepKg), 8))
+  if (sets.some((s) => s.type === 'warmup')) return sets
+  const weightKg = sets[0]?.weightKg ?? null
+  const [light, heavy] = [share(weightKg, 0.5, stepKg), share(weightKg, 0.8, stepKg)]
+  const isStep = weightKg === null || (heavy! > light! && heavy! < weightKg)
+  return [extra('warmup', light, 8), ...(isStep ? [extra('warmup', heavy, 4)] : []), ...sets]
 }
 
 /** Agrega un drop después de la última serie hecha o, si no hay, al final. */
@@ -78,7 +83,7 @@ export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
   const lastDone = sets.findLastIndex((s) => s.completedAt !== null && s.type !== 'warmup')
   const after = lastDone === -1 ? sets.length - 1 : lastDone
   const base = sets[after]
-  return sets.toSpliced(after + 1, 0, extra('drop', half(base?.weightKg ?? null, stepKg), base?.reps ?? null))
+  return sets.toSpliced(after + 1, 0, extra('drop', share(base?.weightKg ?? null, 0.5, stepKg), base?.reps ?? null))
 }
 
 /** Después de confirmar: hay descanso salvo que siga un drop, que va sin pausa. */
