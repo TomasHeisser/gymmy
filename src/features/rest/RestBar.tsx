@@ -23,13 +23,26 @@ export function RestBar() {
   if (!rest) return null
   const over = rest.secondsLeft === 0
 
+  if (over) {
+    return (
+      <div className="bg-acento text-sobre-acento">
+        <div className="mx-auto flex h-24 max-w-xl items-center justify-between gap-4 px-4">
+          <span className="font-titulo text-3xl font-bold uppercase leading-none">Descanso terminado</span>
+          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 px-2 font-semibold">Cerrar</button>
+        </div>
+      </div>
+    )
+  }
   return (
-    <div className="px-4 py-2">
-      <div className={`relative mx-auto grid h-16 max-w-xl grid-cols-3 items-center overflow-hidden rounded-xl border px-4 ${over ? 'border-ok bg-ok text-[#0c1a11]' : 'border-linea bg-panel'}`}>
-        <span className={over ? 'col-span-2 text-lg font-bold' : 'text-suave'}>{over ? 'Descanso terminado' : 'Descanso'}</span>
-        {!over && <span role="timer" className="text-center text-3xl font-bold tabular-nums">{formatClock(rest.secondsLeft)}</span>}
-        <button onClick={() => void clearRest(db)} className={`h-full text-right font-semibold ${over ? '' : 'text-acento'}`}>{over ? 'Cerrar' : 'Saltar'}</button>
-        {!over && <div className="absolute bottom-0 left-0 h-1 bg-acento" style={{ width: `${rest.progress * 100}%` }} />}
+    <div className="border-t border-linea">
+      {/* El mismo alto que al terminar: el aviso no mueve lo que está arriba. */}
+      <div className="mx-auto flex h-24 max-w-xl flex-col justify-center gap-2 px-4">
+        <div className="flex items-center gap-4">
+          <span role="timer" className="font-titulo text-[4rem] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
+          <span className="min-w-0 grow text-[0.9375rem] text-suave">Descanso</span>
+          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 px-2 font-semibold text-acento">Saltar</button>
+        </div>
+        <div className="h-2 bg-linea"><div className="h-full bg-acento" style={{ width: `${rest.progress * 100}%` }} /></div>
       </div>
     </div>
   )
