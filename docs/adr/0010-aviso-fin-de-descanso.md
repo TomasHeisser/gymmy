@@ -34,3 +34,14 @@ Le gana a Supabase Cron, que era la propuesta inicial, porque no deja nada corri
 - En iPhone, sonido y vibración van juntos: una web no puede elegir uno solo. Con sonido activado y el teléfono en silencio, decide iOS.
 - La clave privada que firma los avisos es secreta: va en Supabase, nunca en la app.
 - Las notificaciones comparten `tag`, para que cada una reemplace a la anterior.
+
+## Sin internet: en prueba
+iOS 27 no permite programar una notificación desde la web, y pausa la app al salir. Queda ver si se la puede mantener despierta. `public/prueba-sin-conexion.html` mide tres caminos, sin tocar los entrenamientos:
+
+| Camino | Qué se espera |
+|---|---|
+| Audio mezclado con otra música (`audioSession.type = 'ambient'`) | Que no avise: Safari lo traduce a una [categoría](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/ios/AudioSessionIOS.mm) que iOS silencia en segundo plano |
+| Audio en exclusiva (`'playback'`) | Que avise, pero corte Spotify |
+| Un atajo que inicia el timer del sistema | Que avise, pero saliendo de Gymmy en cada serie |
+
+Si ninguno sirve sin molestar, se borra la prueba y queda como está.

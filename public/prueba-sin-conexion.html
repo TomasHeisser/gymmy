@@ -1,0 +1,176 @@
+<!doctype html>
+<!-- Prueba de RF-24 sin internet. Aislada a propósito: no lee ni escribe los entrenamientos.
+     Para sacarla: borrar este archivo y su enlace en DataScreen.tsx. -->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1011" />
+    <title>Prueba sin internet · Gymmy</title>
+    <style>
+      :root { color-scheme: dark; }
+      body { margin: 0 auto; max-width: 36rem; padding: calc(env(safe-area-inset-top) + 1rem) 1rem 3rem; background: #0f1011; color: #f5f3ee; font: 1rem/1.5 system-ui, sans-serif; }
+      a, .link { color: #ffb524; font-weight: 600; }
+      h1 { font-size: 1.75rem; line-height: 1.15; margin: 1rem 0 0.5rem; }
+      h2 { font-size: 1.2rem; margin: 0 0 0.25rem; }
+      p { margin: 0 0 0.75rem; color: #aba79f; }
+      section { border-top: 1px solid #2b2d30; padding: 1.25rem 0; }
+      button, .button { box-sizing: border-box; display: block; width: 100%; min-height: 3rem; padding: 0.75rem 1rem; border: 1px solid #2b2d30; border-radius: 0.5rem; background: none; color: inherit; font: inherit; font-weight: 600; text-align: center; text-decoration: none; touch-action: manipulation; }
+      button[aria-pressed='true'] { border-color: #ffb524; color: #ffb524; }
+      button:disabled { opacity: 0.5; }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .result { margin: 0.75rem 0 0; color: #f5f3ee; }
+      #clock { font-size: 3rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: #f5f3ee; margin: 0.5rem 0 0; }
+    </style>
+  </head>
+  <body>
+    <a href="./#/datos">‹ Cuenta y datos</a>
+    <h1>Avisar sin internet</h1>
+    <p>No toca tus entrenamientos. Poné música en Spotify, activá el modo avión, volvé acá y elegí una prueba. Después pasá a Spotify o bloqueá el teléfono hasta que termine.</p>
+    <div class="row" role="group" aria-label="Duración">
+      <button data-seconds="60" aria-pressed="true">1 minuto</button>
+      <button data-seconds="180" aria-pressed="false">3 minutos</button>
+    </div>
+    <p id="clock" role="timer" hidden></p>
+    <p id="message" class="result" role="status"></p>
+
+    <section>
+      <h2>1. Junto con tu música</h2>
+      <p>Pide sonar a la par de Spotify. Sería la mejor, pero es la que menos chances tiene.</p>
+      <button data-mode="ambient">Probar</button>
+      <p class="result" id="ambient"></p>
+    </section>
+    <section>
+      <h2>2. En lugar de tu música</h2>
+      <p>Reproduce un audio mudo para que el iPhone no la duerma. Es probable que avise, pero que corte Spotify.</p>
+      <button data-mode="playback">Probar</button>
+      <p class="result" id="playback"></p>
+    </section>
+    <section>
+      <h2>3. Con un atajo del iPhone</h2>
+      <p>Inicia el timer del sistema. Antes hay que crear en la app Atajos uno que se llame «Descanso Gymmy», con la acción «Iniciar temporizador» de 1 minuto.</p>
+      <a class="button" href="shortcuts://run-shortcut?name=Descanso%20Gymmy">Iniciar el atajo</a>
+    </section>
+
+    <script>
+      const KEY = 'gymmy-prueba-aviso'
+      const LATE_MS = 5_000
+      const $ = (id) => document.getElementById(id)
+      const clock = $('clock')
+      const modeButtons = [...document.querySelectorAll('[data-mode]')]
+      const durations = [...document.querySelectorAll('[data-seconds]')]
+      let seconds = 60
+      let running = null
+      let results = {}
+      try { results = JSON.parse(localStorage.getItem(KEY)) ?? {} } catch { /* Empieza de cero. */ }
+
+      function save(mode, result) {
+        results[mode] = result
+        localStorage.setItem(KEY, JSON.stringify(results))
+        show()
+      }
+
+      function show() {
+        for (const [mode, r] of Object.entries(results)) if ($(mode)) $(mode).textContent = describe(r)
+      }
+
+      function describe(r) {
+        const where = r.left ? '' : ' Ojo: no saliste de Gymmy, así que no vale.'
+        const net = r.online ? ' Fue con internet.' : ' Fue sin internet.'
+        if (r.status === 'running') return `Se cortó: el iPhone cerró la página a los ${r.awake} de ${r.total} segundos.${net}`
+        if (r.status === 'notified') return `Avisó a tiempo (${r.total} segundos).${net}${where}`
+        if (r.status === 'error') return `Error: ${r.error}`
+        return `No avisó: el iPhone la durmió a los ${r.awake} de ${r.total} segundos.${net}${where}`
+      }
+
+      /** Un segundo de ruido inaudible. No es silencio puro, para que cuente como sonido. */
+      function quietAudio() {
+        const rate = 8000
+        const view = new DataView(new ArrayBuffer(44 + rate * 2))
+        const text = (at, s) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)))
+        text(0, 'RIFF'); view.setUint32(4, 36 + rate * 2, true); text(8, 'WAVEfmt ')
+        view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true)
+        view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true)
+        text(36, 'data'); view.setUint32(40, rate * 2, true)
+        for (let i = 0; i < rate; i++) view.setInt16(44 + i * 2, i % 2, true)
+        const audio = new Audio(URL.createObjectURL(new Blob([view], { type: 'audio/wav' })))
+        audio.loop = true
+        return audio
+      }
+
+      async function start(mode) {
+        $('message').textContent = ''
+        const total = seconds
+        // El audio va antes de cualquier espera: iOS lo permite solo dentro del toque.
+        if (navigator.audioSession) navigator.audioSession.type = mode
+        const audio = quietAudio()
+        const playing = audio.play()
+        try {
+          await playing
+          if ((await Notification.requestPermission()) !== 'granted') throw new Error('las notificaciones están bloqueadas')
+          const registration = await navigator.serviceWorker.getRegistration()
+          if (!registration) throw new Error('la app no terminó de instalarse; abrila otra vez')
+          const startedAt = Date.now()
+          running = { mode, audio, registration, total, startedAt, endsAt: startedAt + total * 1000, left: false, online: navigator.onLine }
+          running.timer = setInterval(tick, 500)
+          for (const b of [...modeButtons, ...durations]) b.disabled = true
+          tick()
+        } catch (error) {
+          stop(audio)
+          save(mode, { status: 'error', error: error.message ?? String(error) })
+        }
+      }
+
+      function record(status) {
+        const { mode, startedAt, total, left, online, lastTick } = running
+        return [mode, { status, awake: Math.round((lastTick - startedAt) / 1000), total, left, online }]
+      }
+
+      function tick() {
+        if (!running) return
+        const now = Date.now()
+        // Si se despierta tarde, no cuenta: el aviso habría llegado al volver a la app.
+        const isLate = now > running.endsAt + LATE_MS
+        if (!isLate) running.lastTick = now
+        if (document.visibilityState === 'hidden') running.left = true
+        if (now < running.endsAt) {
+          const left = Math.ceil((running.endsAt - now) / 1000)
+          clock.hidden = false
+          clock.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
+          const [mode, result] = record('running')
+          results[mode] = result
+          localStorage.setItem(KEY, JSON.stringify(results))
+          return
+        }
+        const { registration, audio } = running
+        const [mode, result] = record(isLate ? 'asleep' : 'notified')
+        clearInterval(running.timer)
+        running = null
+        clock.hidden = true
+        for (const b of [...modeButtons, ...durations]) b.disabled = false
+        const sent = isLate ? Promise.resolve()
+          : registration.showNotification('Descanso terminado', { body: 'Prueba sin internet', icon: 'icon-192.png', tag: 'descanso-prueba', silent: false })
+        sent.then(() => save(mode, result), (error) => save(mode, { status: 'error', error: error.message })).finally(() => stop(audio))
+      }
+
+      function stop(audio) {
+        audio.pause()
+        URL.revokeObjectURL(audio.src)
+        if (navigator.audioSession) navigator.audioSession.type = 'auto'
+      }
+
+      for (const b of modeButtons) b.addEventListener('click', () => void start(b.dataset.mode))
+      for (const b of durations) {
+        b.addEventListener('click', () => {
+          seconds = Number(b.dataset.seconds)
+          for (const other of durations) other.setAttribute('aria-pressed', String(other === b))
+        })
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (running && document.visibilityState === 'hidden') running.left = true
+        tick()
+      })
+      show()
+    </script>
+  </body>
+</html>
