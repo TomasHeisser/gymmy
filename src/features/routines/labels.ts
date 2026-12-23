@@ -24,6 +24,22 @@ const ALIASES: Record<string, string> = {
   'seed-ex-pullUp': 'pull ups barra fija tradicional',
   'seed-ex-chinUp': 'chin ups barra fija',
   'seed-ex-ezCurl': 'bíceps barra z',
+  'seed-ex-bench': 'press de banca bench press',
+  'seed-ex-pushUp': 'lagartijas push ups',
+  'seed-ex-deadlift': 'convencional deadlift',
+  'seed-ex-underhandPull': 'agarre inverso',
+  'seed-ex-hyperext': 'lumbares espalda baja',
+  'seed-ex-barbellPress': 'press de hombros',
+  'seed-ex-dbShoulder': 'press militar',
+  'seed-ex-dbLateral': 'elevaciones laterales',
+  'seed-ex-machineLateral': 'elevaciones laterales',
+  'seed-ex-facePull': 'tirón a la cara',
+  'seed-ex-rearFly': 'vuelos posteriores elevaciones posteriores',
+  'seed-ex-frenchPress': 'rompecráneos extensión de tríceps acostado',
+  'seed-ex-barPushdown': 'extensión de tríceps en polea',
+  'seed-ex-lunge': 'zancadas',
+  'seed-ex-kickback': 'extensión de cadera',
+  'seed-ex-abWheel': 'ab wheel',
 }
 
 export const searchText = (e: Exercise) => `${e.name} ${ALIASES[e.id] ?? ''} ${EQUIPMENT[e.equipment]} ${MUSCLES[e.primaryMuscle]}`
