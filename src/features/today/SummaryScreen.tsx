@@ -5,6 +5,7 @@ import { db } from '../../db/schema'
 import { getSummary } from '../../db/summary'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg } from '../../ui/format'
+import { Title } from '../../ui/Title'
 
 const whole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
 
@@ -17,7 +18,7 @@ export function SummaryScreen({ id }: { id: string }) {
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-3xl font-bold">{dayName} terminado</h1>
+        <Title className="mb-1">{`${dayName} terminado`}</Title>
         <p className="text-suave">{formatDay(parseLocalDate(date))}</p>
       </header>
 

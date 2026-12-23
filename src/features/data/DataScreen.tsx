@@ -8,6 +8,7 @@ import { isCloudConfigured } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
 import { saveFile } from '../../ui/save-file'
+import { Title } from '../../ui/Title'
 
 export function DataScreen() {
   const [message, setMessage] = useState('')
@@ -56,7 +57,7 @@ export function DataScreen() {
   return (
     <>
       <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
-      <h1 className="mb-4 text-3xl font-bold">Cuenta y datos</h1>
+      <Title className="mb-4">Cuenta y datos</Title>
       <AccountSection />
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>

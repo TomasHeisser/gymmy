@@ -12,6 +12,7 @@ import { Choices } from './Choices'
 import { DataTable } from './DataTable'
 import { describeTrend, formatDecimal, formatFullDate, formatWhole, STATUS_LABEL } from './labels'
 import { LineChart, Mark } from './LineChart'
+import { Title } from '../../ui/Title'
 
 type Range = '90' | '365' | 'all'
 const RANGES: { value: Range; label: string }[] = [{ value: '90', label: '3 meses' }, { value: '365', label: '1 año' }, { value: 'all', label: 'Todo' }]
@@ -34,7 +35,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   return (
     <>
       {back}
-      <h1 className="text-2xl font-bold leading-tight">{exercise.name}</h1>
+      <Title className="mb-1">{exercise.name}</Title>
       <p className="mb-4 text-suave">{describeWeight(exercise)}</p>
       {track && tracks.length > 1 && (
         <div className="mb-4">

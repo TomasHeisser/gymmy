@@ -8,6 +8,7 @@ import { ALL, CATALOG, useSubpath } from './nav'
 import { ActiveBadge, BackLink, ErrorText, NameForm, useAction } from './parts'
 import { RoutineScreen } from './RoutineScreen'
 import { button, primary } from './styles'
+import { Title } from '../../ui/Title'
 
 export function RoutinesScreen() {
   const [section, exerciseId] = useSubpath(1)
@@ -31,7 +32,7 @@ function RoutineList() {
   return (
     <>
       <BackLink href={paths.routines}>Rutina</BackLink>
-      <h1 className="mb-4 text-3xl font-bold">Rutinas</h1>
+      <Title className="mb-4">Rutinas</Title>
       {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
       <ul className="mb-3 space-y-3">
         {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}

@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react'
 import { paths } from './route'
+import { Title } from '../ui/Title'
 
 /** Sin esto, un error al dibujar deja la pantalla vacía. React solo permite atraparlos con una clase. */
 export class ErrorScreen extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -13,7 +14,7 @@ export class ErrorScreen extends Component<{ children: ReactNode }, { failed: bo
     if (!this.state.failed) return this.props.children
     return (
       <main className="mx-auto max-w-xl p-6">
-        <h1 className="mb-2 text-2xl font-bold">Algo falló en esta pantalla</h1>
+        <Title className="mb-3">Algo falló en esta pantalla</Title>
         <p className="mb-5 text-suave">Lo que ya registraste está guardado en este dispositivo.</p>
         <button
           onClick={() => {

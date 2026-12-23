@@ -11,6 +11,7 @@ import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links, useScrollToTop } from './nav'
 import { BackLink } from './parts'
 import { button, input } from './styles'
+import { Title } from '../../ui/Title'
 
 export function Catalog() {
   return (
@@ -33,7 +34,7 @@ export function EditExercise({ id }: { id: string }) {
       <BackLink href={links.catalog}>Ejercicios</BackLink>
       {exercise ? (
         <>
-          <h1 className="mb-4 text-2xl font-bold leading-tight">{exercise.name}</h1>
+          <Title className="mb-4">{exercise.name}</Title>
           <ExerciseForm exercise={exercise} onSaved={() => leaveTo(links.catalog)} />
         </>
       ) : <p>Este ejercicio ya no existe.</p>}
@@ -61,7 +62,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
   if (creating) {
     return (
       <>
-        <h1 className="mb-4 text-2xl font-bold">Ejercicio nuevo</h1>
+        <Title className="mb-4">Ejercicio nuevo</Title>
         <ExerciseForm
           name={query.trim()}
           onSaved={(id) => {
@@ -78,7 +79,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
   const found = catalog.filter((e) => isInGroup(e.primaryMuscle, group) && matchesSearch(searchText(e), query))
   return (
     <>
-      <h1 className="mb-3 text-2xl font-bold leading-tight">{title}</h1>
+      <Title className="mb-4">{title}</Title>
       <input
         type="search"
         aria-label="Buscar ejercicio"

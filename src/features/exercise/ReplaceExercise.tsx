@@ -6,6 +6,7 @@ import { type ExerciseState, replaceExercise } from '../../db/workouts'
 import { findReplacements } from '../../domain/replacements'
 import { MuscleFilter } from '../../ui/MuscleFilter'
 import { isInGroup, type MuscleGroup } from '../../ui/muscles'
+import { Title } from '../../ui/Title'
 
 interface Props {
   state: ExerciseState
@@ -38,7 +39,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
     <>
       <header className="mb-4">
         <button onClick={onClose} className="-ml-2 min-h-11 px-2 font-semibold text-acento">‹ Cancelar</button>
-        <h1 className="text-2xl font-bold leading-tight">{scope === 'today' ? 'Reemplazar' : 'Cambiar'} {original.name}</h1>
+        <Title className="mb-1">{`${scope === 'today' ? 'Reemplazar' : 'Cambiar'} ${original.name}`}</Title>
         <p className="text-suave">{scope === 'today' ? 'Solo por hoy. La rutina no cambia.' : 'Queda en la rutina, con las mismas series y reps. Lo ya entrenado no se pierde.'}</p>
       </header>
       <input

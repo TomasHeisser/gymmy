@@ -17,7 +17,7 @@ export function Tabs({ current }: { current: Route['name'] }) {
             key={href}
             href={href}
             aria-current={routes.includes(current) ? 'page' : undefined}
-            className="flex h-15 flex-col items-center justify-center gap-0.5 text-[0.8125rem] text-suave aria-[current]:font-semibold aria-[current]:text-acento"
+            className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.8125rem] font-medium text-suave aria-[current]:border-acento aria-[current]:font-semibold aria-[current]:text-texto"
           >
             {ICONS[icon]}
             {label}

@@ -12,6 +12,7 @@ import { NumberField } from '../../ui/NumberField'
 import { Switch } from '../../ui/Switch'
 import { Confirm } from './Confirm'
 import { Tags } from './Tags'
+import { Title } from '../../ui/Title'
 
 const TYPE_LABEL = { warmup: 'Calent.', working: 'Serie', drop: 'Drop' }
 const SCHEDULE_ERROR: Record<ScheduleError, string> = {
@@ -44,7 +45,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   return (
     <div className="lg:-mx-48">
       {back}
-      <h1 className="text-3xl font-bold leading-tight wrap-anywhere">{workout.dayName}</h1>
+      <Title className="mb-1">{workout.dayName}</Title>
       <Schedule workout={workout} />
 
       {isEmpty && !isDeleting && (

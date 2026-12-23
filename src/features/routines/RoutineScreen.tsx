@@ -12,6 +12,7 @@ import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
 import { button, primary } from './styles'
+import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
   const [dayId, itemId, section] = useSubpath(2)
@@ -45,7 +46,7 @@ export function RoutineScreen({ id }: { id: string }) {
     return (
       <>
         <BackLink href={back}>{day.name}</BackLink>
-        <h1 className="mb-4 text-2xl font-bold leading-tight">{planned.exercise.name}</h1>
+        <Title className="mb-4">{planned.exercise.name}</Title>
         <ExerciseForm
           key={planned.exercise.id}
           exercise={planned.exercise}
@@ -110,7 +111,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
             <BackLink href={links.all}>Rutinas</BackLink>
             {edit}
           </div>
-          <h1 className="text-3xl font-bold leading-tight wrap-anywhere">{routine.name}</h1>
+          <Title className="mb-1">{routine.name}</Title>
           <p className="text-suave">{gym?.name}</p>
           <div className="mt-3 rounded-xl bg-panel p-4">
             <p>{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>

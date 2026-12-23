@@ -9,6 +9,7 @@ import { EQUIPMENT } from './labels'
 import { leaveTo, links, useScrollToTop } from './nav'
 import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
 import { button, primary } from './styles'
+import { Title } from '../../ui/Title'
 
 interface Props {
   routineId: string
@@ -32,7 +33,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   return (
     <>
       <BackLink href={back}>{exerciseHref ? 'Volver al entrenamiento' : day.name}</BackLink>
-      <h1 className="text-2xl font-bold leading-tight wrap-anywhere">{exercise.name}</h1>
+      <Title className="mb-1">{exercise.name}</Title>
       <p className="mb-4 text-suave">{MUSCLES[exercise.primaryMuscle]} · {EQUIPMENT[exercise.equipment]}</p>
       <form
         className="space-y-5"
