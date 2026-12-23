@@ -89,7 +89,7 @@ it('lo ya recuperado en otro día no se espera al hacer el día original', async
   const [row, lateral, press] = ['seed-day-2-tRow', 'seed-day-2-lateral', 'seed-day-3-legPress'] as const
   await group(row, lateral)
   expect((await getSuperset(db, lateral, monday))?.members).toHaveLength(2)
-  // Lunes: Pierna, y se recupera uno de los dos del Upper salteado.
+  // Lunes: Pierna, y se recupera uno de los dos de Upper, sin empezar.
   await load(press)
   await addPending(db, row, null, monday)
   await load(row)

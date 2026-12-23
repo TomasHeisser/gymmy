@@ -52,27 +52,48 @@ export async function loadWeek(db: GymmyDb, now: Date) {
   }
 }
 
-export type DayStatus = 'in_progress' | 'trained' | 'recovered' | 'next' | 'skipped' | 'upcoming'
+export type DayStatus = 'in_progress' | 'trained' | 'recovered' | 'next' | 'upcoming'
 
 export interface WeekView {
   inProgress: boolean
   isDeload: boolean
   days: { id: string; name: string; status: DayStatus; trainedOn: string | null; plannedWeekday: number | null; missing: number; total: number }[]
-  pending: { id: string; name: string; dayName: string; sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null; addedToday: boolean }[]
+  /** Lo que faltó de los días empezados. */
+  pending: AddableExercise[]
+  /** Lo de los días sin empezar: no falta todavía, pero se puede adelantar. */
+  upcoming: AddableExercise[]
+}
+
+/** Ejercicio sin hacer que se puede sumar al entrenamiento de hoy. */
+export interface AddableExercise {
+  id: string
+  name: string
+  dayId: string
+  dayName: string
+  sets: number
+  repsMin: number
+  repsMax: number
+  repsBySet?: number[] | null
+  addedToday: boolean
 }
 
 export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView | undefined> {
   const week = await loadWeek(db, now)
   if (!week) return undefined
   const { active, open, inProgress, trained, done, nextDayId } = week
-  const furthest = active.days.findLastIndex((d) => trained.some((s) => s.routineDayId === d.id))
   const pendingIds = new Set(pendingExercises(active.days, trained, new Set(done.keys())))
   const added = new Set(week.openRows.map((r) => r.routineExerciseId))
+  const addable = active.days
+    // Lo del día en curso ya se ve en Hoy.
+    .filter((day) => !(inProgress && open?.routineDayId === day.id))
+    .flatMap((day) => day.exercises.filter((e) => !done.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet }) => ({
+      id, sets, repsMin, repsMax, repsBySet, dayId: day.id, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
+    })))
 
   return {
     inProgress,
     isDeload: week.isDeload,
-    days: active.days.map((day, i) => {
+    days: active.days.map((day) => {
       const session = trained.filter((s) => s.routineDayId === day.id).sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
       const missing = day.exercises.filter((e) => !done.has(e.id)).length
       const status: DayStatus =
@@ -80,16 +101,11 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
         : session ? 'trained'
         : missing === 0 ? 'recovered'
         : !inProgress && day.id === nextDayId ? 'next'
-        : i < furthest ? 'skipped'
         : 'upcoming'
       return { id: day.id, name: day.name, status, trainedOn: session?.date ?? null, plannedWeekday: day.plannedWeekday, missing, total: day.exercises.length }
     }),
-    pending: active.days
-      // Lo del día en curso ya se ve en Hoy.
-      .filter((day) => !(inProgress && open?.routineDayId === day.id))
-      .flatMap((day) => day.exercises.filter((e) => pendingIds.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet }) => ({
-        id, sets, repsMin, repsMax, repsBySet, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
-      }))),
+    pending: addable.filter((e) => pendingIds.has(e.id)),
+    upcoming: addable.filter((e) => !pendingIds.has(e.id)),
   }
 }
 

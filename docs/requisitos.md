@@ -21,8 +21,8 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | **Serie efectiva** | Serie de trabajo. Cuenta para las métricas |
 | **Drop** | Serie que sigue a otra sin descanso y con menos peso |
 | **Semana** | De lunes a domingo |
-| **Pendiente** | Ejercicio de un día ya empezado o salteado esta semana, sin hacer |
-| **Omitido** | Pendiente que no se hizo antes de que terminara la semana |
+| **Pendiente** | Ejercicio sin hacer de un día ya empezado esta semana |
+| **Omitido** | Lo que no se hizo antes de que terminara la semana, sea un ejercicio o un día entero |
 | **Descarga** | Semana con menos exigencia a propósito |
 
 ## Requisitos funcionales
@@ -124,9 +124,9 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-07 · Series por músculo.** El primario suma 1 y cada secundario 0,5. Un drop no suma otra serie.
 
-**RN-08 · Día que toca.** El siguiente al último entrenado esta semana. Si no queda ninguno, el primero sin hacer. El lunes vuelve a empezar.
+**RN-08 · Día que toca.** El siguiente al último entrenado esta semana. Si no queda ninguno, el primero sin hacer. El orden es libre: faltar no saltea el día, y elegir otro no da por perdido el que tocaba. El lunes vuelve a empezar.
 
-**RN-09 · Pendientes.** Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía. Al terminar la semana, lo que falta pasa a omitido.
+**RN-09 · Pendientes.** Solo son pendientes los ejercicios que faltaron en un día ya empezado. Los de un día sin empezar se pueden adelantar, pero no figuran como faltantes. Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía. Al terminar la semana, lo que falta pasa a omitido.
 
 **RN-10 · Cierre automático.** Si te olvidás de tocar "Finalizar", un entrenamiento sin actividad por 3 horas se da por terminado con la hora de la última serie, para no falsear su duración. No necesita internet, no cierra la cuenta y se puede editar después. Si no tiene series, se descarta.
 
