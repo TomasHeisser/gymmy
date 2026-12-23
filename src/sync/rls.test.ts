@@ -70,7 +70,8 @@ it('ninguna tabla queda sin RLS', async () => {
   const { rows } = await server.pg.query<{ name: string; rls: boolean }>(`
     select c.relname as name, c.relrowsecurity as rls from pg_class c join pg_namespace n on n.oid = c.relnamespace
     where n.nspname in ('public', 'private') and c.relkind = 'r'`)
-  expect(rows).toHaveLength(SYNC_TABLES.length + 1)
+  // Además, la lista de autorizados y los avisos de descanso.
+  expect(rows).toHaveLength(SYNC_TABLES.length + 2)
   expect(rows.filter((r) => !r.rls)).toEqual([])
 })
 
@@ -141,6 +142,35 @@ describe('lista de autorizados', () => {
       await expect(server.as(user, 'select * from private.allowed_emails')).rejects.toThrow('permission denied')
       await expect(server.as(user, `insert into private.allowed_emails (email) values ('x@example.com')`)).rejects.toThrow('permission denied')
     }
+  })
+})
+
+describe('avisos de descanso', () => {
+  // Lo mismo que hace la API con `resolution=merge-duplicates`.
+  const save = (user: string | null, endsAt: string | null) => server.as(user, `
+    insert into public.rest_alerts (device_id, ends_at) values ('00000000-0000-4000-8000-000000000001', $1)
+    on conflict (user_id, device_id) do update set device_id = excluded.device_id, ends_at = excluded.ends_at`, [endsAt])
+  const read = (user: string) => server.as(user, 'select ends_at from public.rest_alerts')
+
+  it('cada persona anota, cancela y ve solo lo suyo', async () => {
+    await save(ana, at)
+    expect(await read(beto)).toEqual([])
+    await save(beto, null)
+    expect(await read(ana)).toEqual([{ ends_at: now }])
+    await save(ana, null)
+    expect(await read(ana)).toEqual([{ ends_at: null }])
+  })
+
+  it('no se puede anotar a nombre de otro', async () => {
+    await expect(server.as(beto, `insert into public.rest_alerts (user_id, device_id) values ($1, gen_random_uuid())`, [ana])).rejects.toThrow('row-level security')
+    await expect(server.as(beto, `update public.rest_alerts set user_id = $1`, [ana])).rejects.toThrow('row-level security')
+  })
+
+  it('sin iniciar sesión o sin autorización no hay acceso', async () => {
+    const eva = await server.addUser('eva2@example.com', { allowed: false })
+    await expect(save(eva, at)).rejects.toThrow('row-level security')
+    await expect(save(null, at)).rejects.toThrow('permission denied')
+    await expect(server.as(ana, 'delete from public.rest_alerts')).rejects.toThrow('permission denied')
   })
 })
 

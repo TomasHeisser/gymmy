@@ -10,19 +10,20 @@ const vapid = webpush.generateVAPIDKeys()
 const phone = createECDH('prime256v1')
 const subscription = (endpoint = 'https://web.push.apple.com/abc') =>
   ({ endpoint, keys: { p256dh: phone.generateKeys('base64url'), auth: randomBytes(16).toString('base64url') } })
-const token = `x.${Buffer.from(JSON.stringify({ sub: 'ana' })).toString('base64url')}.x`
+const token = 'token-de-ana'
 const call = (body: unknown, authorization = `Bearer ${token}`) =>
   handler(new Request('https://p.supabase.co/functions/v1/probar-aviso', { method: 'POST', headers: { Authorization: authorization, apikey: 'publica' }, body: JSON.stringify(body) }))
 
 const START = Date.parse('2026-12-23T20:00:00.000Z')
 const iso = (seconds: number) => new Date(START + seconds * 1000).toISOString()
 const rest = (seconds: number, changes: object = {}) =>
-  ({ subscription: subscription(), startedAt: iso(0), endsAt: iso(seconds), sessionId: 's1', next: 'la serie 2', silent: true, ...changes })
+  ({ subscription: subscription(), deviceId: 'iphone', endsAt: iso(seconds), next: 'la serie 2', silent: true, ...changes })
 
 const server = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 const calls = (part: string) => server.mock.calls.filter(([url]) => url.includes(part))
 let allowed = true
-let session: { rest_ends_at: string | null }[] = []
+/** La fila del dispositivo en `rest_alerts`. */
+let awaited: string | null | undefined
 
 beforeAll(async () => {
   vi.useFakeTimers({ now: START })
@@ -38,11 +39,14 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.useFakeTimers({ now: START })
   allowed = true
-  session = []
+  awaited = undefined
   later = undefined
-  server.mockReset().mockImplementation(async (url) => {
-    if (url.includes('/rpc/')) return new Response('[]', { status: allowed ? 200 : 403 })
-    return url.includes('/rest/v1/sessions') ? Response.json(session) : new Response('{}')
+  server.mockReset().mockImplementation(async (url, init) => {
+    if (!url.includes('/rest/v1/rest_alerts')) return new Response('{}')
+    if (!allowed) return new Response('', { status: 403 })
+    if (init.method !== 'POST') return Response.json(awaited === undefined ? [] : [{ ends_at: awaited }])
+    awaited = JSON.parse(String(init.body)).ends_at
+    return new Response(null, { status: 201 })
   })
 })
 afterEach(() => vi.useRealTimers())
@@ -70,7 +74,7 @@ describe('avisar-descanso', () => {
     await later
     const [[url, init]] = calls('/functions/v1/') as [[string, RequestInit]]
     expect(url).toBe('https://p.supabase.co/functions/v1/avisar-descanso')
-    expect(JSON.parse(String(init.body))).toEqual(alert)
+    expect(JSON.parse(String(init.body))).toEqual({ ...alert, isHandoff: true })
     expect(init.headers).toMatchObject({ Authorization: `Bearer ${token}`, apikey: 'publica' })
     expect(calls('push.apple.com')).toHaveLength(0)
   })
@@ -84,37 +88,30 @@ describe('avisar-descanso', () => {
   })
 
   it.each([
-    ['se salteó', [{ rest_ends_at: null }], 0],
-    ['empezó otro', [{ rest_ends_at: iso(300) }], 0],
-    ['es el mismo, con otro formato de hora', [{ rest_ends_at: '2026-12-23T20:01:30+00:00' }], 1],
-    ['no llegó ningún cambio a la nube', [], 1],
-  ])('descanso que %s', async (_, rows, sent) => {
-    session = rows
+    ['se salteó o se está mirando la app', null, 0],
+    ['fue reemplazado por otro', iso(300), 0],
+    ['sigue siendo el mismo, con otro formato de hora', '2026-12-23T20:01:30+00:00', 1],
+  ])('descanso que %s', async (_, value, sent) => {
     await call(rest(90))
+    expect(awaited).toBe(iso(90))
+    awaited = value
     await pass(90)
     await later
     expect(calls('push.apple.com')).toHaveLength(sent)
-    expect(new URL(calls('/rest/v1/sessions')[0]![0]).searchParams.get('updated_at')).toBe(`gt.${iso(0)}`)
   })
 
-  it('la prueba no depende de un entrenamiento', async () => {
-    await call(rest(10, { sessionId: null }))
-    await pass(10)
-    await later
-    expect(calls('/rest/v1/sessions')).toHaveLength(0)
-    expect(calls('push.apple.com')).toHaveLength(1)
-  })
-
-  it('le pregunta a la base si la cuenta está autorizada, con el token de quien llama', async () => {
-    allowed = false
-    expect((await call(rest(90))).status).toBe(403)
-    expect(server.mock.calls[0]![1]).toMatchObject({ headers: { Authorization: `Bearer ${token}` }, body: expect.stringContaining('"p_user":"ana"') })
+  it('el relevo no deshace una cancelación', async () => {
+    awaited = null
+    expect((await call(rest(60, { isHandoff: true }))).status).toBe(403)
+    expect(awaited).toBeNull()
     expect(later).toBeUndefined()
   })
 
-  it('sin sesión no consulta nada', async () => {
-    expect((await call(rest(90), '')).status).toBe(403)
-    expect(server).not.toHaveBeenCalled()
+  it('actúa con la sesión de quien llama; si la base la rechaza, no espera ni avisa', async () => {
+    allowed = false
+    expect((await call(rest(90))).status).toBe(403)
+    expect(server.mock.calls[0]![1].headers).toMatchObject({ Authorization: `Bearer ${token}`, apikey: 'publica' })
+    expect(later).toBeUndefined()
   })
 
   it('no manda pedidos a direcciones que no son de avisos ni espera descansos imposibles', async () => {
