@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  activateRoutine, addDay, addExerciseToDay, createExercise, createGym, createRoutine, deleteDay, deleteRoutine, duplicateRoutine, getCatalog,
+  activateRoutine, addDay, addExerciseToDay, createExercise, createGym, createRoutine, deleteDay, deleteExercise, deleteRoutine, duplicateRoutine, getCatalog,
   getRoutine, getRoutines, hasHistory, moveDay, movePlanned, removePlanned, renameGym, renameRoutine, setRoutineGym, toggleSuperset, updateDay, updateExercise, updatePlanned,
 } from './routines'
 import { GymmyDb } from './schema'
@@ -333,6 +333,31 @@ describe('catálogo y gimnasios', () => {
     expect(await hasHistory(db, 'seed-ex-hack')).toBe(false)
     await train(HACK, monday, 1)
     expect(await hasHistory(db, 'seed-ex-hack')).toBe(true)
+  })
+
+  it('no borra un ejercicio que está en una rutina', async () => {
+    const [{ exerciseId } = { exerciseId: '' }] = await exercisesOf(SEED)
+    await expect(deleteExercise(db, exerciseId)).rejects.toThrow('Está en la rutina «UL PPL»')
+    expect((await getCatalog(db)).some((e) => e.id === exerciseId)).toBe(true)
+  })
+
+  it('borrar un ejercicio conserva lo entrenado, y crearlo de nuevo lo recupera', async () => {
+    const [{ exerciseId, exercise } = (() => { throw new Error() })()] = await exercisesOf(SEED)
+    await train(HACK, monday)
+    await finishSession(db, after(1))
+    await removePlanned(db, HACK, tuesday)
+    const before = await log()
+    await deleteExercise(db, exerciseId, tuesday)
+    expect((await getCatalog(db)).some((e) => e.id === exerciseId)).toBe(false)
+    expect(await log()).toBe(before)
+    expect(await hasHistory(db, exerciseId)).toBe(true)
+
+    const { name, equipment, primaryMuscle, secondaryMuscles, isUnilateral, usesTwoDumbbells, weightStepKg, defaultRestSeconds, notes } = exercise
+    const values = { name, equipment, primaryMuscle, secondaryMuscles, isUnilateral, usesTwoDumbbells, weightStepKg, defaultRestSeconds, notes }
+    expect(await createExercise(db, { ...values, equipment: 'smith' }, after(48))).not.toBe(exerciseId)
+    await deleteExercise(db, (await getCatalog(db)).find((e) => e.name === name)!.id, after(49))
+    expect(await createExercise(db, values, after(50))).toBe(exerciseId)
+    expect((await getCatalog(db)).find((e) => e.id === exerciseId)).toMatchObject({ name, deletedAt: null })
   })
 
   it('un ejercicio agregado aparece en la semana', async () => {

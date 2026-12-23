@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
-import { getCatalog } from '../../db/routines'
+import { deleteExercise, getCatalog, getRoutinesWith } from '../../db/routines'
 import { db } from '../../db/schema'
 import { matchesSearch } from '../../domain/routine-edits'
 import { ExerciseForm } from './ExerciseForm'
@@ -9,7 +9,7 @@ import { MuscleFilter } from '../../ui/MuscleFilter'
 import { isInGroup, type MuscleGroup, MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links, useScrollToTop } from './nav'
-import { BackLink } from './parts'
+import { BackLink, Confirm, ErrorText, useAction } from './parts'
 import { button, input } from './styles'
 import { Title } from '../../ui/Title'
 
@@ -36,9 +36,36 @@ export function EditExercise({ id }: { id: string }) {
         <>
           <Title className="mb-4">{exercise.name}</Title>
           <ExerciseForm exercise={exercise} onSaved={() => leaveTo(links.catalog)} />
+          <DeleteExercise id={exercise.id} />
         </>
       ) : <p>Este ejercicio ya no existe.</p>}
     </>
+  )
+}
+
+function DeleteExercise({ id }: { id: string }) {
+  const [asking, setAsking] = useState(false)
+  const { error, run } = useAction()
+  const usedIn = useLiveQuery(() => getRoutinesWith(db, id), [id])
+  if (!usedIn) return null
+  if (usedIn.length > 0) return <p className="mt-6 text-suave">Para borrarlo, sacalo antes de: {usedIn.join(', ')}.</p>
+  return (
+    <div className="mt-6">
+      {asking ? (
+        <Confirm
+          text="¿Borrar este ejercicio? Lo ya entrenado no se pierde."
+          confirm="Borrar"
+          onCancel={() => setAsking(false)}
+          onConfirm={() => void run(async () => {
+            await deleteExercise(db, id)
+            leaveTo(links.catalog)
+          })}
+        />
+      ) : (
+        <button onClick={() => setAsking(true)} className={`${button} w-full`}>Borrar ejercicio</button>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </div>
   )
 }
 

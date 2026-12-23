@@ -390,9 +390,31 @@ async function checkCatalog(db: GymmyDb, values: ExerciseValues, ownId?: string)
 
 export function createExercise(db: GymmyDb, values: ExerciseValues, now = new Date()): Promise<string> {
   return edit(db, now, async () => {
-    const exercise: Exercise = { ...newRow(now), ...(await checkCatalog(db, values)) }
-    await db.exercises.add(exercise)
+    const clean = await checkCatalog(db, values)
+    const gone = await db.exercises
+      .filter((e) => !alive(e) && e.equipment === clean.equipment && normalizeText(e.name) === normalizeText(clean.name)).first()
+    // Volver a crear uno borrado lo recupera, con su historial.
+    const exercise: Exercise = { ...newRow(now, gone?.id), createdAt: gone?.createdAt ?? now.toISOString(), ...clean }
+    await db.exercises.put(exercise)
     return exercise.id
+  })
+}
+
+/** Nombres de las rutinas que usan un ejercicio. */
+export async function getRoutinesWith(db: GymmyDb, exerciseId: string): Promise<string[]> {
+  const planned = await db.routineExercises.filter((e) => alive(e) && e.exerciseId === exerciseId).toArray()
+  const days = (await db.routineDays.bulkGet(planned.map((e) => e.routineDayId))).filter((d) => d !== undefined && alive(d))
+  const routines = await db.routines.bulkGet([...new Set(days.map((d) => d!.routineId))])
+  return routines.flatMap((r) => (r && alive(r) ? [r.name] : [])).sort((a, b) => a.localeCompare(b, 'es'))
+}
+
+/** Lo ya entrenado no se toca: el historial lo sigue encontrando por su id (RN-12). */
+export function deleteExercise(db: GymmyDb, id: string, now = new Date()): Promise<void> {
+  return edit(db, now, async (at) => {
+    await find(db.exercises.get(id))
+    const [routine] = await getRoutinesWith(db, id)
+    if (routine !== undefined) throw new EditError(`Está en la rutina «${routine}». Sacalo de ahí y después borralo.`)
+    await db.exercises.update(id, { deletedAt: at, updatedAt: at })
   })
 }
 
