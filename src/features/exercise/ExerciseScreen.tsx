@@ -9,6 +9,8 @@ import {
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
 import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, raiseEach, shiftWeights } from '../../domain/set-edits'
+import { stayAwake } from '../../push/awake'
+import { getMode } from '../../push/mode'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
@@ -214,7 +216,10 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
                 aria-pressed={done}
                 onClick={(e) => {
-                  if (done || canConfirm(set)) return void setCompleted(db, planned.id, i, !done)
+                  if (done || canConfirm(set)) {
+                    if (!done && getMode() !== 'off') stayAwake()
+                    return void setCompleted(db, planned.id, i, !done)
+                  }
                   // Falta un dato: lleva a escribirlo en vez de no hacer nada.
                   const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
                   fields[set.weightKg === null ? 0 : 1]?.focus()

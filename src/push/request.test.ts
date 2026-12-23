@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { muteWhileVisible, type Rest, shouldRequest } from './request'
+import { type Rest, shouldRequest, watchEnd } from './request'
 
 const now = Date.parse('2026-12-23T20:00:00Z')
 const rest: Rest = { endsAt: '2026-12-23T20:02:00.000Z', next: null }
@@ -16,52 +16,80 @@ describe('shouldRequest', () => {
   })
 })
 
-describe('muteWhileVisible', () => {
+describe('watchEnd', () => {
   beforeEach(() => void vi.useFakeTimers({ now }))
   afterEach(() => vi.useRealTimers())
 
-  function open(visibilityState = 'visible') {
+  function open(visibilityState = 'visible', awake = false) {
     const doc = Object.assign(new EventTarget(), { visibilityState })
-    const awaited: (string | null)[] = []
-    const stop = muteWhileVisible(rest.endsAt, async (value) => void awaited.push(value), doc as unknown as Document)
-    const show = (state: string) => {
-      doc.visibilityState = state
+    const log: (string | null)[] = []
+    const state = { awake }
+    const stop = watchEnd({ ...rest, next: 'la serie 2' }, 'sound', {
+      setAwaited: async (value) => void log.push(value && 'nube'),
+      notify: async (next, mode) => void log.push(`avisa ${next} (${mode})`),
+      isAwake: () => state.awake,
+      holdAwake: () => {},
+      letSleep: () => { state.awake = false },
+    }, doc as unknown as Document)
+    const show = (value: string) => {
+      doc.visibilityState = value
       doc.dispatchEvent(new Event('visibilitychange'))
     }
-    return { awaited, stop, show }
+    return { log, stop, show, state }
   }
 
-  it('mirando la app, cancela el aviso unos segundos antes', () => {
-    const { awaited } = open()
+  it('mirando la app, cancela el aviso de la nube unos segundos antes y no avisa', () => {
+    const { log, state } = open('visible', true)
     vi.advanceTimersByTime(115_000)
-    expect(awaited).toEqual([])
+    expect(log).toEqual([])
     vi.advanceTimersByTime(1_000)
-    expect(awaited).toEqual([null])
+    expect(log).toEqual([null])
     vi.advanceTimersByTime(60_000)
-    expect(awaited).toEqual([null])
+    expect(log).toEqual([null])
+    expect(state.awake).toBe(false)
   })
 
-  it('fuera de la app no toca nada', () => {
-    const { awaited, show } = open()
-    show('hidden')
+  it('fuera de la app y despierta, avisa ella en lugar de la nube', () => {
+    const { log, state } = open('hidden', true)
+    vi.advanceTimersByTime(119_000)
+    expect(log).toEqual([null])
+    vi.advanceTimersByTime(1_000)
+    expect(log).toEqual([null, 'avisa la serie 2 (sound)'])
+    expect(state.awake).toBe(false)
+  })
+
+  it('fuera de la app y sin audio, deja que avise la nube', () => {
+    const { log, show } = open('hidden')
     vi.advanceTimersByTime(180_000)
     show('visible')
-    expect(awaited).toEqual([])
+    expect(log).toEqual([])
+  })
+
+  it('si iOS la durmió y despierta tarde, no avisa de nuevo', () => {
+    const { log, show, state } = open('hidden', true)
+    // Dormida no corre ningún timer: al volver ya pasó la hora.
+    vi.setSystemTime(now + 180_000)
+    show('visible')
+    vi.runAllTimers()
+    expect(log).toEqual([])
+    expect(state.awake).toBe(false)
   })
 
   it('si sale o vuelve en los últimos segundos, se corrige', () => {
-    const { awaited, show } = open('hidden')
+    const { log, show } = open('hidden')
     vi.advanceTimersByTime(117_000)
     show('visible')
-    expect(awaited).toEqual([null])
+    expect(log).toEqual([null])
     show('hidden')
-    expect(awaited).toEqual([null, rest.endsAt])
+    expect(log).toEqual([null, 'nube'])
+    vi.advanceTimersByTime(60_000)
+    expect(log).toEqual([null, 'nube'])
   })
 
   it('deja de vigilar al empezar otro descanso', () => {
-    const { awaited, stop } = open()
+    const { log, stop } = open('hidden', true)
     stop()
     vi.advanceTimersByTime(180_000)
-    expect(awaited).toEqual([])
+    expect(log).toEqual([])
   })
 })

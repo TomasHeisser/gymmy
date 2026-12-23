@@ -29,19 +29,24 @@ Le gana a Supabase Cron, que era la propuesta inicial, porque no deja nada corri
 
 ## Consecuencias
 - Es un aviso «si se puede»: si el proceso se apaga antes de tiempo o falta señal, no llega. El timer de la app sigue siendo el principal. Si fallara seguido, la alternativa es Cron.
-- Necesita señal al empezar **y** al terminar el descanso. Saltarlo sin señal puede dejar llegar un aviso viejo. Sin internet queda el timer de la app, que no la necesita.
+- El push necesita señal al empezar **y** al terminar el descanso. Saltarlo sin señal puede dejar llegar un aviso viejo.
 - El [plan gratis](https://supabase.com/docs/guides/functions/pricing) incluye 500.000 llamadas por mes; un descanso usa una o dos.
 - En iPhone, sonido y vibración van juntos: una web no puede elegir uno solo. Con sonido activado y el teléfono en silencio, decide iOS.
 - La clave privada que firma los avisos es secreta: va en Supabase, nunca en la app.
 - Las notificaciones comparten `tag`, para que cada una reemplace a la anterior.
 
-## Sin internet: en prueba
-iOS 27 no permite programar una notificación desde la web, y pausa la app al salir. Queda ver si se la puede mantener despierta. `public/prueba-sin-conexion.html` mide tres caminos, sin tocar los entrenamientos:
+## Sin internet
+iOS 27 no permite programar una notificación desde la web, pero no pausa la app mientras reproduce audio. Medimos tres caminos en un iPhone 15 con iOS 27.3, en modo avión:
 
-| Camino | Qué se espera |
+| Camino | Resultado |
 |---|---|
-| Audio mezclado con otra música (`audioSession.type = 'ambient'`) | Que no avise: Safari lo traduce a una [categoría](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/platform/audio/ios/AudioSessionIOS.mm) que iOS silencia en segundo plano |
-| Audio en exclusiva (`'playback'`) | Que avise, pero corte Spotify |
-| Un atajo que inicia el timer del sistema | Que avise, pero saliendo de Gymmy en cada serie |
+| Audio mezclado con otra música (`audioSession.type = 'ambient'`) | **Avisa**, también bloqueado, y no corta Spotify |
+| Audio en exclusiva (`'playback'`) | Corta Spotify |
+| Un atajo que inicia el timer del sistema | Innecesario, y obliga a salir de Gymmy en cada serie |
 
-Si ninguno sirve sin molestar, se borra la prueba y queda como está.
+**Decisión:** durante el descanso suena un audio inaudible y avisa la app. **La nube queda de respaldo:** se le pide el aviso igual que antes, y la app lo cancela 4 segundos antes del final solo si sigue despierta. Si iOS la durmió, ese código no corre y el aviso llega por push.
+
+- Que `ambient` siga en segundo plano no está documentado: una versión de iOS puede cambiarlo. Por eso no reemplaza a la nube.
+- El audio tiene que empezar en el toque que confirma la serie. Si la app se recarga en medio del descanso, avisa la nube.
+- En Android no se usa: sin `audioSession`, el audio pausaría la música.
+- Si se pierde la señal justo antes de cancelar, pueden llegar los dos avisos. Comparten `tag`, así que el segundo reemplaza al primero.
