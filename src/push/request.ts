@@ -1,6 +1,7 @@
 import { loadCloud } from '../sync/start'
+import { holdAwake, isAwake, letSleep } from './awake'
 import type { AlertMode } from './mode'
-import { subscribe } from './subscribe'
+import { showRestOver, subscribe } from './subscribe'
 
 export interface Rest {
   endsAt: string
@@ -15,7 +16,7 @@ export interface RestAlert extends Rest {
 }
 
 const TEST_SECONDS = 10
-/** Con la app a la vista, cuánto antes del final se cancela el aviso: lo justo para que la nube se entere. */
+/** Cuánto antes del final se cancela el aviso de la nube si no hace falta: lo justo para que se entere. */
 export const QUIET_MS = 4_000
 /** Fijo y aparte: probar en medio de un descanso no cancela el aviso de verdad. */
 const TEST_DEVICE = '00000000-0000-4000-8000-000000000000'
@@ -59,32 +60,45 @@ export const cancelAlert = () => enqueue(async () => {
 
 const setAwaited = async (endsAt: string | null) => (await loadCloud()).setAwaitedRest(getDeviceId(), endsAt)
 
+const thisDevice = {
+  setAwaited: (endsAt: string | null) => enqueue(() => setAwaited(endsAt)),
+  notify: showRestOver, isAwake, holdAwake, letSleep,
+}
+
 /**
- * Con la app a la vista el aviso está de más: el timer se ve en todas las pantallas.
+ * Decide quién avisa que terminó el descanso. Con la app a la vista, nadie: el
+ * timer se ve en todas las pantallas. Fuera de ella, la app si sigue despierta;
+ * si iOS la durmió, este código no corre y avisa la nube.
  * Devuelve cómo dejar de vigilar.
  */
-export function muteWhileVisible(
-  endsAt: string,
-  setEndsAt: (endsAt: string | null) => Promise<void> = (value) => enqueue(() => setAwaited(value)),
-  doc: Document = document,
-): () => void {
+export function watchEnd({ endsAt, next }: Rest, mode: AlertMode, device = thisDevice, doc: Document = document): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined
   let muted = false
 
   function update() {
     clearTimeout(timer)
     const left = Date.parse(endsAt) - Date.now()
-    if (left <= 0) return
-    const visible = doc.visibilityState === 'visible'
-    if (visible && left > QUIET_MS) {
+    if (left <= 0) return device.letSleep()
+    const isVisible = doc.visibilityState === 'visible'
+    if (left > QUIET_MS) {
       timer = setTimeout(update, left - QUIET_MS)
       return
     }
-    // Si se fue de la app en los últimos segundos, lo vuelve a esperar.
-    if (visible === muted) return
-    muted = visible
-    void setEndsAt(visible ? null : endsAt).catch(console.error)
+    timer = setTimeout(() => void finish(), left)
+    const mute = isVisible || device.isAwake()
+    // Si se fue de la app en los últimos segundos y no quedó despierta, la nube lo vuelve a esperar.
+    if (mute === muted) return
+    muted = mute
+    void device.setAwaited(mute ? null : endsAt).catch(console.error)
   }
+
+  async function finish() {
+    // Primero el aviso: al soltar el audio, iOS puede dormir la app en el acto.
+    if (muted && doc.visibilityState !== 'visible') await device.notify(next, mode).catch(console.error)
+    device.letSleep()
+  }
+
+  if (Date.parse(endsAt) > Date.now()) device.holdAwake()
   update()
   doc.addEventListener('visibilitychange', update)
   return () => {

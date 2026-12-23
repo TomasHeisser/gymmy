@@ -4,7 +4,6 @@ import { db } from '../../db/schema'
 import { paths } from '../../app/route'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
-import { canNotify } from '../../push/subscribe'
 import { isCloudConfigured } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
@@ -86,8 +85,6 @@ export function DataScreen() {
         {signedIn && cloud.activity === 'restored' && ' Falta un paso: arriba, en Cuenta, elegí qué datos conservar.'}
       </p>
       <ExportSection />
-      {/* Temporal, hasta decidir si se puede avisar sin internet (ADR 0010). */}
-      {canNotify() && <a href="prueba-sin-conexion.html" className="-ml-2 mt-6 inline-block px-2 py-2.5 font-semibold text-acento">Prueba: avisar sin internet</a>}
     </>
   )
 }

@@ -4,14 +4,15 @@ import { getNextStep } from '../../db/next-step'
 import { db } from '../../db/schema'
 import { getOpenSession } from '../../db/workouts'
 import { setMode, useAlertMode } from '../../push/mode'
-import { cancelAlert, muteWhileVisible, requestAlert, requestTest, type Rest } from '../../push/request'
+import { letSleep } from '../../push/awake'
+import { cancelAlert, requestAlert, requestTest, type Rest, watchEnd } from '../../push/request'
 import { askPermission, canNotify, clearNotifications, subscribe, vapidPublicKey } from '../../push/subscribe'
 import { useCloudStatus } from '../../sync/status'
 import { Switch } from '../../ui/Switch'
 
 const supported = Boolean(vapidPublicKey) && canNotify()
 
-/** Al empezar un descanso, le pide a la nube que avise cuando termine (RF-24, ADR 0010). */
+/** Al empezar un descanso, se ocupa de avisar cuando termine: esta app si sigue despierta o, si no, la nube (RF-24, ADR 0010). */
 export function useRestAlert() {
   const mode = useAlertMode()
   const rest = useLiveQuery(async (): Promise<Rest | null> => {
@@ -19,6 +20,7 @@ export function useRestAlert() {
     return session?.restEndsAt ? { endsAt: session.restEndsAt, next: await getNextStep(db) } : null
   }, [mode])
   const endsAt = rest?.endsAt
+  const next = rest?.next ?? null
 
   useEffect(() => {
     if (!supported || rest === undefined) return
@@ -29,7 +31,10 @@ export function useRestAlert() {
     return () => window.removeEventListener('online', update)
   }, [rest, mode])
 
-  useEffect(() => (endsAt ? muteWhileVisible(endsAt) : undefined), [endsAt])
+  useEffect(() => {
+    if (endsAt) return watchEnd({ endsAt, next }, mode)
+    letSleep()
+  }, [endsAt, next, mode])
 
   useEffect(() => {
     if (!supported) return
@@ -70,7 +75,7 @@ export function RestAlertSwitch() {
       if (result) setMessage(result)
     } catch (error) {
       console.error(error)
-      setMessage('No se pudo. Revisá la conexión y probá de nuevo.')
+      setMessage('No se pudo: para activarlo o probarlo hace falta internet.')
     }
     setIsBusy(false)
   }
