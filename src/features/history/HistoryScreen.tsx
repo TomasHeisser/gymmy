@@ -6,6 +6,7 @@ import { getWorkouts } from '../../db/history'
 import { db } from '../../db/schema'
 import { localDate, parseLocalDate } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
+import { AddPast } from './AddPast'
 import { Calendar } from './Calendar'
 import { WeekCard } from './WeekCard'
 import { WorkoutCard } from './WorkoutCard'
@@ -31,6 +32,7 @@ export function HistoryScreen({ view }: { view?: string }) {
   if (!workouts) return null
   const shown = workouts.filter((w) => w.date.startsWith(month))
   const weeks = [...Map.groupBy(shown, (w) => w.weekStart)]
+  const isMissing = day !== null && day < today && day.startsWith(month) && !workouts.some((w) => w.date === day)
   // Reemplaza la entrada: volver sale del historial, no recorre los días mirados.
   const open = (date: string | null) => window.location.replace(paths.historyDay(date ?? CLOSED))
 
@@ -45,6 +47,9 @@ export function HistoryScreen({ view }: { view?: string }) {
       <div className="mb-4"><ScreenTitle>Historial</ScreenTitle></div>
       <WeekCard />
       <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} selected={day} onChange={setMonth} onPick={pick} />
+      <section className="mx-auto mb-6 max-w-xl">
+        {isMissing ? <AddPast key={day} date={day} /> : <p className="text-suave">¿Te faltó cargar un día? Tocalo en el calendario.</p>}
+      </section>
       {workouts.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
 
       {weeks.map(([monday, items]) => (

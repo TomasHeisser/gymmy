@@ -42,7 +42,7 @@ export async function getActiveRoutine(db: GymmyDb) {
   }
 }
 
-async function getHistory(db: GymmyDb, exerciseId: string): Promise<PastExercise[]> {
+export async function getHistory(db: GymmyDb, exerciseId: string): Promise<PastExercise[]> {
   const rows = await db.sessionExercises.where({ exerciseId }).filter(alive).toArray()
   const [sessions, sets, weeks] = await Promise.all([
     db.sessions.bulkGet(rows.map((r) => r.sessionId)),
@@ -279,11 +279,18 @@ export async function ensurePastWeek(db: GymmyDb, from: string, to: string, now:
   return week
 }
 
+/** Registro de cualquier semana, con el plan de la anterior más cercana o, si es la primera, con el de la siguiente. */
+export async function ensureWeekOf(db: GymmyDb, monday: string, now: Date): Promise<TrainingWeek | undefined> {
+  if (monday === weekStart(now)) return ensureWeek(db, now)
+  const weeks = await db.trainingWeeks.filter(alive).sortBy('weekStart')
+  const nearest = weeks.findLast((w) => w.weekStart <= monday) ?? weeks[0] ?? await ensureWeek(db, now)
+  return nearest && ensurePastWeek(db, nearest.weekStart, monday, now)
+}
+
 /** RN-16: pausar la semana en curso, o una pasada que cortó la racha. */
 export async function setPaused(db: GymmyDb, monday: string, isPaused: boolean, now = new Date()): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
-    const earlier = await db.trainingWeeks.where('weekStart').below(monday).filter(alive).sortBy('weekStart')
-    const week = monday === weekStart(now) ? await ensureWeek(db, now) : await ensurePastWeek(db, earlier.at(-1)?.weekStart ?? monday, monday, now)
+    const week = await ensureWeekOf(db, monday, now)
     if (week) await db.trainingWeeks.update(week.id, { isPaused, updatedAt: now.toISOString() })
   })
 }

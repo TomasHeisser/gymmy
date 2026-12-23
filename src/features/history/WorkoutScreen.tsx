@@ -50,7 +50,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
       {isEmpty && !isDeleting && (
         <div className="mb-4 rounded-xl border border-acento p-4">
-          <p className="mb-3">Este entrenamiento quedó sin series. ¿Lo borrás?</p>
+          <p className="mb-3">Este entrenamiento no tiene series. Agregalas abajo o borralo.</p>
           <button onClick={() => void remove()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Borrar entrenamiento</button>
         </div>
       )}

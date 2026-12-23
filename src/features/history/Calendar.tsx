@@ -11,7 +11,7 @@ interface Props {
   last: string
   today: string
   workouts: PastWorkout[]
-  /** Día abierto en la lista: el único en ámbar pleno. */
+  /** Día abierto: el único en ámbar pleno, o con borde si no tiene entrenamiento. */
   selected: string | null
   onChange: (month: string) => void
   onPick: (date: string) => void
@@ -44,8 +44,21 @@ export function Calendar({ month, first, last, today, workouts, selected, onChan
           const day = Number(date.slice(8))
           const done = byDate.get(date)
           const isToday = date === today
+          if (!done && date >= today) {
+            return <span key={i} className={`grid h-11 place-items-center font-titulo text-xl ${isToday ? 'rounded-xl border border-suave' : 'text-suave/50'}`}>{day}</span>
+          }
           if (!done) {
-            return <span key={i} className={`grid h-11 place-items-center font-titulo text-xl ${isToday ? 'rounded-xl border border-suave' : date > today ? 'text-suave/50' : 'text-suave'}`}>{day}</span>
+            return (
+              <button
+                key={i}
+                onClick={() => onPick(date)}
+                aria-label={`${day}: sin entrenamiento`}
+                aria-pressed={date === selected}
+                className="grid h-11 place-items-center rounded-xl border border-transparent font-titulo text-xl text-suave aria-pressed:border-acento aria-pressed:text-acento"
+              >
+                {day}
+              </button>
+            )
           }
           const names = done.map((w) => w.dayName).join(' y ')
           return (
