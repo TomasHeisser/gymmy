@@ -1,8 +1,9 @@
-/** Ejercicios de la rutina inicial con ilustración. El texto aclara en qué difiere el dibujo, si no es exactamente el mismo. */
+/** Ejercicios del catálogo inicial con ilustración. El texto aclara en qué difiere el dibujo, si no es exactamente el mismo. */
 const ILLUSTRATIONS: Record<string, string | null> = {
   hack: null, rdl: null, legExt: null, legCurl: null, adductor: null, crunch: null, inclineSmith: null, neutralPull: null,
   cableCross: null, legPress: null, calfPress: null, dbPress: null, shoulderPress: null, inclineDb: null,
   pecDeck: null, ohDb: null, pushdown: null, widePull: null, pullover: null, shrug: null, preacher: null, hammer: null,
+  seatedRow: null, dbLateral: null, standingCalf: null,
   calfHack: 'en máquina de pie',
   tRow: 'sin apoyo de pecho',
   lateral: 'con mancuernas',

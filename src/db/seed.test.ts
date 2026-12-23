@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { searchText } from '../features/routines/labels'
-import { matchesSearch } from '../domain/routine-edits'
+import { matchesSearch, normalizeText } from '../domain/routine-edits'
 import { GymmyDb, newRow } from './schema'
 import { addNewExercises, seedIfEmpty } from './seed'
 
@@ -33,6 +33,11 @@ it('no repite uno que ya creaste con ese nombre', async () => {
   expect(await db.exercises.get('seed-ex-pullUp')).toBeUndefined()
 })
 
+it('ninguno repite nombre: en Hoy no se sabría cuál es cuál', async () => {
+  const names = (await db.exercises.toArray()).map((e) => normalizeText(e.name))
+  expect(new Set(names).size).toBe(names.length)
+})
+
 it('uno borrado no vuelve', async () => {
   await db.exercises.update('seed-ex-dip', { deletedAt: now.toISOString() })
   await addNewExercises(db, later)
@@ -42,6 +47,8 @@ it('uno borrado no vuelve', async () => {
 it('se encuentran con otros nombres', async () => {
   const found = async (query: string) => (await db.exercises.toArray()).filter((e) => matchesSearch(searchText(e), query)).map((e) => e.name)
   expect(await found('aperturas polea')).toEqual(['Cruce de poleas', 'Cruce de poleas bajo a alto'])
+  expect(await found('press de banca')).toEqual(['Press plano con barra'])
+  expect(await found('zancadas')).toEqual(['Estocadas con mancuernas'])
   expect(await found('biceps barra w')).toEqual(['Curl de bíceps con barra W'])
 })
 
