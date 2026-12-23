@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { getNextStep } from '../../db/next-step'
 import { db } from '../../db/schema'
 import { getOpenSession } from '../../db/workouts'
-import { setMode, useAlertMode } from '../../push/mode'
-import { letSleep } from '../../push/awake'
-import { cancelAlert, requestAlert, requestTest, type Rest, watchEnd } from '../../push/request'
+import { setCloudOff, setMode, useAlertMode, useCloudOff } from '../../push/mode'
+import { canStayAwake, letSleep } from '../../push/awake'
+import { cancelAlert, requestAlert, requestTest, type Rest, testWithoutCloud, watchEnd } from '../../push/request'
 import { askPermission, canNotify, clearNotifications, subscribe, vapidPublicKey } from '../../push/subscribe'
 import { useCloudStatus } from '../../sync/status'
 import { Switch } from '../../ui/Switch'
@@ -49,6 +49,7 @@ export function useRestAlert() {
 
 export function RestAlertSwitch() {
   const mode = useAlertMode()
+  const isCloudOff = useCloudOff()
   const cloud = useCloudStatus()
   const [message, setMessage] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -92,9 +93,22 @@ export function RestAlertSwitch() {
       {mode !== 'off' && (
         <>
           <Switch label="Con sonido y vibración" hint="Si está apagado, el aviso solo se ve" on={mode === 'sound'} onChange={(on) => setMode(on ? 'sound' : 'silent')} />
+          {canStayAwake() && (
+            <Switch
+              label="Probar sin la nube"
+              hint="Temporal: avisa solo el iPhone, aunque haya internet"
+              on={isCloudOff}
+              onChange={(off) => {
+                setMessage('')
+                setCloudOff(off)
+                // Si ya le había pedido un aviso para este descanso, lo cancela.
+                if (off) void cancelAlert().catch(console.error)
+              }}
+            />
+          )}
           <button
             disabled={isBusy}
-            onClick={() => void run(async () => `Llega en ${await requestTest(mode)} segundos: bloqueá el teléfono o pasá a otra app.`)}
+            onClick={() => void run(async () => `Llega en ${isCloudOff ? testWithoutCloud(mode) : await requestTest(mode)} segundos: bloqueá el teléfono o pasá a otra app.`)}
             className="-ml-2 min-h-12 px-2 font-semibold text-acento disabled:opacity-60"
           >
             Probar el aviso

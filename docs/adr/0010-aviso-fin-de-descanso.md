@@ -48,5 +48,6 @@ iOS 27 no permite programar una notificación desde la web, pero no pausa la app
 
 - Que `ambient` siga en segundo plano no está documentado: una versión de iOS puede cambiarlo. Por eso no reemplaza a la nube.
 - El audio tiene que empezar en el toque que confirma la serie. Si la app se recarga en medio del descanso, avisa la nube.
-- En Android no se usa: sin `audioSession`, el audio pausaría la música.
+- En Android todavía no se usa, y no lo probamos. Chrome [congela las páginas en segundo plano al minuto](https://groups.google.com/a/chromium.org/g/blink-dev/c/NXZ_aTNzR2w) y no tiene `audioSession` para pedir que el audio se mezcle, así que podría pausar la música.
+- **Temporal:** «Probar sin la nube», en Hoy, apaga el respaldo para comprobar que el iPhone avisa solo. Se borra al terminar la prueba.
 - Si se pierde la señal justo antes de cancelar, pueden llegar los dos avisos. Comparten `tag`, así que el segundo reemplaza al primero.

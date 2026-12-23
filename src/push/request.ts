@@ -1,6 +1,6 @@
 import { loadCloud } from '../sync/start'
-import { holdAwake, isAwake, letSleep } from './awake'
-import type { AlertMode } from './mode'
+import { holdAwake, isAwake, letSleep, stayAwake } from './awake'
+import { type AlertMode, isCloudOff } from './mode'
 import { showRestOver, subscribe } from './subscribe'
 
 export interface Rest {
@@ -45,6 +45,7 @@ function enqueue(task: () => Promise<void>): Promise<void> {
 }
 
 export const requestAlert = (rest: Rest, mode: AlertMode) => enqueue(async () => {
+  if (isCloudOff()) return
   if (!shouldRequest(rest, mode, localStorage.getItem(REQUESTED_KEY), Date.now())) return
   await send({ ...rest, deviceId: getDeviceId(), silent: mode === 'silent' })
   localStorage.setItem(REQUESTED_KEY, rest.endsAt)
@@ -61,7 +62,9 @@ export const cancelAlert = () => enqueue(async () => {
 const setAwaited = async (endsAt: string | null) => (await loadCloud()).setAwaitedRest(getDeviceId(), endsAt)
 
 const thisDevice = {
-  setAwaited: (endsAt: string | null) => enqueue(() => setAwaited(endsAt)),
+  setAwaited: (endsAt: string | null) => enqueue(async () => {
+    if (!isCloudOff()) await setAwaited(endsAt)
+  }),
   notify: showRestOver, isAwake, holdAwake, letSleep,
 }
 
@@ -110,6 +113,14 @@ export function watchEnd({ endsAt, next }: Rest, mode: AlertMode, device = thisD
 /** Devuelve en cuántos segundos llega. */
 export async function requestTest(mode: AlertMode): Promise<number> {
   await send({ deviceId: TEST_DEVICE, next: null, silent: mode === 'silent', endsAt: new Date(Date.now() + TEST_SECONDS * 1000).toISOString() })
+  return TEST_SECONDS
+}
+
+/** La misma prueba, sin la nube. Como el audio tiene que empezar en el toque, no espera nada antes. */
+export function testWithoutCloud(mode: AlertMode): number {
+  stayAwake()
+  holdAwake()
+  setTimeout(() => void showRestOver(null, mode).catch(console.error).finally(letSleep), TEST_SECONDS * 1000)
   return TEST_SECONDS
 }
 
