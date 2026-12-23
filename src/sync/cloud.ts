@@ -125,6 +125,13 @@ export function createCloud(url: string, publishableKey: string) {
 
     syncNow: () => scheduler.now(),
 
+    /** Devuelve en cuántos segundos llega. */
+    async sendTestPush(subscription: PushSubscriptionJSON): Promise<number> {
+      const { data, error } = await client.functions.invoke<{ seconds: number }>('probar-aviso', { body: { subscription } })
+      if (error || !data) throw error ?? new Error('Respuesta vacía')
+      return data.seconds
+    },
+
     async restore(mode: RestoreMode) {
       await chooseRestore(device, mode)
       await scheduler.now()

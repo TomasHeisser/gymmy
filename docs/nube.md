@@ -91,6 +91,17 @@ rollback;
 
 Si en el iPhone el inicio de sesión termina en Safari en vez de volver a la app, avisá: es un punto que solo se puede comprobar en el teléfono.
 
+## 8. Probar el aviso de descanso (opcional)
+Responde una sola pregunta: si el iPhone muestra el aviso **sin sonar**. Mientras no se complete, el botón de prueba no aparece.
+
+1. **Crear las claves.** En la terminal: `npx web-push generate-vapid-keys`. Son dos: la app usa la pública para suscribirse, y el servidor firma cada aviso con la privada. Así Apple sabe que lo mandamos nosotros.
+2. **Guardarlas en Supabase.** En **Edge Functions → Secrets**, creá `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. La privada no va en ningún otro lado.
+3. **Crear la función.** En **Edge Functions → Deploy a new function → Via Editor**, con el nombre `probar-aviso`. Pegá todo `supabase/functions/probar-aviso/index.ts` y tocá **Deploy**.
+4. **Mostrar el botón.** Creá en GitHub la variable `VITE_VAPID_PUBLIC_KEY` con la clave pública y volvé a ejecutar el workflow **Publicar**.
+5. **Probar** en el iPhone, desde el ícono de la app: **Cuenta y datos → Mandar un aviso de prueba**, con el modo silencio desactivado. Repetilo con el teléfono bloqueado y desde otra app.
+
+Si no llega, mirá **Edge Functions → probar-aviso → Logs**.
+
 ## Para tener en cuenta
 - **Pausa:** en el plan gratis, el proyecto se pausa tras una semana de poca actividad. Se reactiva desde el panel. Mientras tanto la app sigue guardando en el dispositivo.
 - **Backups:** el plan gratis no reemplaza al tuyo. Seguí exportando cada tanto.
