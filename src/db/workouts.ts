@@ -268,6 +268,26 @@ async function ensureWeek(db: GymmyDb, now: Date): Promise<TrainingWeek | undefi
   return week
 }
 
+/** Registro de una semana pasada. Copia el plan que se estaba siguiendo en `from`, no el de la rutina de hoy (RN-12). */
+export async function ensurePastWeek(db: GymmyDb, from: string, to: string, now: Date): Promise<TrainingWeek | undefined> {
+  const existing = await db.trainingWeeks.where({ weekStart: to }).filter(alive).first()
+  if (existing) return existing
+  const original = await db.trainingWeeks.where({ weekStart: from }).filter(alive).first()
+  if (!original) return undefined
+  const week: TrainingWeek = { ...newRow(now), weekStart: to, routineId: original.routineId, isDeload: false, plan: original.plan }
+  await db.trainingWeeks.add(week)
+  return week
+}
+
+/** RN-16: pausar la semana en curso, o una pasada que cortó la racha. */
+export async function setPaused(db: GymmyDb, monday: string, isPaused: boolean, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    const earlier = await db.trainingWeeks.where('weekStart').below(monday).filter(alive).sortBy('weekStart')
+    const week = monday === weekStart(now) ? await ensureWeek(db, now) : await ensurePastWeek(db, earlier.at(-1)?.weekStart ?? monday, monday, now)
+    if (week) await db.trainingWeeks.update(week.id, { isPaused, updatedAt: now.toISOString() })
+  })
+}
+
 /** RF-22: el prellenado y el progreso ignoran las semanas de descarga. */
 export async function setDeload(db: GymmyDb, isDeload: boolean, now = new Date()): Promise<void> {
   await db.transaction('rw', db.tables, async () => {

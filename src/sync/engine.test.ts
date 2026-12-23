@@ -4,7 +4,7 @@ import { exportBackup, restoreBackup } from '../db/backup'
 import { alive, GymmyDb, newRow } from '../db/schema'
 import { seedIfEmpty, SETTINGS_ID } from '../db/seed'
 import { updatePlanned } from '../db/routines'
-import { changeSets, closeStaleSession, finishSession, getOpenSession, setDeload } from '../db/workouts'
+import { changeSets, closeStaleSession, finishSession, getOpenSession, setDeload, setPaused } from '../db/workouts'
 import { chooseRestore, countPending, resetDevice, sync } from './engine'
 import { type Remote, RemoteError } from './remote'
 import { getMeta, SyncDb } from './state'
@@ -116,10 +116,11 @@ describe('primer inicio de sesión', () => {
     const phone = await phoneInCloud()
     const mac = await install()
     await setDeload(mac.db, true, at(3))
+    await setPaused(mac.db, '2026-12-21', true, at(3))
     await run(mac, 4)
     await run(phone, 5)
     await run(mac, 6)
-    expect(await mac.db.trainingWeeks.filter(alive).toArray()).toMatchObject([{ isDeload: true }])
+    expect(await mac.db.trainingWeeks.filter(alive).toArray()).toMatchObject([{ isDeload: true, isPaused: true }])
     await expectSame(phone, mac)
   })
 

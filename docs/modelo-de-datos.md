@@ -65,7 +65,7 @@ La rutina activa es un puntero y no un `is_active` en cada rutina: así es impos
 
 ## Registro
 
-**`training_weeks`** — clave `week_start` (siempre lunes), `routine_id`, `is_deload`, `plan`
+**`training_weeks`** — clave `week_start` (siempre lunes), `routine_id`, `is_deload`, `is_paused` (opcional), `plan`
 
 `plan` es una copia en JSON de los días y ejercicios de la semana. Mientras la semana está en curso acompaña los cambios de la rutina; cuando termina, queda fija.
 

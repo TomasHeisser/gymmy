@@ -60,6 +60,8 @@ export interface TrainingWeek extends Base {
   weekStart: string
   routineId: string
   isDeload: boolean
+  /** Opcional: las semanas viejas no lo tienen y no hace falta migrarlas. */
+  isPaused?: boolean
   plan: { dayId: string; dayName: string; exercises: PlanCopy[] }[]
 }
 
