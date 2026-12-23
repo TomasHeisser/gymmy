@@ -18,22 +18,25 @@ const CORS = {
 
 interface Alert {
   subscription: { endpoint: string; keys: { p256dh: string; auth: string } }
-  startedAt: string
+  deviceId: string
   endsAt: string
-  /** `null` en el aviso de prueba, que no depende de un entrenamiento. */
-  sessionId: string | null
   /** Qué sigue, para mostrarlo en el aviso. */
   next: string | null
   silent: boolean
+  /** Lo manda otro proceso de esta función, que no llegó a ver terminar el descanso. */
+  isHandoff?: boolean
 }
 
 Deno.serve(async (request: Request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers: CORS })
-  if (!(await isAllowed(request))) return reply(403, { error: 'Cuenta no autorizada' })
   const alert: Alert | null = await request.json().catch(() => null)
   if (!isPushService(alert?.subscription?.endpoint)) return reply(400, { error: 'Suscripción inválida' })
   const left = Date.parse(alert!.endsAt) - Date.now()
   if (!(left > -60_000 && left < MAX_REST_MS)) return reply(400, { error: 'Descanso inválido' })
+  // También es el control de acceso: la base solo acepta sesiones válidas de cuentas autorizadas (RLS).
+  // El relevo no anota de nuevo, porque desharía una cancelación.
+  const isAccepted = alert!.isHandoff ? await isAwaited(alert!, request) : await register(alert!, request)
+  if (!isAccepted) return reply(403, { error: 'Cuenta no autorizada o descanso cancelado' })
   // Responde ya y sigue por su cuenta: al bloquear el teléfono, el pedido se puede cortar.
   EdgeRuntime.waitUntil(waitAndSend(alert!, request).catch((error) => console.error('No se pudo avisar', error)))
   return reply(200, { ok: true })
@@ -44,25 +47,35 @@ async function waitAndSend(alert: Alert, request: Request): Promise<void> {
   const untilEnd = Date.parse(alert.endsAt) - Date.now()
   const untilHandoff = Math.max(bornAt + HANDOFF_MS - Date.now(), MIN_WAIT_MS)
   await new Promise((resolve) => setTimeout(resolve, Math.min(untilEnd, untilHandoff)))
-  if (await isCancelled(alert, request)) return
+  if (!(await isAwaited(alert, request))) return
   if (untilEnd <= untilHandoff) return send(alert)
   const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/avisar-descanso`, {
-    method: 'POST', headers: forwardHeaders(request), body: JSON.stringify(alert),
+    method: 'POST', headers: forwardHeaders(request), body: JSON.stringify({ ...alert, isHandoff: true }),
   })
-  if (!response.ok) throw new Error(`No se pudo pasar la posta: ${response.status}`)
+  // 403: se canceló justo en el medio.
+  if (!response.ok && response.status !== 403) throw new Error(`No se pudo pasar la posta: ${response.status}`)
 }
 
-/**
- * Se canceló si la nube tiene un cambio posterior con otro descanso: se salteó, empezó
- * otro o terminó el entrenamiento. Si no hay novedades, avisa: quizás faltó señal.
- */
-async function isCancelled({ sessionId, startedAt, endsAt }: Alert, request: Request): Promise<boolean> {
-  if (sessionId === null) return false
-  const query = new URLSearchParams({ select: 'rest_ends_at', id: `eq.${sessionId}`, updated_at: `gt.${startedAt}` })
-  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/sessions?${query}`, { headers: forwardHeaders(request) })
+const TABLE = '/rest/v1/rest_alerts'
+
+/** Anota qué descanso espera el dispositivo. Reemplaza al anterior. */
+async function register({ deviceId, endsAt }: Alert, request: Request): Promise<boolean> {
+  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}${TABLE}`, {
+    method: 'POST',
+    headers: { ...forwardHeaders(request), Prefer: 'resolution=merge-duplicates,return=minimal' },
+    body: JSON.stringify({ device_id: deviceId, ends_at: endsAt }),
+  })
+  if (!response.ok) console.error('No se pudo anotar el descanso', response.status, await response.text())
+  return response.ok
+}
+
+/** Deja de esperarlo si se salteó, si empezó otro descanso o si la app está a la vista. */
+async function isAwaited({ deviceId, endsAt }: Alert, request: Request): Promise<boolean> {
+  const query = new URLSearchParams({ select: 'ends_at', device_id: `eq.${deviceId}` })
+  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}${TABLE}?${query}`, { headers: forwardHeaders(request) })
   if (!response.ok) throw new Error(`No se pudo consultar el descanso: ${response.status}`)
-  const [session]: { rest_ends_at: string | null }[] = await response.json()
-  return session !== undefined && Date.parse(session.rest_ends_at ?? '') !== Date.parse(endsAt)
+  const [row]: { ends_at: string | null }[] = await response.json()
+  return Date.parse(row?.ends_at ?? '') === Date.parse(endsAt)
 }
 
 /** Actúa siempre con la sesión de quien llamó: la función no tiene más permisos que esa persona. */
@@ -76,28 +89,6 @@ function forwardHeaders(request: Request) {
 
 function reply(status: number, body: unknown) {
   return Response.json(body, { status, headers: CORS })
-}
-
-/** Lo decide la base, con la misma regla que protege los datos: sesión válida y mail autorizado. */
-async function isAllowed(request: Request): Promise<boolean> {
-  const user = readUser(request.headers.get('Authorization') ?? '')
-  if (!user) return false
-  const response = await fetch(`${Deno.env.get('SUPABASE_URL')}/rest/v1/rpc/sync_pull`, {
-    method: 'POST',
-    headers: forwardHeaders(request),
-    body: JSON.stringify({ p_user: user, p_after: Number.MAX_SAFE_INTEGER, p_limit: 1 }),
-  })
-  return response.ok
-}
-
-/** Solo lee el id. Que el token sea auténtico, y de esa persona, lo comprueba la base. */
-function readUser(authorization: string): string | null {
-  try {
-    const payload = authorization.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
-    return JSON.parse(atob(payload)).sub ?? null
-  } catch {
-    return null
-  }
 }
 
 /** Sin esto, la función serviría para mandar pedidos a cualquier dirección. */

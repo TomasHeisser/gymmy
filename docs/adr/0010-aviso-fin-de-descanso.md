@@ -21,13 +21,15 @@ iOS pausa la app en segundo plano y no permite que una PWA programe una notifica
 ## Decisión
 **Una Edge Function que espera.** Al empezar un descanso, la app le manda cuándo termina. La función responde enseguida, espera y avisa. A los 110 segundos de vida se llama a sí misma con los mismos datos, y sigue otro proceso.
 
-Antes de avisar mira la sesión en la nube, que ya se sincroniza (ADR 0008): si después se salteó el descanso o empezó otro, no avisa.
+La tabla `rest_alerts` tiene una fila por dispositivo con el descanso que espera. La función lo anota al empezar y, antes de avisar, mira si sigue siendo ese. Así la app cancela al instante cuando se saltea el descanso.
 
-Le gana a Supabase Cron, que era la propuesta inicial, porque no deja nada corriendo cuando nadie entrena, no necesita tablas ni permisos nuevos y avisa en el segundo justo. La función actúa con la sesión de quien la llama: no puede ver más datos que esa persona.
+**Con la app a la vista no avisa**, porque el timer se ve en todas las pantallas. iOS no permite ocultar un aviso que ya llegó, así que hay que evitar mandarlo: unos segundos antes del final, si la app está a la vista, borra esa espera.
+
+Le gana a Supabase Cron, que era la propuesta inicial, porque no deja nada corriendo cuando nadie entrena, no necesita extensiones y avisa en el segundo justo. La función actúa con la sesión de quien la llama: no puede ver más datos que esa persona.
 
 ## Consecuencias
 - Es un aviso «si se puede»: si el proceso se apaga antes de tiempo o falta señal, no llega. El timer de la app sigue siendo el principal. Si fallara seguido, la alternativa es Cron.
-- Necesita señal al empezar **y** al terminar el descanso. Saltarlo sin señal puede dejar llegar un aviso viejo.
+- Necesita señal al empezar **y** al terminar el descanso. Saltarlo sin señal puede dejar llegar un aviso viejo. Sin internet queda el timer de la app, que no la necesita.
 - El [plan gratis](https://supabase.com/docs/guides/functions/pricing) incluye 500.000 llamadas por mes; un descanso usa una o dos.
 - En iPhone, sonido y vibración van juntos: una web no puede elegir uno solo. Con sonido activado y el teléfono en silencio, decide iOS.
 - La clave privada que firma los avisos es secreta: va en Supabase, nunca en la app.

@@ -96,8 +96,9 @@ Avisa el fin del descanso con la app cerrada. El porqué está en el [ADR 0010](
 
 1. **Crear las claves.** En la terminal: `npx web-push generate-vapid-keys`. Son dos: la app usa la pública para suscribirse, y el servidor firma cada aviso con la privada. Así Apple sabe que lo mandamos nosotros.
 2. **Guardarlas en Supabase.** En **Edge Functions → Secrets**, creá `VAPID_PUBLIC_KEY` y `VAPID_PRIVATE_KEY`. La privada no va en ningún otro lado.
-3. **Crear la función.** En **Edge Functions → Deploy a new function → Via Editor**, con el nombre `avisar-descanso`: tiene que ser ese, porque se llama a sí misma. Pegá todo `supabase/functions/avisar-descanso/index.ts` y tocá **Deploy**. Para actualizarla, se reemplaza el código y se despliega otra vez.
-4. **Mostrar la opción.** Creá en GitHub la variable `VITE_VAPID_PUBLIC_KEY` con la clave pública y volvé a ejecutar el workflow **Publicar**.
+3. **Crear la tabla.** En el SQL Editor, ejecutá `supabase/migrations/20261223200000_avisos_de_descanso.sql`.
+4. **Crear la función.** En **Edge Functions → Deploy a new function → Via Editor**, con el nombre `avisar-descanso`: tiene que ser ese, porque se llama a sí misma. Pegá todo `supabase/functions/avisar-descanso/index.ts` y tocá **Deploy**. Para actualizarla, se reemplaza el código y se despliega otra vez.
+5. **Mostrar la opción.** Creá en GitHub la variable `VITE_VAPID_PUBLIC_KEY` con la clave pública y volvé a ejecutar el workflow **Publicar**.
 
 Si un aviso no llega, mirá **Edge Functions → avisar-descanso → Logs**.
 
