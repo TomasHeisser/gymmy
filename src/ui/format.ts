@@ -20,6 +20,8 @@ export function formatDay(date: Date): string {
   return capitalize(text)
 }
 
+export const formatDays = (n: number) => (n === 1 ? '1 día' : `${n} días`)
+
 export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null }) =>
   p.repsBySet ? `${p.sets}x ${p.repsBySet.join(', ')}` : `${p.sets}x ${p.repsMin}-${p.repsMax}`
 
