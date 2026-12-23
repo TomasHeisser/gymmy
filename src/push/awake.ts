@@ -14,6 +14,9 @@ let grace: ReturnType<typeof setTimeout> | undefined
 /** Solo Safari permite mezclarse con otra app; en los demás, el audio cortaría la música. */
 const getAudioSession = () => (navigator as Navigator & { audioSession?: { type: string } }).audioSession
 
+/** Si este dispositivo puede avisar sin la nube. */
+export const canStayAwake = () => getAudioSession() !== undefined
+
 /** Hay que llamarla directo desde el toque que confirma la serie: si no, iOS no deja reproducir. */
 export function stayAwake(): void {
   const session = getAudioSession()
