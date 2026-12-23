@@ -14,3 +14,4 @@ Un ADR explica **por qué** se eligió algo: contexto, opciones y consecuencias.
 | [0008](0008-deteccion-de-cambios.md) | Detectar cambios comparando con la última versión compartida | Aceptada |
 | [0009](0009-conflictos-y-cuentas.md) | Conflictos, primer inicio de sesión y backups | Aceptada |
 | [0010](0010-aviso-fin-de-descanso.md) | Avisar el fin del descanso con un push | Propuesta |
+| [0011](0011-estilo-visual.md) | Destacar por color y no por tamaño | Aceptada |
