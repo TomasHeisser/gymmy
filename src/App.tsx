@@ -20,7 +20,6 @@ const RoutinesScreen = lazy(() => import('./features/routines/RoutinesScreen').t
 const RoutineScreen = lazy(() => import('./features/routines/RoutineScreen').then((m) => ({ default: m.RoutineScreen })))
 const ProgressScreen = lazy(() => import('./features/progress/ProgressScreen').then((m) => ({ default: m.ProgressScreen })))
 const ExerciseProgressScreen = lazy(() => import('./features/progress/ExerciseProgressScreen').then((m) => ({ default: m.ExerciseProgressScreen })))
-const BodyScreen = lazy(() => import('./features/body/BodyScreen').then((m) => ({ default: m.BodyScreen })))
 
 export function App() {
   const route = useRoute()
@@ -70,7 +69,6 @@ export function App() {
         {route.name === 'routine' && <RoutineScreen key={route.id} id={route.id} />}
         {route.name === 'progress' && <ProgressScreen view={route.view} />}
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
-        {route.name === 'body' && <BodyScreen />}
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
         <RestBar />

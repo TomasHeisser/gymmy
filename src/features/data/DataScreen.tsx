@@ -55,8 +55,8 @@ export function DataScreen() {
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">Más</h1>
-      <a href={paths.body} className="mb-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 text-lg font-semibold">Peso y calorías <span aria-hidden className="text-suave">›</span></a>
+      <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
+      <h1 className="mb-4 text-3xl font-bold">Cuenta y datos</h1>
       <AccountSection />
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>

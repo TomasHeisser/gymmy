@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { paths } from '../../app/route'
+import { ScreenTitle } from '../../app/ScreenTitle'
 import { getWorkouts } from '../../db/history'
 import { db } from '../../db/schema'
 import { localDate, parseLocalDate } from '../../domain/week'
@@ -41,7 +42,7 @@ export function HistoryScreen({ view }: { view?: string }) {
 
   return (
     <div className="lg:-mx-48">
-      <h1 className="mb-4 text-3xl font-bold">Historial</h1>
+      <div className="mb-4"><ScreenTitle>Historial</ScreenTitle></div>
       <WeekCard />
       <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} onChange={setMonth} onPick={pick} />
       {workouts.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
