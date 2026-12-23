@@ -20,6 +20,9 @@ const DETAILS = {
   exerciseProgress: 'progreso-ejercicio',
 } as const
 
+/** Subpantalla de un ejercicio. */
+export const PLAN = 'rutina'
+
 type Screen = keyof typeof SCREENS
 type Detail = keyof typeof DETAILS
 
@@ -39,6 +42,8 @@ export const paths = {
   body: '#/progreso/cuerpo',
   data: '#/datos',
   exercise: detail('exercise'),
+  /** Lo planeado en la rutina, sin salir del entrenamiento. */
+  exercisePlan: (id: string) => `${detail('exercise')(id)}/${PLAN}`,
   workout: detail('workout'),
   summary: detail('summary'),
   routine: detail('routine'),

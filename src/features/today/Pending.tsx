@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../../db/schema'
 import { addPending, getWeek } from '../../db/week'
-import { removeFromSession } from '../../db/workouts'
 import { formatPlan } from '../../ui/format'
 
 /** Si se salteó un día entero, la lista completa taparía lo que toca hoy. */
@@ -18,8 +17,10 @@ interface Props {
 export function Pending({ now, dayId }: Props) {
   const week = useLiveQuery(() => getWeek(db, now), [now])
   const [showAll, setShowAll] = useState(false)
-  if (!week || week.pending.length === 0) return null
-  const shown = showAll ? week.pending : week.pending.slice(0, SHOWN)
+  // Los ya sumados están arriba, en «Recuperás hoy»; se quitan desde sus opciones.
+  const pending = week?.pending.filter((p) => !p.addedToday) ?? []
+  if (pending.length === 0) return null
+  const shown = showAll ? pending : pending.slice(0, SHOWN)
 
   return (
     <section className="mt-6">
@@ -32,17 +33,17 @@ export function Pending({ now, dayId }: Props) {
               <span className="text-suave">{formatPlan(p)} · de {p.dayName}</span>
             </span>
             <button
-              onClick={() => void (p.addedToday ? removeFromSession(db, p.id) : addPending(db, p.id, dayId))}
-              aria-label={`${p.addedToday ? 'Quitar de hoy' : 'Sumar a hoy'}: ${p.name}`}
-              className={`h-11 shrink-0 rounded-xl border px-3 font-semibold ${p.addedToday ? 'border-transparent text-suave' : 'border-linea'}`}
+              onClick={() => void addPending(db, p.id, dayId)}
+              aria-label={`Sumar a hoy: ${p.name}`}
+              className="h-11 shrink-0 rounded-xl border border-linea px-3 font-semibold"
             >
-              {p.addedToday ? 'Quitar' : 'Sumar a hoy'}
+              Sumar a hoy
             </button>
           </li>
         ))}
       </ul>
-      {shown.length < week.pending.length && (
-        <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold text-acento">Ver los {week.pending.length}</button>
+      {shown.length < pending.length && (
+        <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold text-acento">Ver los {pending.length}</button>
       )}
       <p className="mt-2 text-suave">Lo que no recuperes antes del domingo queda como omitido.</p>
     </section>

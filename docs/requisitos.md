@@ -64,6 +64,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-27 | Ver en la lista del día el peso de cada ejercicio y si toca subirlo | 6 |
 | RF-28 | Al finalizar, ver un resumen: series, volumen, mejoras y qué sube la próxima vez | 6 |
 | RF-29 | Ver una ilustración del ejercicio al final de su pantalla | 6 |
+| RF-34 | Desde el entrenamiento, cambiar series, reps o descanso en la rutina, o poner otro ejercicio en su lugar, sin perder el historial | 6 |
 
 ### Datos y cuenta
 

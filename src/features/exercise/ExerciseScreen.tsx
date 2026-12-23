@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
-import { paths } from '../../app/route'
+import { lazy, Suspense, useState } from 'react'
+import { paths, PLAN } from '../../app/route'
 import { db } from '../../db/schema'
 import {
-  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, replaceExercise, setCompleted,
+  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise, setCompleted,
   type SetState, type Superset,
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
@@ -12,13 +12,23 @@ import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, raiseEach, sh
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
-import { Illustration } from './Illustration'
+import { useSubpath } from '../routines/nav'
+import { Illustration, ILLUSTRATION_ID } from './Illustration'
+import { type Action, Options } from './Options'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 
 const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
 
+// Aparte: el formulario es de Rutina y no hace falta para registrar series.
+const EditPlanned = lazy(() => import('../routines/EditPlanned').then((m) => ({ default: m.EditPlanned })))
+
 export function ExerciseScreen({ id }: { id: string }) {
+  const [section] = useSubpath(2)
+  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} />
+}
+
+function Workout({ id }: { id: string }) {
   const data = useLiveQuery(async () => {
     const [state, active, open, superset, isDeload] = await Promise.all([
       getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db),
@@ -33,26 +43,43 @@ export function ExerciseScreen({ id }: { id: string }) {
     const link = (i: number) => (siblings[i] ? { id: siblings[i].id, name: names[i]?.name ?? '' } : null)
     return { state, superset, isDeload, isRecovered, previous: link(index - 1), next: link(index + 1) }
   }, [id])
-  const [isReplacing, setIsReplacing] = useState(false)
+  const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
+  const [showOptions, setShowOptions] = useState(false)
+  const [showNotes, setShowNotes] = useState(false)
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
   const { state, superset, isDeload, isRecovered, previous, next } = data
   const isStarted = state.sets.some((s) => s.completedAt !== null)
-  if (isReplacing && !isStarted) return <ReplaceExercise state={state} onClose={() => setIsReplacing(false)} />
+  if (choosing && !isStarted) return <ReplaceExercise state={state} scope={choosing} onClose={() => setChoosing(null)} />
+
+  function choose(action: Action) {
+    setShowOptions(false)
+    if (action === 'notes') setShowNotes(true)
+    if (action === 'replace') setChoosing('today')
+    if (action === 'swap') setChoosing('routine')
+    if (action === 'illustration') document.getElementById(ILLUSTRATION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    if (action === 'remove') void removeFromSession(db, id).then(() => { window.location.hash = paths.today })
+  }
 
   return (
     <>
-      <Header state={state} superset={superset} isRecovered={isRecovered} isStarted={isStarted} />
+      <Header
+        state={state}
+        superset={superset}
+        isRecovered={isRecovered}
+        isStarted={isStarted}
+        showNotes={showNotes}
+        onHideNotes={() => setShowNotes(false)}
+        onOptions={() => setShowOptions(true)}
+      />
       <Sets state={state} superset={superset} isDeload={isDeload} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
       </nav>
-      {!isStarted && (
-        <button onClick={() => setIsReplacing(true)} className="mt-4 min-h-11 w-full text-suave underline underline-offset-4">Reemplazar solo por hoy</button>
-      )}
       <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
+      {showOptions && <Options state={state} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={() => setShowOptions(false)} />}
     </>
   )
 }
@@ -62,16 +89,18 @@ interface HeaderProps {
   superset: Superset | null
   isRecovered: boolean
   isStarted: boolean
+  showNotes: boolean
+  onHideNotes: () => void
+  onOptions: () => void
 }
 
-function Header({ state, superset, isRecovered, isStarted }: HeaderProps) {
-  const [showNotes, setShowNotes] = useState(false)
+function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNotes, onOptions }: HeaderProps) {
   const { exercise, replaced, planned, day, restSeconds } = state
   return (
     <header className="mb-4">
       <div className="flex justify-between">
         <a href={paths.today} className="-ml-2 px-2 py-2.5 font-semibold text-acento">‹ {isRecovered ? 'Hoy' : day.name}</a>
-        <button onClick={() => setShowNotes(!showNotes)} aria-expanded={showNotes} className="-mr-2 px-2 py-2.5 font-semibold text-acento">Notas</button>
+        <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold text-acento">Opciones</button>
       </div>
       <h1 className="text-2xl font-bold leading-tight">{exercise.name}</h1>
       <p className="text-suave">
@@ -86,15 +115,18 @@ function Header({ state, superset, isRecovered, isStarted }: HeaderProps) {
         </p>
       )}
       {showNotes && (
-        <textarea
-          key={exercise.id}
-          aria-label="Notas del ejercicio"
-          defaultValue={exercise.notes}
-          placeholder="Por ejemplo: asiento en 4, agarre neutro"
-          rows={3}
-          onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
-          className="mt-3 w-full rounded-xl border border-linea bg-panel p-3 text-base"
-        />
+        <div className="mt-3">
+          <textarea
+            key={exercise.id}
+            aria-label="Notas del ejercicio"
+            defaultValue={exercise.notes}
+            placeholder="Por ejemplo: asiento en 4, agarre neutro"
+            rows={3}
+            onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
+            className="w-full rounded-xl border border-linea bg-panel p-3 text-base"
+          />
+          <button onClick={onHideNotes} className="-ml-2 min-h-11 px-2 font-semibold text-acento">Ocultar notas</button>
+        </div>
       )}
     </header>
   )
