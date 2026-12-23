@@ -15,7 +15,7 @@ import { button, input } from './styles'
 export function Catalog() {
   return (
     <>
-      <BackLink href={paths.routines}>Rutinas</BackLink>
+      <BackLink href={paths.routines}>Rutina</BackLink>
       <ExercisePicker
         title="Ejercicios"
         onPick={(id) => { window.location.hash = links.catalogExercise(id) }}

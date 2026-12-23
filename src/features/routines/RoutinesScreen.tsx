@@ -1,18 +1,26 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
-import { ScreenTitle } from '../../app/ScreenTitle'
-import { activateRoutine, createRoutine, deleteRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
+import { activateRoutine, createRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
 import { db } from '../../db/schema'
 import { Catalog, EditExercise } from './Catalog'
-import { CATALOG, links, useSubpath } from './nav'
-import { ActiveBadge, Confirm, ErrorText, NameForm, useAction } from './parts'
+import { ALL, CATALOG, useSubpath } from './nav'
+import { ActiveBadge, BackLink, ErrorText, NameForm, useAction } from './parts'
+import { RoutineScreen } from './RoutineScreen'
 import { button, primary } from './styles'
 
 export function RoutinesScreen() {
   const [section, exerciseId] = useSubpath(1)
-  if (section !== CATALOG) return <RoutineList />
-  return exerciseId ? <EditExercise key={exerciseId} id={exerciseId} /> : <Catalog />
+  if (section === CATALOG) return exerciseId ? <EditExercise key={exerciseId} id={exerciseId} /> : <Catalog />
+  return section === ALL ? <RoutineList /> : <ActiveRoutine />
+}
+
+/** La pestaña abre la rutina que se está haciendo. La lista solo hace falta para cambiarla. */
+function ActiveRoutine() {
+  const routines = useLiveQuery(() => getRoutines(db))
+  if (!routines) return null
+  const active = routines.find((r) => r.isActive)
+  return active ? <RoutineScreen key={active.id} id={active.id} /> : <RoutineList />
 }
 
 function RoutineList() {
@@ -22,7 +30,8 @@ function RoutineList() {
 
   return (
     <>
-      <div className="mb-4"><ScreenTitle>Rutinas</ScreenTitle></div>
+      <BackLink href={paths.routines}>Rutina</BackLink>
+      <h1 className="mb-4 text-3xl font-bold">Rutinas</h1>
       {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
       <ul className="mb-3 space-y-3">
         {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
@@ -37,17 +46,12 @@ function RoutineList() {
       ) : (
         <button onClick={() => setCreating(true)} className={`${primary} w-full`}>Crear rutina</button>
       )}
-      <a href={links.catalog} className="mt-6 flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 font-semibold active:bg-linea">
-        Catálogo de ejercicios <span aria-hidden className="text-suave">›</span>
-      </a>
     </>
   )
 }
 
 function RoutineCard({ routine: r }: { routine: RoutineSummary }) {
-  const [deleting, setDeleting] = useState(false)
   const { error, run } = useAction()
-  const remove = () => void run(() => deleteRoutine(db, r.id))
 
   return (
     <li className="rounded-xl bg-panel p-3">
@@ -66,12 +70,7 @@ function RoutineCard({ routine: r }: { routine: RoutineSummary }) {
           <button aria-label={`Activar ${r.name}`} onClick={() => void run(() => activateRoutine(db, r.id))} className={`${button} flex-1`}>Activar</button>
         )}
         <button aria-label={`Duplicar ${r.name}`} onClick={() => void run(() => duplicateRoutine(db, r.id))} className={`${button} flex-1`}>Duplicar</button>
-        {/* Con la activa no se pregunta: deleteRoutine explica por qué no se puede. */}
-        <button aria-label={`Borrar ${r.name}`} onClick={r.isActive ? remove : () => setDeleting(true)} className={`${button} flex-1`}>Borrar</button>
       </div>
-      {deleting && (
-        <Confirm text="¿Borrar esta rutina? Lo ya entrenado no se pierde." confirm="Borrar" onCancel={() => setDeleting(false)} onConfirm={remove} />
-      )}
       <ErrorText>{error}</ErrorText>
     </li>
   )
