@@ -24,7 +24,9 @@ export function toRemote(row: Base): RemoteRow {
 }
 
 export function fromRemote(row: RemoteRow): Base {
-  return Object.fromEntries(Object.entries(row).map(([key, value]) => [
+  // Opcional en la app: sin valor, no se guarda. Así una fila que nadie editó es igual en todos los dispositivos.
+  const present = Object.entries(row).filter(([key, value]) => key !== 'reps_by_set' || value !== null)
+  return Object.fromEntries(present.map(([key, value]) => [
     toCamel(key),
     // Postgres escribe +00:00 y la app compara y ordena textos terminados en Z.
     key.endsWith('_at') && typeof value === 'string' ? new Date(value).toISOString() : value,

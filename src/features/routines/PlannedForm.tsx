@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { type DayView, type PlannedExercise, type PlannedValues, removePlanned, updatePlanned } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
+import { MAX_SETS, resizeTargets } from '../../domain/routine-edits'
 import { NumberField } from '../../ui/NumberField'
 import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
@@ -17,7 +18,7 @@ interface Props {
 export function PlannedForm({ routineId, day, planned }: Props) {
   const { exercise } = planned
   const [values, setValues] = useState<PlannedValues>({
-    sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg,
+    sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, repsBySet: planned.repsBySet ?? null, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg,
   })
   const [removing, setRemoving] = useState(false)
   useScrollToTop()
@@ -40,11 +41,7 @@ export function PlannedForm({ routineId, day, planned }: Props) {
           })
         }}
       >
-        <div className="grid grid-cols-3 gap-3">
-          <Field label="Series"><NumberField label="Series" integer value={values.sets} onChange={(sets) => set({ sets })} /></Field>
-          <Field label="Reps mín."><NumberField label="Reps mínimas" integer value={values.repsMin} onChange={(repsMin) => set({ repsMin })} /></Field>
-          <Field label="Reps máx."><NumberField label="Reps máximas" integer value={values.repsMax} onChange={(repsMax) => set({ repsMax })} /></Field>
-        </div>
+        <RepsFields values={values} onChange={set} />
         <Field label="Descanso">
           <RestSelect value={values.restSeconds} inherited={exercise.defaultRestSeconds} onChange={(restSeconds) => set({ restSeconds })} />
         </Field>
@@ -72,6 +69,42 @@ export function PlannedForm({ routineId, day, planned }: Props) {
         />
       ) : (
         <button onClick={() => setRemoving(true)} className={`${button} mt-3 w-full`}>Quitar del día</button>
+      )}
+    </>
+  )
+}
+
+/** El mismo rango para todas las series, o un objetivo para cada una. */
+function RepsFields({ values, onChange }: { values: PlannedValues; onChange: (change: Partial<PlannedValues>) => void }) {
+  const { sets, repsMin, repsMax, repsBySet } = values
+  const targets = resizeTargets(repsBySet ?? [repsMax], Math.min(sets ?? 0, MAX_SETS))
+  const option = 'min-h-11 rounded-lg px-2 font-semibold text-suave aria-pressed:bg-linea aria-pressed:text-texto'
+  return (
+    <>
+      <div role="group" aria-label="Repeticiones" className="grid grid-cols-2 gap-1 rounded-xl bg-panel p-1">
+        <button type="button" aria-pressed={!repsBySet} onClick={() => onChange({ repsBySet: null })} className={option}>Mismo rango</button>
+        <button type="button" aria-pressed={!!repsBySet} onClick={() => { if (!repsBySet) onChange({ repsBySet: targets }) }} className={option}>Reps por serie</button>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <Field label="Series"><NumberField label="Series" integer value={sets} onChange={(next) => onChange({
+          // Al achicar se conservan las que sobran, por si se vuelve atrás: al guardar se recortan.
+          sets: next, repsBySet: repsBySet && next !== null && next > repsBySet.length ? resizeTargets(repsBySet, Math.min(next, MAX_SETS)) : repsBySet,
+        })} /></Field>
+        {!repsBySet && (
+          <>
+            <Field label="Reps mín."><NumberField label="Reps mínimas" integer value={repsMin} onChange={(next) => onChange({ repsMin: next })} /></Field>
+            <Field label="Reps máx."><NumberField label="Reps máximas" integer value={repsMax} onChange={(next) => onChange({ repsMax: next })} /></Field>
+          </>
+        )}
+      </div>
+      {repsBySet && (
+        <div className="grid grid-cols-4 gap-3">
+          {targets.map((reps, i) => (
+            <Field key={i} label={`Serie ${i + 1}`}>
+              <NumberField label={`Reps de la serie ${i + 1}`} integer value={reps} onChange={(next) => onChange({ repsBySet: (repsBySet.length > targets.length ? repsBySet : targets).with(i, next) })} />
+            </Field>
+          ))}
+        </div>
       )}
     </>
   )

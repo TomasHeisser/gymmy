@@ -8,7 +8,7 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, raiseEach, shiftWeights } from '../../domain/set-edits'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
@@ -118,11 +118,11 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
     <>
       {suggestion !== null && (
         <button
-          onClick={() => change((s) => applySuggestion(s, suggestion, planned.repsMin))}
+          onClick={() => change((s) => planned.repsBySet ? raiseEach(s, step, planned.repsBySet) : applySuggestion(s, suggestion, planned.repsMin))}
           className="mb-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-acento/15 px-4 text-left"
         >
-          <span>Llegaste a {planned.repsMax} reps</span>
-          <span className="font-semibold text-acento">Subir a {formatKg(suggestion)}</span>
+          <span>{planned.repsBySet ? 'Cumpliste todas las series' : `Llegaste a ${planned.repsMax} reps`}</span>
+          <span className="font-semibold text-acento">{planned.repsBySet ? `Subir ${formatKg(step)} en cada una` : `Subir a ${formatKg(suggestion)}`}</span>
         </button>
       )}
       {deloadTo !== null && (

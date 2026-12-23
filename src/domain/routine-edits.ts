@@ -10,6 +10,12 @@ export type Step = -1 | 1
 /** Nulo mientras el campo está vacío en pantalla. */
 export type Draft<T> = { [K in keyof T]: T[K] | null }
 
+export type PrescriptionDraft = Draft<Omit<Prescription, 'repsBySet'>> & { repsBySet?: (number | null)[] | null }
+
+/** Ajusta la lista a la cantidad de series. Las nuevas copian la última. */
+export const resizeTargets = (targets: (number | null)[], sets: number) =>
+  Array.from({ length: sets }, (_, i) => (i < targets.length ? targets[i]! : targets.at(-1) ?? null))
+
 export interface ExerciseValues {
   name: string
   equipment: Equipment
@@ -34,8 +40,13 @@ export function checkName(name: string): string {
   return clean
 }
 
-export function checkPrescription({ sets, repsMin, repsMax }: Draft<Prescription>): Prescription {
+export function checkPrescription({ sets, repsMin, repsMax, repsBySet }: PrescriptionDraft): Prescription {
   if (!isBetween(sets, 1, MAX_SETS)) throw new EditError(`Las series van de 1 a ${MAX_SETS}.`)
+  if (repsBySet) {
+    const targets = repsBySet.slice(0, sets).flatMap((reps) => (isBetween(reps, 1, MAX_REPS) ? [reps] : []))
+    if (targets.length !== sets) throw new EditError(`Completá las reps de cada serie, de 1 a ${MAX_REPS}.`)
+    return { sets, repsMin: Math.min(...targets), repsMax: Math.max(...targets), repsBySet: targets }
+  }
   if (!isBetween(repsMin, 1, MAX_REPS) || !isBetween(repsMax, 1, MAX_REPS)) throw new EditError(`Las reps van de 1 a ${MAX_REPS}.`)
   if (repsMin > repsMax) throw new EditError('Las reps mínimas no pueden superar a las máximas.')
   return { sets, repsMin, repsMax }

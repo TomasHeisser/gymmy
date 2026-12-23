@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { addDrop, addWarmup, applySuggestion, editSet, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applySuggestion, editSet, raiseEach, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -53,4 +53,9 @@ it('agrega calentamiento al principio y drop después de la última hecha', () =
 it('al volver a confirmar una serie anterior, queda antes de la siguiente', () => {
   const r = toggleSet([set(60, 10), set(60, 9, AT), set(60, 8)], 0, '2026-12-21T12:05:00Z')
   expect(r.map((s) => s.completedAt)).toEqual([AT, AT, null])
+})
+
+it('con reps por serie sube lo mismo en cada una y vuelve a su objetivo', () => {
+  const raised = raiseEach([set(20, 8, null, 'warmup'), set(50, 13), set(45, 11), set(40, 12)], 2.5, [12, 11, 10])
+  expect(raised.map((s) => [s.weightKg, s.reps])).toEqual([[20, 8], [52.5, 12], [47.5, 11], [42.5, 10]])
 })

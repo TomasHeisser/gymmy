@@ -45,6 +45,11 @@ export interface RoutineExercise extends Base {
   sets: number
   repsMin: number
   repsMax: number
+  /**
+   * Opcional: las filas viejas no lo tienen y no hace falta migrarlas. Con valor,
+   * `sets`, `repsMin` y `repsMax` salen de acá.
+   */
+  repsBySet?: number[] | null
   restSeconds: number | null
   initialWeightKg: number | null
   /** Mismo valor = misma superserie, dentro de un día. `null` si va solo. */

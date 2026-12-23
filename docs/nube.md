@@ -20,7 +20,7 @@ Si una clave secreta se filtra, anulala desde el panel y creá otra. Borrarla de
 
 ## 1. Crear el proyecto
 1. En [supabase.com](https://supabase.com), creá un proyecto en el plan gratis. Elegí la región más cercana y guardá la contraseña en tu gestor.
-2. Abrí **SQL Editor**, pegá todo `supabase/migrations/20261221000000_gymmy.sql` y ejecutalo **una sola vez**. Tiene que terminar sin errores.
+2. Abrí **SQL Editor**, pegá todo `supabase/migrations/20261221000000_gymmy.sql` y ejecutalo **una sola vez**. Tiene que terminar sin errores. Después, lo mismo con los otros archivos de esa carpeta, en orden de fecha.
 
 ## 2. Autorizar mails
 En **SQL Editor**, con los mails en minúscula:

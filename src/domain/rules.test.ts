@@ -17,6 +17,20 @@ describe('RN-04 · subir peso', () => {
   it('con una sola serie planeada alcanza esa', () =>
     expect(suggestWeight(sets(60, 12), { ...plan, sets: 1 }, 2.5)).toBe(62.5))
   it('sin historial no sugiere', () => expect(suggestWeight([], plan, 2.5)).toBeNull())
+
+  describe('con reps por serie', () => {
+    const bySet = { sets: 4, repsMin: 10, repsMax: 12, repsBySet: [12, 11, 11, 10] }
+    const open = (weights: number[]) => weights.map((weightKg) => ({ type: 'working' as const, weightKg, reps: 10, completedAt: null }))
+    const pyramid = [...sets(40, 12), ...sets(45, 11), ...sets(50, 11), ...sets(55, 10)]
+    it('sugiere si cada serie llegó a la suya, aunque cambie el peso', () => expect(suggestWeight(pyramid, bySet, 2.5)).toBe(42.5))
+    it('no sugiere si una quedó corta', () => expect(suggestWeight([...pyramid.slice(0, 3), ...sets(55, 9)], bySet, 2.5)).toBeNull())
+    it('no sugiere si faltó una', () => expect(suggestWeight(pyramid.slice(0, 3), bySet, 2.5)).toBeNull())
+    it('deja de ofrecerlo una vez aceptado, también con peso descendente', () => {
+      const falling = [...sets(50, 12), ...sets(45, 11), ...sets(40, 11), ...sets(35, 10)]
+      expect(pendingRaise(open([50, 45, 40, 35]), falling, bySet, 2.5)).toBe(52.5)
+      expect(pendingRaise(open([52.5, 47.5, 42.5, 37.5]), falling, bySet, 2.5)).toBeNull()
+    })
+  })
 })
 
 describe('sugerencia pendiente', () => {
