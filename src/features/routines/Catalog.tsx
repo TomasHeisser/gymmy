@@ -5,7 +5,8 @@ import { getCatalog } from '../../db/routines'
 import { db } from '../../db/schema'
 import { matchesSearch } from '../../domain/routine-edits'
 import { ExerciseForm } from './ExerciseForm'
-import { MUSCLES } from '../../ui/muscles'
+import { MuscleFilter } from '../../ui/MuscleFilter'
+import { isInGroup, type MuscleGroup, MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links, useScrollToTop } from './nav'
 import { BackLink } from './parts'
@@ -51,6 +52,7 @@ interface Props {
 /** Catálogo con buscador. Sirve para editarlo y para sumar un ejercicio a un día. */
 export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
   const [query, setQuery] = useState('')
+  const [group, setGroup] = useState<MuscleGroup | null>(null)
   const [creating, setCreating] = useState(false)
   const catalog = useLiveQuery(() => getCatalog(db))
   useScrollToTop()
@@ -73,7 +75,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
     )
   }
 
-  const found = catalog.filter((e) => matchesSearch(searchText(e), query))
+  const found = catalog.filter((e) => isInGroup(e.primaryMuscle, group) && matchesSearch(searchText(e), query))
   return (
     <>
       <h1 className="mb-3 text-2xl font-bold leading-tight">{title}</h1>
@@ -86,7 +88,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
         onChange={(e) => setQuery(e.target.value)}
         className={`${input} h-12`}
       />
-      <button onClick={() => setCreating(true)} className={`${button} my-3 w-full`}>Crear ejercicio</button>
+      <MuscleFilter value={group} onChange={setGroup} />
       {found.length === 0 && <p role="status" className="text-suave">No hay ejercicios que coincidan.</p>}
       <ul className="space-y-2">
         {found.map((e) => (
@@ -104,6 +106,8 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
           </li>
         ))}
       </ul>
+      {/* Al final: se llega acá después de buscar y no encontrarlo. */}
+      <button onClick={() => setCreating(true)} className={`${button} mt-4 w-full`}>Crear ejercicio</button>
     </>
   )
 }
