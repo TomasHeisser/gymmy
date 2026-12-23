@@ -17,6 +17,7 @@ import { Illustration, ILLUSTRATION_ID } from './Illustration'
 import { type Action, Options } from './Options'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
+import { Title } from '../../ui/Title'
 
 const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
 
@@ -102,7 +103,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
         <a href={paths.today} className="-ml-2 px-2 py-2.5 font-semibold text-acento">‹ {isRecovered ? 'Hoy' : day.name}</a>
         <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold text-acento">Opciones</button>
       </div>
-      <h1 className="text-2xl font-bold leading-tight">{exercise.name}</h1>
+      <Title className="mb-1">{exercise.name}</Title>
       <p className="text-suave">
         {formatPlan(planned)}{exercise.isUnilateral && ' por lado'}{isRecovered && ` · de ${day.name}`} · descanso {formatClock(superset?.restSeconds ?? restSeconds)}{superset && ' por vuelta'}
       </p>

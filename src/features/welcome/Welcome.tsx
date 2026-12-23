@@ -5,6 +5,7 @@ import { db } from '../../db/schema'
 import { isCloudConfigured, loadCloud } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
 import { NameForm } from '../routines/parts'
+import { Title } from '../../ui/Title'
 
 const card = 'w-full rounded-xl bg-panel px-4 py-3 text-left active:bg-linea disabled:opacity-60'
 
@@ -48,8 +49,8 @@ export function Welcome({ onDone }: { onDone: () => void }) {
 
   return (
     <>
-      <h1 className="mt-6 text-3xl font-bold">Te damos la bienvenida a Gymmy</h1>
-      <p className="mb-6 mt-1 text-suave">¿Cómo querés empezar?</p>
+      <Title className="mt-6">Te damos la bienvenida a Gymmy</Title>
+      <p className="mb-6 mt-2 text-suave">¿Cómo querés empezar?</p>
       <div className="space-y-3">
         {isCloudConfigured && cloud.phase !== 'signed-in' && (
           <Choice title="Iniciar sesión con Google" hint="Trae tus datos o los guarda en la nube" disabled={isLeaving} onClick={() => void signIn()} />
