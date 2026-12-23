@@ -50,7 +50,7 @@ export function Illustration({ exerciseId, name }: { exerciseId: string; name: s
           />
         ))}
       </div>
-      <figcaption className="mt-2 text-sm text-suave">
+      <figcaption className="mt-2 text-[0.9375rem] text-suave">
         {difference && `En el dibujo, ${difference}. `}
         Ilustración de <a href="https://github.com/everkinetic/data" className="underline underline-offset-2">Everkinetic</a>,{' '}
         <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" className="underline underline-offset-2">CC BY-SA 4.0</a>

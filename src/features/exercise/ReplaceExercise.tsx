@@ -64,10 +64,10 @@ function Options({ title, exercises, onChoose }: { title: string; exercises: Exe
   return (
     <section className="mt-5">
       <h2 className="mb-2 text-xl font-bold">{title}</h2>
-      <ul className="space-y-2">
+      <ul>
         {exercises.map((e) => (
           <li key={e.id}>
-            <button onClick={() => void onChoose(e)} className="min-h-12 w-full rounded-xl bg-panel px-4 py-2 text-left font-semibold active:bg-linea">
+            <button onClick={() => void onChoose(e)} className="min-h-13 w-full border-b border-linea py-2 text-left font-semibold active:bg-panel">
               {e.name}
             </button>
           </li>

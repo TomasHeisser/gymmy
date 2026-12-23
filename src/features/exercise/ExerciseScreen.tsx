@@ -19,6 +19,7 @@ import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 import { Title } from '../../ui/Title'
 
+const ROW = 'grid grid-cols-[1rem_1fr_6.25rem_3.5rem_3rem] items-center gap-2 px-2'
 const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
 
 // Aparte: el formulario es de Rutina y no hace falta para registrar series.
@@ -145,7 +146,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const deloadTo = isDeload && untouched ? suggestDeload(sets, prefill.sets, step) : null
   const current = sets.findIndex((s) => s.completedAt === null)
   const canShift = open.some((s) => s.weightKg !== null)
-  const button = 'h-12 rounded-xl border border-linea bg-panel font-semibold disabled:opacity-40'
+  const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
   return (
     <>
@@ -171,38 +172,44 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
         <p className="mb-4 rounded-xl bg-panel px-4 py-3 text-suave">En otro gimnasio usaste {formatKg(prefill.otherGymWeightKg)} kg.</p>
       )}
 
-      <div aria-hidden className="mb-1 grid grid-cols-[1fr_5.5rem_4.5rem_3rem] gap-2 px-3 text-center text-sm text-suave">
-        <span className="text-left">Última vez</span><span>kg</span><span>reps</span>
+      <div aria-hidden className={`${ROW} -mx-2 mb-1.5 text-center text-[0.9375rem] text-suave`}>
+        <span className="col-span-2 pl-6 text-left">Última vez</span><span>kg</span><span>reps</span>
       </div>
-      <ol className="space-y-2">
+      <ol className="-mx-2 space-y-1">
         {sets.map((set, i) => {
           const nth = sets.slice(0, i).filter((s) => s.type === set.type).length
           const last = prefill.previous.filter((s) => s.type === set.type)[nth]
           const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
           const done = set.completedAt !== null
+          const isCurrent = i === current
+          const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
+          const look = isCurrent ? 'current' : 'set'
           const better = done && set.type === 'working' ? improvement(last, set) : null
           return (
             <li
               // Por posición: el id aparece al guardar la primera tecla y cambiarlo cerraría el teclado.
               key={i}
-              className={`grid grid-cols-[1fr_5.5rem_4.5rem_3rem] items-center gap-2 rounded-xl border px-3 py-2 ${done ? 'border-transparent bg-ok/15' : i === current ? 'border-acento bg-panel' : 'border-transparent bg-panel'}`}
+              aria-current={isCurrent ? 'step' : undefined}
+              // Lo que toca cambia de color, nunca de tamaño: al marcar, nada se mueve de lugar.
+              className={`${ROW} min-h-18 rounded-xl ${isCurrent ? 'bg-acento text-sobre-acento' : ''}`}
             >
-              <div className="min-w-0 text-suave">
+              <span aria-hidden className={`font-titulo text-[1.375rem] font-semibold ${soft}`}>{set.type === 'working' && nth + 1}</span>
+              <div className={`min-w-0 text-[0.9375rem] leading-tight ${soft}`}>
                 {set.type !== 'working' && (
-                  <button onClick={() => change((s) => s.toSpliced(i, 1))} aria-label={`Quitar ${name}`} className="block min-h-11 text-left text-sm font-semibold text-texto">
-                    {set.type === 'drop' ? 'Drop' : 'Calent.'} <span className="text-suave">✕</span>
+                  <button onClick={() => change((s) => s.toSpliced(i, 1))} aria-label={`Quitar ${name}`} className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}>
+                    {set.type === 'drop' ? 'Drop' : 'Calent.'} <span className={soft}>✕</span>
                   </button>
                 )}
                 {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
                 {!last && set.type === 'working' && '—'}
                 {better && (
-                  <span className="block text-sm font-semibold text-ok">
+                  <span className="block font-semibold text-acento">
                     {'kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`}
                   </span>
                 )}
               </div>
-              <NumberField label={`${name}, kilos`} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
-              <NumberField label={`${name}, repeticiones`} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
+              <NumberField label={`${name}, kilos`} look={look} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
+              <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
               <button
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
                 aria-pressed={done}
@@ -212,7 +219,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                   const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
                   fields[set.weightKg === null ? 0 : 1]?.focus()
                 }}
-                className={`grid size-12 place-items-center ${done || canConfirm(set) ? '' : 'opacity-40'}`}
+                className={`grid size-12 place-items-center ${isCurrent ? '' : 'text-suave'} ${done || canConfirm(set) ? '' : 'opacity-40'}`}
               >
                 <Check on={done} />
               </button>
@@ -223,8 +230,8 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       {superset && <SupersetNav superset={superset} currentId={planned.id} />}
       {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: escribí el peso, corregí las reps y tocá el círculo. Las demás series se completan solas.</p>}
 
-      <p className="mb-2 mt-5 text-sm text-suave">Series sin confirmar</p>
-      <div className="grid grid-cols-2 gap-3">
+      <p className="mb-2 mt-5 text-[0.9375rem] text-suave">Series sin confirmar</p>
+      <div className="grid grid-cols-2 gap-2">
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step))} className={button}>− {formatKg(step)}</button>
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step))} className={button}>+ {formatKg(step)}</button>
         <button onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
