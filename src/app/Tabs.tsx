@@ -6,13 +6,12 @@ const TABS: { label: string; icon: keyof typeof ICONS; href: string; routes: Rou
   { label: 'Historial', icon: 'calendar', href: paths.history, routes: ['history', 'workout'] },
   { label: 'Rutinas', icon: 'list', href: paths.routines, routes: ['routines', 'routine'] },
   { label: 'Progreso', icon: 'chart', href: paths.progress, routes: ['progress', 'exerciseProgress'] },
-  { label: 'Más', icon: 'more', href: paths.data, routes: ['data', 'body'] },
 ]
 
 export function Tabs({ current }: { current: Route['name'] }) {
   return (
     <nav aria-label="Secciones" className="border-t border-linea">
-      <div className="mx-auto grid max-w-xl grid-cols-5">
+      <div className="mx-auto grid max-w-xl grid-cols-4">
         {TABS.map(({ label, icon, href, routes }) => (
           <a
             key={href}

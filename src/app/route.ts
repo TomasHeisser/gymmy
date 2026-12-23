@@ -9,7 +9,6 @@ const SCREENS = {
   history: 'historial',
   routines: 'rutinas',
   progress: 'progreso',
-  body: 'cuerpo',
   data: 'datos',
 } as const
 
@@ -37,7 +36,7 @@ export const paths = {
   routines: '#/rutinas',
   progress: '#/progreso',
   progressView: (view: string) => `#/progreso/${view}`,
-  body: '#/cuerpo',
+  body: '#/progreso/cuerpo',
   data: '#/datos',
   exercise: detail('exercise'),
   workout: detail('workout'),

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
+import { ScreenTitle } from '../../app/ScreenTitle'
 import { db } from '../../db/schema'
 import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
 import { finishSession, setBadDay, setDeload } from '../../db/workouts'
@@ -34,7 +35,7 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
   return (
     <>
       <header className="mb-4">
-        <h1 className="text-3xl font-bold">{day?.name ?? 'Semana completa'}</h1>
+        <ScreenTitle>{day?.name ?? 'Semana completa'}</ScreenTitle>
         <p className="text-suave">
           {review ? `Lo hiciste el ${formatDay(parseLocalDate(review.date)).toLowerCase()} · ${review.minutes} min` : formatDay(now)}
           {day && !review && ` · ${doneCount} de ${day.exercises.length} ejercicios`}

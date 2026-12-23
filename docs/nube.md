@@ -86,7 +86,7 @@ rollback;
 **Un mail no autorizado no entra.** Iniciá sesión con otra cuenta de Google, en una ventana privada (si Google está en modo de prueba, agregala antes como *test user*). La app tiene que decir "Esta cuenta no está autorizada".
 
 ## 7. Primer inicio de sesión
-1. **Primero en el iPhone**, que tiene tu historial: abrí la app instalada, **Más → Iniciar sesión con Google**, y esperá "Todo sincronizado".
+1. **Primero en el iPhone**, que tiene tu historial: abrí la app instalada, tocá el ícono de cuenta (arriba a la derecha) y después **Iniciar sesión con Google**, y esperá "Todo sincronizado".
 2. Después en la Mac, con la misma cuenta. Su rutina inicial no pisa la tuya.
 
 Si en el iPhone el inicio de sesión termina en Safari en vez de volver a la app, avisá: es un punto que solo se puede comprobar en el teléfono.

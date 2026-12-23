@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { type ReactNode, useMemo, useState } from 'react'
 import { paths } from '../../app/route'
+import { ScreenTitle } from '../../app/ScreenTitle'
 import { loadMetrics, type MetricsData } from '../../db/metrics'
 import { db } from '../../db/schema'
 import {
@@ -8,6 +9,7 @@ import {
 } from '../../domain/metrics'
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
+import { BodyView } from '../body/BodyView'
 import { DataTable } from './DataTable'
 import { ExerciseList } from './ExerciseList'
 import { formatChange, formatDecimal, formatShortDate, formatWhole, plural, trackName } from './labels'
@@ -17,7 +19,7 @@ import { WeeksChart } from './WeeksChart'
 
 const SHOWN_WEEKS = 12
 
-const VIEWS = { resumen: 'Resumen', musculos: 'Músculos', ejercicios: 'Ejercicios' }
+const VIEWS = { resumen: 'Resumen', musculos: 'Músculos', ejercicios: 'Ejercicios', cuerpo: 'Cuerpo' }
 type View = keyof typeof VIEWS
 
 export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
@@ -26,34 +28,32 @@ export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
   if (!data) return null
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">Progreso</h1>
-      {data.workouts.length === 0 ? (
+      <div className="mb-4"><ScreenTitle>Progreso</ScreenTitle></div>
+      <nav aria-label="Vistas de progreso" className="mb-5 grid grid-cols-4 gap-1 rounded-xl bg-panel p-1">
+        {(Object.keys(VIEWS) as View[]).map((v) => (
+          <a
+            key={v}
+            href={paths.progressView(v)}
+            aria-current={v === current ? 'page' : undefined}
+            className="grid min-h-11 place-items-center rounded-lg text-[0.9375rem] text-suave aria-[current]:bg-linea aria-[current]:font-semibold aria-[current]:text-texto"
+          >
+            {VIEWS[v]}
+          </a>
+        ))}
+      </nav>
+      {current === 'cuerpo' ? <BodyView /> : data.workouts.length === 0 ? (
         <>
           <p className="text-suave">Todavía no hay entrenamientos. Con el primero vas a ver el volumen y las series; con tres del mismo ejercicio, su tendencia.</p>
           <a href={paths.today} className="mt-2 inline-flex min-h-11 items-center font-semibold text-acento">Ir a Hoy</a>
         </>
       ) : (
-        <>
-          <nav aria-label="Vistas de progreso" className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-panel p-1">
-            {(Object.keys(VIEWS) as View[]).map((v) => (
-              <a
-                key={v}
-                href={paths.progressView(v)}
-                aria-current={v === current ? 'page' : undefined}
-                className="grid min-h-11 place-items-center rounded-lg text-suave aria-[current]:bg-linea aria-[current]:font-semibold aria-[current]:text-texto"
-              >
-                {VIEWS[v]}
-              </a>
-            ))}
-          </nav>
-          <Metrics data={data} view={current} />
-        </>
+        <Metrics data={data} view={current} />
       )}
     </>
   )
 }
 
-function Metrics({ data, view }: { data: MetricsData; view: View }) {
+function Metrics({ data, view }: { data: MetricsData; view: Exclude<View, 'cuerpo'> }) {
   const now = new Date()
   const today = localDate(now)
   const currentWeek = weekStart(now)

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
+import { ScreenTitle } from '../../app/ScreenTitle'
 import { activateRoutine, createRoutine, deleteRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
 import { db } from '../../db/schema'
 import { Catalog, EditExercise } from './Catalog'
@@ -21,7 +22,7 @@ function RoutineList() {
 
   return (
     <>
-      <h1 className="mb-4 text-3xl font-bold">Rutinas</h1>
+      <div className="mb-4"><ScreenTitle>Rutinas</ScreenTitle></div>
       {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
       <ul className="mb-3 space-y-3">
         {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
