@@ -11,7 +11,7 @@ import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
-import { button } from './styles'
+import { button, primary } from './styles'
 
 export function RoutineScreen({ id }: { id: string }) {
   const [dayId, itemId, section] = useSubpath(2)
@@ -82,11 +82,12 @@ function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   )
 }
 
-function RoutineHeader({ view: { routine, isActive, gyms } }: { view: RoutineView }) {
+function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: RoutineView }) {
   const [editing, setEditing] = useState(false)
   const { error, run } = useAction()
   const [deleting, setDeleting] = useState(false)
   const gym = gyms.find((g) => g.id === routine.gymId)
+  const hasExercises = days.some((d) => d.exercises.length > 0)
   const edit = (
     <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold text-acento">
       {editing ? 'Listo' : 'Editar'}
@@ -109,11 +110,14 @@ function RoutineHeader({ view: { routine, isActive, gyms } }: { view: RoutineVie
             <BackLink href={links.all}>Rutinas</BackLink>
             {edit}
           </div>
-          <div className="flex items-start justify-between gap-3">
-            <h1 className="min-w-0 text-3xl font-bold leading-tight wrap-anywhere">{routine.name}</h1>
-            <button onClick={() => void run(() => activateRoutine(db, routine.id))} className={`${button} shrink-0`}>Activar</button>
-          </div>
+          <h1 className="text-3xl font-bold leading-tight wrap-anywhere">{routine.name}</h1>
           <p className="text-suave">{gym?.name}</p>
+          <div className="mt-3 rounded-xl bg-panel p-4">
+            <p>{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>
+            {hasExercises && (
+              <button onClick={() => void run(() => activateRoutine(db, routine.id))} className={`${primary} mt-3 w-full`}>Usar esta rutina</button>
+            )}
+          </div>
         </>
       )}
       <ErrorText>{error}</ErrorText>

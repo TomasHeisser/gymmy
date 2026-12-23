@@ -39,6 +39,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-06 | Traer una rutina inicial (Lower, Upper, Pierna, Empuje, Tirón) e importar pesos iniciales desde un archivo privado | 1 |
 | RF-07 | Asociar cada rutina a un gimnasio | 1 |
 | RF-08 | Agrupar ejercicios en superseries | 5 |
+| RF-09 | La primera vez, elegir entre iniciar sesión, crear una rutina propia o usar la de ejemplo | 6 |
 
 ### Entrenamiento
 
