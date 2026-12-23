@@ -22,6 +22,21 @@ export function formatDay(date: Date): string {
 
 export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number }) => `${p.sets}x ${p.repsMin}-${p.repsMax}`
 
+type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null }
+const PREFIX = { warmup: 'calent. ', working: '', drop: 'drop ' }
+
+/** Series hechas en un renglón: "110 kg × 10, 9, 8". Las seguidas con el mismo peso van juntas. */
+export function formatSets(sets: FormattableSet[]): string {
+  const groups: { label: string; reps: number[] }[] = []
+  for (const { type, weightKg, reps } of sets) {
+    const label = `${PREFIX[type]}${weightKg ? `${formatKg(weightKg)} kg × ` : ''}`
+    const last = groups.at(-1)
+    if (last?.label === label) last.reps.push(reps ?? 0)
+    else groups.push({ label, reps: [reps ?? 0] })
+  }
+  return groups.map((g) => `${g.label}${g.reps.join(', ')}${g.label.includes('×') ? '' : ' reps'}`).join(' · ')
+}
+
 export function formatClock(totalSeconds: number): string {
   const seconds = Math.max(0, totalSeconds)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`

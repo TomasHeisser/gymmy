@@ -44,7 +44,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-10 | Abrir en el día que toca, con la opción de elegir otro | 1 |
+| RF-10 | Abrir en el día que toca, con la opción de elegir otro. Un día ya hecho esta semana muestra las series que se hicieron. Si hay otro entrenamiento en curso, preguntar si se sigue, se termina o se borra | 1 |
 | RF-11 | Ver la lista del día con series y reps; al entrar a un ejercicio, el detalle de cada serie | 1 |
 | RF-12 | Prellenar peso y reps con la última vez (reglas abajo) | 1 |
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
@@ -98,7 +98,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 1. la última sesión normal con ese mismo ejercicio en ese mismo día de la rutina;
 2. la última sesión normal con ese ejercicio en cualquier otro día o rutina;
 3. el peso inicial cargado en la rutina, con el máximo del rango de reps: es el peso con el que se llega al techo en la primera serie;
-4. vacío.
+4. el peso vacío, o 0 si es con el peso del cuerpo, y el máximo del rango de reps.
 
 Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 

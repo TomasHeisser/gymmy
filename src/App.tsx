@@ -3,6 +3,7 @@ import { useRoute } from './app/route'
 import { db } from './db/schema'
 import { seedIfEmpty } from './db/seed'
 import { closeStaleSession } from './db/workouts'
+import { localDate } from './domain/week'
 import { Tabs } from './app/Tabs'
 import { DataScreen } from './features/data/DataScreen'
 import { ExerciseScreen } from './features/exercise/ExerciseScreen'
@@ -33,7 +34,12 @@ export function App() {
     async function refresh() {
       await seedIfEmpty(db)
       await closeStaleSession(db)
-      setNow(new Date())
+      setNow((before) => {
+        const today = new Date()
+        // Un día elegido ayer no puede tapar el que toca hoy.
+        if (localDate(before) !== localDate(today)) setSelectedDayId(null)
+        return today
+      })
       setReady(true)
     }
     function onVisible() {

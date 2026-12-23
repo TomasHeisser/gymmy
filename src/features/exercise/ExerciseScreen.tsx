@@ -173,9 +173,13 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
               <button
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
                 aria-pressed={done}
-                disabled={!done && !canConfirm(set)}
-                onClick={() => void setCompleted(db, planned.id, i, !done)}
-                className="grid size-12 place-items-center disabled:opacity-40"
+                onClick={(e) => {
+                  if (done || canConfirm(set)) return void setCompleted(db, planned.id, i, !done)
+                  // Falta un dato: lleva a escribirlo en vez de no hacer nada.
+                  const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
+                  fields[set.weightKg === null ? 0 : 1]?.focus()
+                }}
+                className={`grid size-12 place-items-center ${done || canConfirm(set) ? '' : 'opacity-40'}`}
               >
                 <Check on={done} />
               </button>
@@ -184,7 +188,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
         })}
       </ol>
       {superset && <SupersetNav superset={superset} currentId={planned.id} />}
-      {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: cargá la primera serie y las demás se completan solas.</p>}
+      {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: escribí el peso, corregí las reps y tocá el círculo. Las demás series se completan solas.</p>}
 
       <p className="mb-2 mt-5 text-sm text-suave">Series sin confirmar</p>
       <div className="grid grid-cols-2 gap-3">

@@ -54,8 +54,9 @@ export function prefill(input: PrefillInput): Prefill {
     source: hasInitial ? 'initial' : 'empty',
     sets: Array.from({ length: input.sets }, () => ({
       type: 'working' as const,
-      weightKg: input.initialWeightKg,
-      reps: hasInitial ? input.repsMax : null,
+      // Sin lastre es lo habitual en dominadas y fondos.
+      weightKg: input.initialWeightKg ?? (input.equipment === 'bodyweight' ? 0 : null),
+      reps: input.repsMax,
     })),
     previous: [],
     otherGymWeightKg: otherGym?.weightKg ?? null,
