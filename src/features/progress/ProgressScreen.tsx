@@ -116,7 +116,7 @@ function WeekPicker({ weeks, index, onChoose }: WeeksProps) {
       <h2 className="text-center text-xl font-bold leading-tight">
         {week.isCurrent ? 'Esta semana' : formatWeek(parseLocalDate(week.weekStart))}
         <span className="block text-base font-normal text-suave">
-          {week.isCurrent ? 'En curso' : week.weekStart.slice(0, 4)}{week.isDeload && ' · Descarga'}
+          {week.isCurrent ? 'En curso' : week.weekStart.slice(0, 4)}{week.isDeload && ' · Descarga'}{week.isPaused && ' · En pausa'}
         </span>
       </h2>
       <button aria-label="Semana siguiente" disabled={index === weeks.length - 1} onClick={() => onChoose(weeks[index + 1]!.weekStart)} className={step}>›</button>
@@ -137,8 +137,8 @@ function RecentWeeks({ weeks, index, onChoose }: WeeksProps) {
 }
 
 function WeekTiles({ week, averageVolumeKg }: { week: WeekMetrics; averageVolumeKg: number | null }) {
-  // En curso o en descarga el volumen siempre da menos: la resta no diría nada.
-  const isComparable = !week.isCurrent && !week.isDeload && week.workouts > 0
+  // En curso, en descarga o en pausa el volumen siempre da menos: la resta no diría nada.
+  const isComparable = !week.isCurrent && !week.isDeload && !week.isPaused && week.workouts > 0
   const { adherence } = week
   return (
     <>
@@ -177,7 +177,7 @@ function WeeksSummary({ weeks }: { weeks: WeekMetrics[] }) {
       {facts.length > 0 && (
         <p className="mt-2">
           {facts.join(' · ')}
-          <span className="block text-[0.9375rem] text-suave">Sin la semana en curso. El promedio de volumen tampoco toma descargas ni semanas sin entrenar.</span>
+          <span className="block text-[0.9375rem] text-suave">Sin la semana en curso ni las que pausaste. El promedio de volumen tampoco toma descargas ni semanas sin entrenar.</span>
         </p>
       )}
       <DataTable
@@ -186,7 +186,7 @@ function WeeksSummary({ weeks }: { weeks: WeekMetrics[] }) {
         rows={weeks.toReversed().map((w) => ({
           key: w.weekStart,
           cells: [
-            <>{formatShortDate(w.weekStart)}{w.isDeload && <span className="block text-suave">Descarga</span>}</>,
+            <>{formatShortDate(w.weekStart)}{w.isDeload && <span className="block text-suave">Descarga</span>}{w.isPaused && <span className="block text-suave">En pausa</span>}</>,
             w.adherence ? `${w.adherence.done} de ${w.adherence.planned}` : w.workouts,
             formatWhole(w.workingSets), `${formatWhole(w.volumeKg)} kg`,
           ],

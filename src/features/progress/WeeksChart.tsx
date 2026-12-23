@@ -58,5 +58,5 @@ export function WeeksChart({ weeks, selected, onSelect }: Props) {
 
 function describe(week: WeekMetrics): string {
   const days = week.adherence ? `${week.adherence.done} de ${week.adherence.planned} días` : plural(week.workouts, 'entrenamiento', 'entrenamientos')
-  return `${formatWeek(parseLocalDate(week.weekStart))}${week.isDeload ? ', descarga' : ''}: ${formatWhole(week.volumeKg)} kg, ${days}`
+  return `${formatWeek(parseLocalDate(week.weekStart))}${week.isDeload ? ', descarga' : ''}${week.isPaused ? ', en pausa' : ''}: ${formatWhole(week.volumeKg)} kg, ${days}`
 }

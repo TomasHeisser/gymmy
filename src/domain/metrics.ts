@@ -398,11 +398,11 @@ export function countStreak(weeks: WeekMetrics[]): Streak {
   }
 }
 
-/** Semanas que sirven de referencia: terminadas, con entrenamientos y sin descarga. */
-const isTypical = (w: WeekMetrics) => !w.isCurrent && !w.isDeload && w.workouts > 0
+/** Semanas que sirven de referencia: terminadas, con entrenamientos, sin descarga ni pausa. */
+const isTypical = (w: WeekMetrics) => !w.isCurrent && !w.isDeload && !w.isPaused && w.workouts > 0
 
 export interface WeeksSummary {
-  /** Semanas terminadas con un plan para comparar. */
+  /** Semanas terminadas, sin pausa y con un plan para comparar. */
   weeks: number
   emptyWeeks: number
   done: number
@@ -411,9 +411,9 @@ export interface WeeksSummary {
   averageSets: number | null
 }
 
-/** La adherencia cuenta todas las semanas terminadas; los promedios, solo las típicas. */
+/** La adherencia cuenta todas las semanas terminadas que no estén en pausa; los promedios, solo las típicas. */
 export function summarizeWeeks(weeks: WeekMetrics[]): WeeksSummary {
-  const measured = weeks.filter((w) => !w.isCurrent && w.adherence !== null)
+  const measured = weeks.filter((w) => !w.isCurrent && !w.isPaused && w.adherence !== null)
   const typical = weeks.filter(isTypical)
   return {
     weeks: measured.length,
