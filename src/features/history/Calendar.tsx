@@ -11,6 +11,8 @@ interface Props {
   last: string
   today: string
   workouts: PastWorkout[]
+  /** Día abierto en la lista: el único en ámbar pleno. */
+  selected: string | null
   onChange: (month: string) => void
   onPick: (date: string) => void
 }
@@ -21,7 +23,7 @@ export function shiftMonth(month: string, by: number): string {
   return `${moved.getFullYear()}-${String(moved.getMonth() + 1).padStart(2, '0')}`
 }
 
-export function Calendar({ month, first, last, today, workouts, onChange, onPick }: Props) {
+export function Calendar({ month, first, last, today, workouts, selected, onChange, onPick }: Props) {
   const byDate = Map.groupBy(workouts, (w) => w.date)
   const title = monthName.format(parseLocalDate(`${month}-01`)).replace(' de ', ' ')
   const step = 'grid size-11 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
@@ -36,14 +38,14 @@ export function Calendar({ month, first, last, today, workouts, onChange, onPick
         <button aria-label="Mes siguiente" disabled={month >= last} onClick={() => onChange(shiftMonth(month, 1))} className={step}>›</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
-        {WEEKDAYS.map((d, i) => <span key={i} aria-hidden className="text-sm text-suave">{d}</span>)}
+        {WEEKDAYS.map((d, i) => <span key={i} aria-hidden className="text-[0.9375rem] text-suave">{d}</span>)}
         {monthDays(month).map((date, i) => {
           if (date === null) return <span key={i} />
           const day = Number(date.slice(8))
           const done = byDate.get(date)
           const isToday = date === today
           if (!done) {
-            return <span key={i} className={`grid h-11 place-items-center tabular-nums ${isToday ? 'rounded-xl border border-suave' : date > today ? 'text-suave/50' : 'text-suave'}`}>{day}</span>
+            return <span key={i} className={`grid h-11 place-items-center font-titulo text-xl ${isToday ? 'rounded-xl border border-suave' : date > today ? 'text-suave/50' : 'text-suave'}`}>{day}</span>
           }
           const names = done.map((w) => w.dayName).join(' y ')
           return (
@@ -51,7 +53,8 @@ export function Calendar({ month, first, last, today, workouts, onChange, onPick
               key={i}
               onClick={() => onPick(date)}
               aria-label={`${day}: ${names}`}
-              className={`grid h-11 place-items-center rounded-xl bg-ok font-bold tabular-nums text-[#0c1a11] ${isToday ? 'outline-2 outline-offset-1 outline-texto' : ''}`}
+              aria-pressed={date === selected}
+              className={`grid h-11 place-items-center rounded-xl bg-acento/20 font-titulo text-xl font-bold text-acento aria-pressed:bg-acento aria-pressed:text-sobre-acento ${isToday ? 'outline-2 outline-offset-1 outline-texto' : ''}`}
             >
               {day}
             </button>

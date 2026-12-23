@@ -26,7 +26,7 @@ export function ExportSection() {
     // En la planilla, del más viejo al más nuevo: sirve así para hacer gráficos.
     saveFile(new File([toCsv(workouts.toReversed())], `gymmy-${localDate(new Date())}.csv`, { type: 'text/csv' })))
 
-  const button = 'h-12 w-full rounded-xl border border-linea bg-panel font-semibold'
+  const button = 'h-12 w-full rounded-xl border border-linea font-semibold active:bg-panel'
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-xl font-bold">Exportar historial</h2>

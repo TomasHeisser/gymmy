@@ -12,7 +12,7 @@ export function Confirm({ text, action, onCancel, onConfirm }: Props) {
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">
         {/* El foco va a la opción segura; si no, se pierde al desaparecer el botón. */}
-        <button autoFocus onClick={onCancel} className="h-12 rounded-xl border border-linea font-semibold">Cancelar</button>
+        <button autoFocus onClick={onCancel} className="h-12 rounded-xl border border-linea font-semibold active:bg-linea">Cancelar</button>
         <button onClick={onConfirm} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">{action}</button>
       </div>
     </div>
