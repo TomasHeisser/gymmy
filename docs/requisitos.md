@@ -145,6 +145,8 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-17 · Corregir una serie.** Volver a confirmar una serie anterior a otra ya hecha no reinicia el descanso.
 
+**RN-18 · Calentamiento.** Con un toque se agregan dos series antes de las efectivas: 8 reps al 50 % del peso y 4 al 80 %. Con poco peso, si el redondeo las iguala, va una sola. No suman volumen ni series.
+
 ## Requisitos no funcionales
 
 | ID | Requisito |

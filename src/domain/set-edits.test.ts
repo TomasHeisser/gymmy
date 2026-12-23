@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { addDrop, addWarmup, applySuggestion, editSet, raiseEach, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
@@ -44,9 +44,28 @@ it('cambia solo las efectivas sin confirmar y no baja de 0', () => {
 it('al aceptar la sugerencia vuelve al mínimo de reps', () =>
   expect(applySuggestion([set(60, 12)], 62.5, 8)[0]).toMatchObject({ weightKg: 62.5, reps: 8 }))
 
-it('agrega calentamiento al principio y drop después de la última hecha', () => {
+describe('calentamiento en escalera', () => {
+  const warmups = (weightKg: number | null) =>
+    addWarmup([set(weightKg, 10), set(weightKg, 9)], 2.5).filter((s) => s.type === 'warmup').map((s) => [s.weightKg, s.reps])
+
+  it('va al principio, al 50 % y al 80 %', () => {
+    expect(addWarmup([set(100, 10)], 2.5).map((s) => s.type)).toEqual(['warmup', 'warmup', 'working'])
+    expect(warmups(100)).toEqual([[50, 8], [80, 4]])
+    expect(warmups(65)).toEqual([[32.5, 8], [52.5, 4]])
+  })
+  it('con poco peso o sin lastre alcanza con una', () => {
+    expect(warmups(5)).toEqual([[2.5, 8]])
+    expect(warmups(0)).toEqual([[0, 8]])
+  })
+  it('sin peso cargado, deja los dos para completar', () => expect(warmups(null)).toEqual([[null, 8], [null, 4]]))
+  it('no se agrega dos veces', () => {
+    const once = addWarmup([set(100, 10)], 2.5)
+    expect(addWarmup(once, 2.5)).toBe(once)
+  })
+})
+
+it('agrega el drop después de la última hecha', () => {
   const sets = [set(65, 10, AT), set(65, 9)]
-  expect(addWarmup(sets, 2.5)[0]).toMatchObject({ type: 'warmup', weightKg: 32.5, reps: 8 })
   expect(addDrop(sets, 2.5).map((s) => s.type)).toEqual(['working', 'drop', 'working'])
 })
 

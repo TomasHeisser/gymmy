@@ -239,7 +239,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       <div className="grid grid-cols-2 gap-2">
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step))} className={button}>− {formatKg(step)}</button>
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step))} className={button}>+ {formatKg(step)}</button>
-        <button onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
+        <button disabled={sets.some((s) => s.type === 'warmup')} onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
         <button onClick={() => change((s) => addDrop(s, step))} className={button}>Drop</button>
       </div>
     </>
