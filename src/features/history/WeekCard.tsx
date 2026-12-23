@@ -16,13 +16,13 @@ export function WeekCard() {
   const goal = missing === 0 ? 'Esta semana ya suma.' : `${missing === 1 ? 'Falta 1 día' : `Faltan ${missing} días`} para sumar esta semana.`
 
   return (
-    <section aria-label="Esta semana" className="mx-auto mb-6 max-w-xl rounded-xl bg-panel px-4 py-3">
+    <section aria-label="Esta semana" className="mx-auto mb-6 max-w-xl">
       <p className="mb-2 flex justify-between gap-3 font-semibold">
         <span>{done} de {days.length} días esta semana</span>
-        <span className={weeks > 0 ? 'text-ok' : 'text-suave'}>Racha: {weeks}</span>
+        <span className={weeks > 0 ? 'text-acento' : 'text-suave'}>Racha: {weeks}</span>
       </p>
       <div aria-hidden className="flex gap-1.5">
-        {days.map((d, i) => <span key={d.id} className={`h-2 grow rounded-full ${i < done ? 'bg-ok' : 'bg-linea'}`} />)}
+        {days.map((d, i) => <span key={d.id} className={`h-2 grow ${i < done ? 'bg-acento' : 'bg-linea'}`} />)}
       </div>
       <p className="mt-2 text-suave">{goal}</p>
     </section>

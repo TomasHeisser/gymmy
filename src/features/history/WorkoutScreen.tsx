@@ -132,7 +132,7 @@ function Schedule({ workout }: { workout: PastWorkout }) {
   )
 }
 
-const ROW = 'grid grid-cols-[1fr_5.5rem_4.5rem_2.75rem] items-center gap-2 px-3'
+const ROW = 'grid grid-cols-[1fr_5.5rem_4.5rem_2.75rem] items-center gap-2'
 
 function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
   const { id, name, isUnilateral, sets, nextSet } = exercise
@@ -157,7 +157,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
       {sets.length > 0 && (
         <div aria-hidden className={`${ROW} mb-1 text-center text-[0.9375rem] text-suave`}><span /><span>kg</span><span>reps</span></div>
       )}
-      <ol className="space-y-2">
+      <ol className="space-y-1">
         {sets.map((set, i) => {
           const label = `${TYPE_LABEL[set.type]} ${sets.slice(0, i + 1).filter((s) => s.type === set.type).length}`
           return (
@@ -191,7 +191,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
 function SetRow({ set, label, exerciseName, onRemove }: { set: PastSet; label: string; exerciseName: string; onRemove: () => void }) {
   const field = `${exerciseName}, ${label}`
   return (
-    <div className={`rounded-xl bg-panel py-2 ${canConfirm(set) ? '' : 'border border-acento'}`}>
+    <div className={`py-1 ${canConfirm(set) ? '' : 'rounded-xl border border-acento'}`}>
       <div className={ROW}>
         <span className="text-suave">{label}</span>
         {/* Al vaciar un campo no se guarda nada: al salir vuelve el valor anterior. */}
@@ -199,7 +199,7 @@ function SetRow({ set, label, exerciseName, onRemove }: { set: PastSet; label: s
         <NumberField label={`${field}, repeticiones`} integer value={set.reps} onChange={(reps) => { if (reps !== null) void correctSet(db, set.id, { reps }) }} />
         <button onClick={onRemove} aria-label={`Quitar ${field}`} className="grid size-11 place-items-center text-suave">✕</button>
       </div>
-      {!canConfirm(set) && <p className="px-3 pt-2">Completá el peso y las reps, o quitá la serie.</p>}
+      {!canConfirm(set) && <p className="px-3 py-2">Completá el peso y las reps, o quitá la serie.</p>}
     </div>
   )
 }
@@ -213,13 +213,13 @@ function NewSet({ exerciseId, initial, onClose }: { exerciseId: string; initial:
   }
 
   return (
-    <div className="mt-2 rounded-xl border border-acento bg-panel py-2">
+    <div className="mt-2 rounded-xl border border-acento px-3 py-2">
       <div className={ROW}>
         <span className="text-suave">Nueva</span>
         <NumberField label="Serie nueva, kilos" value={values.weightKg} onChange={(weightKg) => setValues({ ...values, weightKg })} />
         <NumberField label="Serie nueva, repeticiones" integer value={values.reps} onChange={(reps) => setValues({ ...values, reps })} />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 px-3">
+      <div className="mt-3 grid grid-cols-2 gap-3">
         <button onClick={onClose} className={secondary}>Cancelar</button>
         <button
           disabled={!canConfirm({ type: 'working', ...values })}

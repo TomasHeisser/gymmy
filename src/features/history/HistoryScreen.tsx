@@ -44,13 +44,13 @@ export function HistoryScreen({ view }: { view?: string }) {
     <div className="lg:-mx-48">
       <div className="mb-4"><ScreenTitle>Historial</ScreenTitle></div>
       <WeekCard />
-      <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} onChange={setMonth} onPick={pick} />
+      <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} selected={day} onChange={setMonth} onPick={pick} />
       {workouts.length === 0 && <p className="text-suave">Todavía no hay entrenamientos terminados. Cuando finalices uno, lo vas a ver acá.</p>}
 
       {weeks.map(([monday, items]) => (
         <section key={monday} className="mb-6">
-          <h2 className="mb-2 text-lg font-semibold text-suave">{weekTitle(monday)}</h2>
-          <ul className="grid items-start gap-2 lg:grid-cols-2">
+          <h2 className="mb-1 font-semibold text-suave">{weekTitle(monday)}</h2>
+          <ul className="grid items-start lg:grid-cols-2 lg:gap-x-8">
             {items.map((workout) => (
               <li key={workout.id} id={items.find((w) => w.date === workout.date) === workout ? cardId(workout.date) : undefined} className="scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
                 <WorkoutCard workout={workout} isOpen={workout.date === day} onToggle={() => open(workout.date === day ? null : workout.date)} />

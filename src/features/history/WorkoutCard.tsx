@@ -13,16 +13,16 @@ interface Props {
 /** Lo que se hizo, para leer. Los cambios se hacen en otra pantalla: acá un toque no modifica nada. */
 export function WorkoutCard({ workout, isOpen, onToggle }: Props) {
   return (
-    <div className="rounded-xl bg-panel">
-      <button onClick={onToggle} aria-expanded={isOpen} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-xl px-4 py-2 text-left active:bg-linea">
+    <div className="border-b border-linea">
+      <button onClick={onToggle} aria-expanded={isOpen} className="flex min-h-15 w-full items-center justify-between gap-3 py-2 text-left active:bg-panel">
         <span className="min-w-0">
-          <span className="block text-lg font-semibold leading-snug wrap-anywhere">{workout.dayName}<Tags {...workout} /></span>
-          <span className="text-suave">{formatDay(parseLocalDate(workout.date))} · {workout.minutes} min · {countSets(workout)}</span>
+          <span className="block text-lg font-semibold leading-tight wrap-anywhere">{workout.dayName}<Tags {...workout} /></span>
+          <span className="text-[0.9375rem] text-suave">{formatDay(parseLocalDate(workout.date))} · {workout.minutes} min · {countSets(workout)}</span>
         </span>
         <span aria-hidden className={`text-suave ${isOpen ? '-rotate-90' : 'rotate-90'}`}>›</span>
       </button>
       {isOpen && (
-        <div className="border-t border-linea px-4 pb-2 pt-3">
+        <div className="pb-2">
           <ul className="space-y-2.5">
             {workout.exercises.filter((e) => e.sets.length > 0).map((e) => (
               <li key={e.id}>
