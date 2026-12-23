@@ -10,15 +10,31 @@ interface Props {
   onChange: (value: number | null) => void
 }
 
+interface Draft {
+  text: string
+  /** Valores que ya se mandaron a guardar desde que se tocó el campo. */
+  sent: (number | null)[]
+}
+
 const LOOKS = {
   field: 'h-12 rounded-lg border border-linea bg-fondo text-2xl font-semibold focus:border-acento',
   set: 'h-13 rounded-lg font-titulo text-[2.375rem] leading-none font-bold focus:bg-panel',
   current: 'h-13 rounded-lg bg-sobre-acento font-titulo text-[2.375rem] leading-none font-bold text-texto focus:outline-2 focus:outline-texto',
 }
 
-/** Guarda en cada tecla. El borrador permite escribir "17," sin que se borre la coma. */
+/**
+ * Guarda en cada tecla. El borrador permite escribir "17," sin que se borre la coma.
+ * En iPhone, tocar un botón no saca el foco del campo: si el valor cambia por otra
+ * cosa que lo escrito, como "+ 2,5", el borrador se descarta.
+ */
 export function NumberField({ label, value, integer = false, look = 'field', onChange }: Props) {
-  const [draft, setDraft] = useState<string | null>(null)
+  const [draft, setDraft] = useState<Draft | null>(null)
+  const [shown, setShown] = useState(value)
+  if (value !== shown) {
+    setShown(value)
+    // Lo escrito vuelve con demora, de a una tecla: por eso alcanza con que esté entre lo enviado.
+    if (draft && !draft.sent.includes(value)) setDraft(null)
+  }
   return (
     <input
       aria-label={label}
@@ -26,17 +42,18 @@ export function NumberField({ label, value, integer = false, look = 'field', onC
       inputMode={integer ? 'numeric' : 'decimal'}
       autoComplete="off"
       placeholder="–"
-      value={draft ?? (value === null ? '' : formatKg(value))}
+      value={draft?.text ?? (value === null ? '' : formatKg(value))}
       onFocus={(e) => {
-        setDraft(e.target.value)
+        setDraft({ text: e.target.value, sent: [] })
         e.target.select()
       }}
       onChange={(e) => {
         const text = e.target.value
-        setDraft(text)
-        const parsed = parseNumber(text)
-        if (text.trim() === '') onChange(null)
-        else if (parsed !== null && (!integer || Number.isInteger(parsed))) onChange(parsed)
+        const isEmpty = text.trim() === ''
+        const parsed = isEmpty ? null : parseNumber(text)
+        const isValid = isEmpty || (parsed !== null && (!integer || Number.isInteger(parsed)))
+        setDraft({ text, sent: [...(draft?.sent ?? []), ...(isValid ? [parsed] : [])] })
+        if (isValid) onChange(parsed)
       }}
       onBlur={() => setDraft(null)}
       className={`w-full min-w-0 text-center tabular-nums placeholder:text-suave focus:outline-none ${LOOKS[look]}`}
