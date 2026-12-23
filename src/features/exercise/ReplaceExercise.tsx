@@ -3,10 +3,13 @@ import { useEffect, useState } from 'react'
 import { alive, db, type Exercise } from '../../db/schema'
 import { type ExerciseState, replaceExercise } from '../../db/workouts'
 import { findReplacements } from '../../domain/replacements'
+import { MuscleFilter } from '../../ui/MuscleFilter'
+import { isInGroup, type MuscleGroup } from '../../ui/muscles'
 
 /** RF-26: elegir otro ejercicio del catálogo, solo para hoy. */
 export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onClose: () => void }) {
   const [search, setSearch] = useState('')
+  const [group, setGroup] = useState<MuscleGroup | null>(null)
   const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
   // Se abre desde el final de la pantalla.
   // Con llaves: en navegadores nuevos scrollTo devuelve una promesa, y React la tomaría como función de limpieza.
@@ -16,7 +19,7 @@ export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onCl
   if (!catalog) return null
 
   const original = state.replaced ?? state.exercise
-  const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id), original, search)
+  const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id && isInGroup(e.primaryMuscle, group)), original, search)
 
   async function choose(exercise: Exercise) {
     await replaceExercise(db, state.planned.id, exercise.id)
@@ -39,9 +42,10 @@ export function ReplaceExercise({ state, onClose }: { state: ExerciseState; onCl
         onChange={(e) => setSearch(e.target.value)}
         className="h-12 w-full rounded-xl border border-linea bg-panel px-4 text-base focus:border-acento focus:outline-none"
       />
+      <MuscleFilter value={group} onChange={setGroup} />
       <Options title="Mismo músculo" exercises={sameMuscle} onChoose={choose} />
       <Options title="Otros" exercises={others} onChoose={choose} />
-      {sameMuscle.length + others.length === 0 && <p className="mt-4 text-suave">No hay ejercicios con ese nombre.</p>}
+      {sameMuscle.length + others.length === 0 && <p className="mt-4 text-suave">No hay ejercicios que coincidan.</p>}
     </>
   )
 }

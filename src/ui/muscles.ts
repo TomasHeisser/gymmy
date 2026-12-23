@@ -18,3 +18,18 @@ export const MUSCLES: Record<Muscle, string> = {
   calves: 'Gemelos',
   abs: 'Abdominales',
 }
+
+/** Para elegir ejercicios: 15 músculos no entran en una fila de botones. */
+export const MUSCLE_GROUPS = {
+  chest: { label: 'Pecho', muscles: ['chest'] },
+  back: { label: 'Espalda', muscles: ['lats', 'upper_back'] },
+  shoulders: { label: 'Hombros', muscles: ['front_delts', 'side_delts', 'rear_delts'] },
+  arms: { label: 'Brazos', muscles: ['biceps', 'triceps', 'forearms'] },
+  legs: { label: 'Piernas', muscles: ['quads', 'hamstrings', 'glutes', 'adductors', 'calves'] },
+  abs: { label: 'Abdomen', muscles: ['abs'] },
+} satisfies Record<string, { label: string; muscles: Muscle[] }>
+
+export type MuscleGroup = keyof typeof MUSCLE_GROUPS
+
+export const isInGroup = (muscle: Muscle, group: MuscleGroup | null) =>
+  group === null || (MUSCLE_GROUPS[group].muscles as Muscle[]).includes(muscle)
