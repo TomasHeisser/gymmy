@@ -91,16 +91,16 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
       />
       <MuscleFilter value={group} onChange={setGroup} />
       {found.length === 0 && <p role="status" className="text-suave">No hay ejercicios que coincidan.</p>}
-      <ul className="space-y-2">
+      <ul className="border-t border-linea">
         {found.map((e) => (
           <li key={e.id}>
             <button
               onClick={() => onPick(e.id)}
-              className="flex min-h-14 w-full items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 text-left focus-visible:outline-2 focus-visible:outline-acento active:bg-linea"
+              className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-linea py-2 text-left focus-visible:outline-2 focus-visible:outline-acento active:bg-panel"
             >
               <span className="min-w-0">
                 <span className="block font-semibold leading-snug wrap-anywhere">{e.name}</span>
-                <span className="text-suave">{MUSCLES[e.primaryMuscle]} · {EQUIPMENT[e.equipment]}{used?.has(e.id) && ' · ya está en el día'}</span>
+                <span className="text-[0.9375rem] text-suave">{MUSCLES[e.primaryMuscle]} · {EQUIPMENT[e.equipment]}{used?.has(e.id) && ' · ya está en el día'}</span>
               </span>
               <span aria-hidden className="text-suave">{used ? '+' : '›'}</span>
             </button>

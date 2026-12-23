@@ -34,7 +34,7 @@ function RoutineList() {
       <BackLink href={paths.routines}>Rutina</BackLink>
       <Title className="mb-4">Rutinas</Title>
       {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
-      <ul className="mb-3 space-y-3">
+      <ul className="mb-5">
         {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
       </ul>
       {creating ? (
@@ -55,10 +55,10 @@ function RoutineCard({ routine: r }: { routine: RoutineSummary }) {
   const { error, run } = useAction()
 
   return (
-    <li className="rounded-xl bg-panel p-3">
-      <a href={paths.routine(r.id)} className="flex min-h-12 items-center justify-between gap-3 px-1">
+    <li className="border-b border-linea py-3">
+      <a href={paths.routine(r.id)} className="flex min-h-12 items-center justify-between gap-3">
         <span className="min-w-0">
-          <span className="block text-lg font-semibold leading-snug wrap-anywhere">{r.name}</span>
+          <span className="block text-lg font-semibold leading-tight wrap-anywhere">{r.name}</span>
           <span className="text-suave">{r.days === 1 ? '1 día' : `${r.days} días`} · {r.gymName}</span>
         </span>
         <span className="flex shrink-0 items-center gap-3">

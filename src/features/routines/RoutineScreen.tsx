@@ -12,6 +12,7 @@ import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
 import { button, primary } from './styles'
+import { tab, tabRow } from '../../ui/tab-styles'
 import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
@@ -66,7 +67,7 @@ export function RoutineScreen({ id }: { id: string }) {
         ? <DayEditor key={day.id} view={view} day={day} />
         : <p className="text-suave">Agregá un día para empezar.</p>}
       {view.isActive && (
-        <nav aria-label="Más de rutinas" className="mt-8 space-y-2">
+        <nav aria-label="Más de rutinas" className="mt-8 border-t border-linea">
           <MoreLink href={links.all}>Cambiar o crear rutina</MoreLink>
           <MoreLink href={links.catalog}>Catálogo de ejercicios</MoreLink>
         </nav>
@@ -77,7 +78,7 @@ export function RoutineScreen({ id }: { id: string }) {
 
 function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <a href={href} className="flex min-h-14 items-center justify-between rounded-xl bg-panel px-4 font-semibold active:bg-linea">
+    <a href={href} className="flex min-h-14 items-center justify-between border-b border-linea font-semibold active:bg-panel">
       {children} <span aria-hidden className="text-suave">›</span>
     </a>
   )
@@ -202,23 +203,22 @@ function GymEditor({ routineId, gymId, gyms }: { routineId: string; gymId: strin
 
 function DayChips({ view: { routine, days }, currentId }: { view: RoutineView; currentId: string | undefined }) {
   const [adding, setAdding] = useState(false)
-  const chip = 'min-h-11 max-w-full rounded-full px-4 font-semibold wrap-anywhere focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-acento'
 
   return (
     <div className="mb-4">
-      <nav aria-label="Días" className="flex flex-wrap gap-2">
+      <nav aria-label="Días" className={tabRow}>
         {days.map((d) => (
           <button
             key={d.id}
             // Sin sumar al historial: volver sale de la rutina, no recorre los días mirados.
             onClick={() => leaveTo(links.day(routine.id, d.id))}
             aria-current={d.id === currentId ? 'true' : undefined}
-            className={`${chip} bg-panel aria-[current]:bg-acento aria-[current]:text-sobre-acento`}
+            className={tab}
           >
             {d.name}
           </button>
         ))}
-        {!adding && <button onClick={() => setAdding(true)} className={`${chip} border border-linea text-acento`}>+ Día</button>}
+        {!adding && <button onClick={() => setAdding(true)} className={`${tab} text-acento`}>+ Día</button>}
       </nav>
       {adding && (
         <div className="mt-3">
