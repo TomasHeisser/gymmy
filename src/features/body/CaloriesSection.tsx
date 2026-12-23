@@ -50,18 +50,20 @@ export function CaloriesSection({ weights, profile, now }: Props) {
 
 function Calories({ weights, profile, now }: Props & { profile: Profile }) {
   if (!isAdult(profile.birthDate, now)) {
-    return <p className="rounded-xl bg-panel p-4">Este cálculo es a partir de los 18 años. Para saber cuánto comer, consultá a un profesional de la nutrición.</p>
+    return <p>Este cálculo es a partir de los 18 años. Para saber cuánto comer, consultá a un profesional de la nutrición.</p>
   }
   const weightKg = weeklyAverages(weights).at(-1)?.averageKg
   const plan = weightKg === undefined ? null : caloriePlan(profile, weightKg, now)
-  if (weightKg === undefined || !plan) return <p className="rounded-xl bg-panel p-4">Cargá tu peso para ver el cálculo.</p>
+  if (weightKg === undefined || !plan) return <p>Cargá tu peso para ver el cálculo.</p>
 
   const macros = [['Proteína', plan.proteinG], ['Grasa', plan.fatG], ['Carbohidratos', plan.carbsG]] as const
   return (
-    <div className="space-y-3">
-      <div className="rounded-xl bg-panel p-4">
+    <div>
+      <div className="border-b border-linea pb-4">
         <p className="text-suave">{GOAL_TEXT[plan.goal]}, por día</p>
-        <p className="text-3xl font-bold tabular-nums">{plan.low === plan.high ? plan.low : `${plan.low} a ${plan.high}`} kcal</p>
+        <p className="font-titulo text-5xl font-bold leading-none tabular-nums">
+          {plan.low === plan.high ? plan.low : `${plan.low} a ${plan.high}`}<span className="text-2xl font-semibold text-suave"> kcal</span>
+        </p>
         <dl className="mt-3">
           {macros.map(([name, value]) => (
             <div key={name} className="flex justify-between py-1">
@@ -100,7 +102,7 @@ function Calculation({ plan, profile, weightKg }: { plan: CaloriePlan; profile: 
     },
   ]
   return (
-    <details className="rounded-xl bg-panel px-4">
+    <details className="border-b border-linea">
       <summary className="flex min-h-14 cursor-pointer items-center justify-between font-semibold">
         Cómo se calcula <span aria-hidden className="text-suave">⌄</span>
       </summary>
@@ -133,7 +135,7 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
   const trend = weightTrend(weights, now, localDate(new Date(profile.updatedAt)))
 
   return (
-    <div className="rounded-xl bg-panel p-4">
+    <div className="pt-4">
       <h3 className="font-semibold">Ajuste según tu tendencia</h3>
       {trend.status === 'ready' ? (
         <>

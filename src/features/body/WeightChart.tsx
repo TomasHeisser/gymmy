@@ -42,7 +42,7 @@ export function WeightChart({ weights }: { weights: BodyWeight[] }) {
   const kg = (value: number) => formatKg(round(value, 1))
 
   return (
-    <figure className="mt-4 rounded-xl bg-panel p-4">
+    <figure className="mt-6">
       <figcaption className="mb-4 flex flex-wrap gap-x-4 text-suave">
         <span className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-5 bg-acento" />Promedio semanal (kg)</span>
         <span className="flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-suave/50" />Cada peso</span>
@@ -78,7 +78,7 @@ export function WeightChart({ weights }: { weights: BodyWeight[] }) {
               )
             })}
             {averages.map((week) => (
-              <circle key={week.weekStart} cx={x(week.day)} cy={y(week.averageKg)} r="5" strokeWidth="2" className="fill-acento stroke-panel">
+              <circle key={week.weekStart} cx={x(week.day)} cy={y(week.averageKg)} r="5" strokeWidth="2" className="fill-acento stroke-fondo">
                 <title>{`Semana del ${formatShortDate(week.weekStart)}: ${kg(week.averageKg)} kg`}</title>
               </circle>
             ))}

@@ -22,20 +22,20 @@ export function MeasurementsSection({ measurements, now }: { measurements: Measu
     <section className="mt-8">
       <h2 className="text-xl font-bold">Medidas</h2>
       <p className="mb-2 text-suave">Opcionales. Medí siempre en el mismo lugar y del mismo lado.</p>
-      <ul className="space-y-2">
+      <ul className="border-t border-linea">
         {measurements.map((m) => (
-          <li key={m.type} className="rounded-xl bg-panel">
+          <li key={m.type} className="border-b border-linea">
             <button
               onClick={() => setEditing(editing === m.type ? null : m.type)}
               aria-expanded={editing === m.type}
-              className="flex min-h-16 w-full items-center justify-between gap-3 px-4 py-2 text-left"
+              className="flex min-h-15 w-full items-center justify-between gap-3 py-2 text-left active:bg-panel"
             >
               <span>
-                <span className="block font-semibold">{INFO[m.type].name}</span>
-                <span className="text-suave">{describe(m)}</span>
+                <span className="block text-lg font-semibold leading-tight">{INFO[m.type].name}</span>
+                <span className="text-[0.9375rem] text-suave">{describe(m)}</span>
               </span>
               {m.latest
-                ? <span className="shrink-0 text-lg font-semibold tabular-nums">{formatKg(m.latest.valueCm)} cm</span>
+                ? <span className="shrink-0 font-titulo text-3xl font-semibold leading-none">{formatKg(m.latest.valueCm)}<span className="text-lg text-suave"> cm</span></span>
                 : <span className="shrink-0 font-semibold text-acento">Cargar</span>}
             </button>
             {editing === m.type && <MeasurementForm measurement={m} today={localDate(now)} onClose={() => setEditing(null)} />}
@@ -77,7 +77,7 @@ function MeasurementForm({ measurement: { type, latest }, today, onClose }: Form
 
   if (deleting && latest) {
     return (
-      <div className="px-4 pb-4">
+      <div className="pb-4">
         <ConfirmDelete
           question={`¿Borrar la medida del ${formatLongDate(latest.date)}?`}
           onCancel={() => setDeleting(false)}
@@ -87,7 +87,7 @@ function MeasurementForm({ measurement: { type, latest }, today, onClose }: Form
     )
   }
   return (
-    <div className="space-y-3 px-4 pb-4">
+    <div className="space-y-3 pb-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
           <span aria-hidden className="mb-1 block text-suave">Centímetros</span>

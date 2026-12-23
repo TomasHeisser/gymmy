@@ -110,7 +110,7 @@ export function AccountPanel() {
 
 function Section({ children }: { children: ReactNode }) {
   return (
-    <section className="mb-6 rounded-xl bg-panel p-4">
+    <section className="mb-6 border-b border-linea pb-6">
       <h2 className="mb-2 text-xl font-bold">Cuenta</h2>
       {children}
     </section>
