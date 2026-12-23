@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
 import type { BodyData } from '../domain/nutrition'
 import {
-  deleteMeasurement, deleteWeight, getMeasurements, getProfile, getWeights, saveMeasurement, saveProfile, saveWeight,
+  adjustCalories, deleteMeasurement, deleteWeight, getMeasurements, getProfile, getWeights, saveMeasurement, saveProfile, saveWeight,
 } from './body'
 import { GymmyDb } from './schema'
 
@@ -56,4 +56,19 @@ it('muestra la última medida y la anterior', async () => {
 
   await deleteMeasurement(db, 'waist', '2026-12-21', tuesday)
   expect((await getMeasurements(db))[0]).toMatchObject({ latest: { valueCm: 82 }, previous: undefined })
+})
+
+it('el ajuste de calorías se acumula, y se pierde si cambia lo que estima el gasto', async () => {
+  const data = { heightCm: 170, birthDate: '2000-01-31', sex: 'male', activityLevel: 'light', goal: 'bulk' } as const
+  await saveProfile(db, data, monday)
+  await adjustCalories(db, 150, monday)
+  await adjustCalories(db, 150, tuesday)
+  expect(await getProfile(db)).toMatchObject({ calorieAdjustment: 300, updatedAt: tuesday.toISOString() })
+  await saveProfile(db, { ...data, goal: 'cut' }, tuesday)
+  expect((await getProfile(db))?.calorieAdjustment).toBe(300)
+  await saveProfile(db, { ...data, goal: 'cut', activityLevel: 'high' }, tuesday)
+  expect((await getProfile(db))?.calorieAdjustment).toBe(0)
+  await adjustCalories(db, 150, tuesday)
+  await adjustCalories(db, null, tuesday)
+  expect((await getProfile(db))?.calorieAdjustment).toBe(0)
 })

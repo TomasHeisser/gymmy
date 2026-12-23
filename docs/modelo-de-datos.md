@@ -127,7 +127,7 @@ El volumen cae en la fecha correcta y Lower figura completo, sin reabrir la sesi
 
 ## Fase 4
 
-**`profile`** — `height_cm`, `birth_date`, `sex`, `activity_level`, `goal`
+**`profile`** — `height_cm`, `birth_date`, `sex`, `activity_level`, `goal`, `calorie_adjustment` (opcional: kcal por día que corrigen el gasto estimado)
 **`body_weights`** — `date`, `weight_kg`
 **`body_measurements`** — `date`, `type`, `value_cm`
 

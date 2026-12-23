@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
+import type { ProfileData } from '../../db/body'
 import type { ActivityLevel, Goal, Profile, Sex } from '../../db/schema'
-import { ageOn, type BodyData, inRange, LIMITS } from '../../domain/nutrition'
+import { ageOn, inRange, LIMITS } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { NumberField } from '../../ui/NumberField'
 import { DateField, primaryButton, secondaryButton } from './controls'
@@ -34,7 +35,7 @@ interface Props {
   profile: Profile | undefined
   now: Date
   onCancel: (() => void) | undefined
-  onSave: (data: BodyData) => Promise<void>
+  onSave: (data: ProfileData) => Promise<void>
 }
 
 export function ProfileForm({ profile, now, onCancel, onSave }: Props) {

@@ -1,16 +1,17 @@
 import { useState } from 'react'
-import { saveProfile } from '../../db/body'
+import { adjustCalories, saveProfile } from '../../db/body'
 import { type BodyWeight, db, type Goal, type Profile } from '../../db/schema'
-import { type CaloriePlan, caloriePlan, expectedRate, isAdult, suggestAdjustment, weeklyAverages, weightTrend } from '../../domain/nutrition'
+import { type Adjustment, type CaloriePlan, caloriePlan, expectedRate, isAdult, suggestAdjustment, weeklyAverages, weightTrend } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { formatKg } from '../../ui/format'
-import { secondaryButton } from './controls'
+import { primaryButton, secondaryButton } from './controls'
 import { formatChange, round } from './format'
 import { ProfileForm } from './ProfileForm'
 
 const GOAL_TEXT: Record<Goal, string> = { bulk: 'Para subir', maintain: 'Para mantener', cut: 'Para bajar' }
 
 const factorFormat = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 3 })
+const signedKcal = (kcal: number) => `${kcal < 0 ? '−' : '+'} ${Math.abs(kcal)} kcal`
 const roundTo = (value: number, step: number) => Math.round(value / step) * step
 
 interface Props {
@@ -94,10 +95,11 @@ function Calculation({ plan, profile, weightKg }: { plan: CaloriePlan; profile: 
       detail: `10 × ${formatKg(round(weightKg, 1))} kg + 6,25 × ${formatKg(profile.heightCm)} cm − 5 × ${plan.age} años ${profile.sex === 'male' ? '+ 5' : '− 161'}`,
       value: plan.resting,
     },
-    { name: 'Con tu actividad', detail: `× ${factorFormat.format(plan.factor)}`, value: plan.expenditure },
+    { name: 'Con tu actividad', detail: `× ${factorFormat.format(plan.factor)}`, value: plan.expenditure - plan.adjustment },
+    ...(plan.adjustment === 0 ? [] : [{ name: 'Ajuste según tu tendencia', detail: signedKcal(plan.adjustment), value: plan.expenditure }]),
     {
       name: GOAL_TEXT[plan.goal],
-      detail: difference === 0 ? 'Sin cambios' : `${difference < 0 ? '−' : '+'} ${Math.abs(difference)} kcal`,
+      detail: difference === 0 ? 'Sin cambios' : signedKcal(difference),
       value: plan.target,
     },
   ]
@@ -133,6 +135,7 @@ interface TrendProps {
 function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) {
   // Cualquier cambio en el perfil cambia el objetivo: se mide desde ahí.
   const trend = weightTrend(weights, now, localDate(new Date(profile.updatedAt)))
+  const suggestion = trend.status === 'ready' ? suggestAdjustment(plan, trend.kgPerWeek, weightKg) : null
 
   return (
     <div className="pt-4">
@@ -140,7 +143,15 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
       {trend.status === 'ready' ? (
         <>
           <p className="text-suave">Tu ritmo: {formatChange(trend.kgPerWeek, 2)} kg por semana. Esperado: {formatChange(expectedRate(plan), 2)}.</p>
-          <p className="mt-2">{describeAdjustment(plan, trend.kgPerWeek, weightKg)}</p>
+          <p className="mt-2">{describeAdjustment(plan, suggestion!)}</p>
+          {(suggestion?.status === 'add' || suggestion?.status === 'reduce') && (
+            <button
+              onClick={() => void adjustCalories(db, suggestion.status === 'add' ? suggestion.kcal : -suggestion.kcal)}
+              className={`mt-3 w-full ${primaryButton}`}
+            >
+              {suggestion.status === 'add' ? 'Sumar' : 'Restar'} {suggestion.kcal} kcal al objetivo
+            </button>
+          )}
           <p className="mt-2 text-suave">Gymmy no registra comidas: esto supone que comiste cerca del objetivo.</p>
         </>
       ) : (
@@ -151,12 +162,17 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
           {trend.status === 'missing_days' && `${trend.days === 1 ? 'Falta 1 día' : `Faltan ${trend.days} días`} para tener datos suficientes.`}
         </p>
       )}
+      {plan.adjustment !== 0 && (
+        <p className="mt-2 flex items-center justify-between gap-3">
+          <span>Ajuste guardado: {signedKcal(plan.adjustment)}</span>
+          <button onClick={() => void adjustCalories(db, null)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Quitar</button>
+        </p>
+      )}
     </div>
   )
 }
 
-function describeAdjustment(plan: CaloriePlan, kgPerWeek: number, weightKg: number): string {
-  const adjustment = suggestAdjustment(plan, kgPerWeek, weightKg)
+function describeAdjustment(plan: CaloriePlan, adjustment: Adjustment): string {
   const later = 'y volvé a mirar en 2 o 3 semanas'
   switch (adjustment.status) {
     case 'on_track': return 'Vas al ritmo esperado: seguí igual.'

@@ -1,6 +1,9 @@
 import type { BodyData } from '../domain/nutrition'
 import { alive, type BodyMeasurement, type BodyWeight, type GymmyDb, newRow, type Profile, PROFILE_ID } from './schema'
 
+/** Lo que se completa en el formulario. */
+export type ProfileData = Omit<BodyData, 'calorieAdjustment'>
+
 export const MEASUREMENTS = ['waist', 'neck', 'chest', 'arm', 'thigh'] as const
 export type MeasurementType = (typeof MEASUREMENTS)[number]
 
@@ -39,13 +42,25 @@ export async function getProfile(db: GymmyDb): Promise<Profile | undefined> {
  * Si no cambió nada, no escribe: `updatedAt` indica desde cuándo rige el
  * objetivo de calorías, y el ajuste por tendencia solo mira los pesos posteriores.
  */
-export async function saveProfile(db: GymmyDb, data: BodyData, now = new Date()): Promise<void> {
+export async function saveProfile(db: GymmyDb, data: ProfileData, now = new Date()): Promise<void> {
   await db.transaction('rw', db.profile, async () => {
     const old = await getProfile(db)
-    const keys = Object.keys(data) as (keyof BodyData)[]
-    if (old && keys.every((key) => old[key] === data[key])) return
+    const changed = (Object.keys(data) as (keyof ProfileData)[]).filter((key) => old?.[key] !== data[key])
+    if (old && changed.length === 0) return
     const row = newRow(now, PROFILE_ID)
-    await db.profile.put({ ...row, createdAt: old?.createdAt ?? row.createdAt, ...data })
+    // El ajuste corrige el gasto estimado: si cambia algo de lo que sale la estimación, deja de valer.
+    // Se pone en 0 y no se saca, para que la nube también lo cambie.
+    const adjustment = old?.calorieAdjustment === undefined ? {}
+      : { calorieAdjustment: changed.every((key) => key === 'goal') ? old.calorieAdjustment : 0 }
+    await db.profile.put({ ...row, createdAt: old?.createdAt ?? row.createdAt, ...data, ...adjustment })
+  })
+}
+
+/** Suma al ajuste que ya había; con `null` lo quita. La tendencia se vuelve a medir desde hoy. */
+export async function adjustCalories(db: GymmyDb, kcal: number | null, now = new Date()): Promise<void> {
+  await db.profile.where({ id: PROFILE_ID }).modify((profile) => {
+    profile.calorieAdjustment = kcal === null ? 0 : (profile.calorieAdjustment ?? 0) + kcal
+    profile.updatedAt = now.toISOString()
   })
 }
 

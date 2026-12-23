@@ -134,6 +134,21 @@ describe('ajuste', () => {
     expect(suggestAdjustment(plan({ goal: 'cut' }), -1.2, 80)).toEqual({ status: 'add', kcal: 150 })
   })
 
+  it('uno guardado corrige el gasto y el objetivo, no el ritmo esperado', () => {
+    const before = plan({ goal: 'bulk' })
+    const after = plan({ goal: 'bulk', calorieAdjustment: 150 })
+    expect(after.expenditure - before.expenditure).toBeCloseTo(150)
+    expect(after.target - before.target).toBeCloseTo(150)
+    expect(expectedRate(after)).toBeCloseTo(expectedRate(before))
+  })
+
+  it('varios hacia abajo no mueven el piso', () => {
+    const cut = plan({ goal: 'cut', calorieAdjustment: -600 })
+    expect(cut.floor).toBe(plan({ goal: 'cut' }).floor)
+    expect(cut.target).toBe(cut.floor)
+    expect(suggestAdjustment(cut, 1, 80)).toEqual({ status: 'at_limit' })
+  })
+
   it('no propone bajar del límite ni comer menos con IMC bajo', () => {
     const cut = plan({ goal: 'cut' }) // 2345 contra un piso de 2259: queda lugar para 50
     expect(suggestAdjustment(cut, 0, 80)).toEqual({ status: 'reduce', kcal: 50 })

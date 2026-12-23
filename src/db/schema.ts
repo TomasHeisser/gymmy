@@ -124,6 +124,8 @@ export interface Profile extends Base {
   sex: Sex
   activityLevel: ActivityLevel
   goal: Goal
+  /** Kcal por día que corrigen el gasto estimado. Opcional: los perfiles viejos no lo tienen. */
+  calorieAdjustment?: number
 }
 
 export const PROFILE_ID = 'profile'
