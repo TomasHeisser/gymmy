@@ -91,7 +91,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-48 | Mapa del cuerpo con las series por músculo | 6 |
 | RF-49 | Cargar desde el calendario un entrenamiento de un día pasado, con los pesos de la vez anterior | 6 |
 | RF-50 | Registrar peso corporal y ver el promedio semanal | 4 |
-| RF-51 | Calcular un objetivo de calorías según peso, altura, edad, sexo, actividad y meta | 4 |
+| RF-51 | Calcular un objetivo de calorías según peso, altura, edad, sexo, actividad y meta. Si el peso no cambia al ritmo esperado, propone un ajuste que se guarda con un toque | 4 |
 | RF-52 | Medidas corporales opcionales | 4 |
 
 ## Reglas de negocio

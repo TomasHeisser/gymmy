@@ -16,7 +16,7 @@ import { localDate, parseLocalDate, weekStart } from './week'
  * - 7.700 kcal por kg: regla de Wishnofsky (1958). Es una aproximación.
  */
 
-export type BodyData = Pick<Profile, 'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'goal'>
+export type BodyData = Pick<Profile, 'heightCm' | 'birthDate' | 'sex' | 'activityLevel' | 'goal' | 'calorieAdjustment'>
 
 export interface DatedWeight {
   date: string
@@ -67,6 +67,9 @@ export interface CaloriePlan {
   age: number
   resting: number
   factor: number
+  /** Kcal que corrigen la fórmula según cómo cambió el peso. */
+  adjustment: number
+  /** Ya incluye el ajuste. */
   expenditure: number
   /** Puede no ser el elegido: con IMC bajo no se propone bajar de peso. */
   goal: Goal
@@ -89,14 +92,16 @@ export function caloriePlan(body: BodyData, weightKg: number, today: Date): Calo
   const age = ageOn(body.birthDate, today)
   const resting = restingCalories(weightKg, body.heightCm, age, body.sex)
   const factor = ACTIVITY_FACTOR[body.activityLevel]
-  const expenditure = resting * factor
+  const estimated = resting * factor
+  const adjustment = body.calorieAdjustment ?? 0
   const heightM2 = (body.heightCm / 100) ** 2
   const isLowBmi = weightKg / heightM2 < LOW_BMI
   const goal = isLowBmi && body.goal === 'cut' ? 'maintain' : body.goal
 
   // En alguien muy chico el gasto total puede no llegar al piso: ahí se propone mantener.
-  const floor = Math.min(expenditure, Math.max(resting, MIN_CALORIES, expenditure - MAX_DEFICIT))
-  const target = Math.max(floor, expenditure * (1 + GOAL_ADJUSTMENT[goal]))
+  // Sale de la fórmula y no del ajuste: si no, cada ajuste hacia abajo bajaría también el piso.
+  const floor = Math.min(estimated, Math.max(resting, MIN_CALORIES, estimated - MAX_DEFICIT))
+  const target = Math.max(floor, estimated * (1 + GOAL_ADJUSTMENT[goal]) + adjustment)
   const low = Math.ceil(Math.max(floor, target * 0.95) / 50) * 50
   const high = Math.max(low, Math.round((target * 1.05) / 50) * 50)
 
@@ -106,7 +111,7 @@ export function caloriePlan(body: BodyData, weightKg: number, today: Date): Calo
   const fatG = Math.max(referenceKg * 0.8, (target * 0.2) / 9)
   const carbsG = Math.max(0, (target - proteinG * 4 - fatG * 9) / 4)
 
-  return { age, resting, factor, expenditure, goal, isLowBmi, target, low, high, floor, proteinG, fatG, carbsG }
+  return { age, resting, factor, adjustment, expenditure: estimated + adjustment, goal, isLowBmi, target, low, high, floor, proteinG, fatG, carbsG }
 }
 
 export interface WeekAverage {
