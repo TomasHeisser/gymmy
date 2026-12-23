@@ -48,7 +48,7 @@ export function WeekCard() {
           onClick={() => pausePast(streak.cutBy!, true)}
         />
       )}
-      <Switch label="Pausar esta semana" hint="Por vacaciones o enfermedad: no corta la racha" on={streak.isPaused} onChange={(on) => void setPaused(db, monday, on)} />
+      <Switch label="Pausar esta semana" hint="Por vacaciones o enfermedad: no corta la racha ni baja la adherencia" on={streak.isPaused} onChange={(on) => void setPaused(db, monday, on)} />
     </section>
   )
 }

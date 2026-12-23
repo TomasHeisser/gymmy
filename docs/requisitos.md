@@ -141,7 +141,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-15 · Descarga.** Se propone un 10 % menos de peso, redondeado al incremento del ejercicio, con las mismas series y reps. Nunca se aplica sola.
 
-**RN-16 · Racha.** Suma cada día entrenado, en cualquier orden; dos entrenamientos el mismo día cuentan uno. Faltar o descansar no la corta durante la semana. Vuelve a cero solo si la semana termina con dos o más días sin hacer. Una semana en pausa (vacaciones, enfermedad) no la corta, y lo que se entrene en ella suma. Se puede pausar la semana en curso o, después, la que la cortó.
+**RN-16 · Racha.** Suma cada día entrenado, en cualquier orden; dos entrenamientos el mismo día cuentan uno. Faltar o descansar no la corta durante la semana. Vuelve a cero solo si la semana termina con dos o más días sin hacer. Una semana en pausa (vacaciones, enfermedad) no la corta, y lo que se entrene en ella suma; tampoco cuenta para la adherencia ni los promedios de Progreso. Se puede pausar la semana en curso o, después, la que la cortó.
 
 **RN-17 · Corregir una serie.** Volver a confirmar una serie anterior a otra ya hecha no reinicia el descanso.
 

@@ -253,6 +253,13 @@ describe('semanas', () => {
     expect(summarizeWeeks(weeks)).toMatchObject({ averageVolumeKg: 1000, weeks: 3 })
   })
 
+  it('una semana en pausa no baja la adherencia ni el promedio', () => {
+    const light = workout(1, 0, { bench: [set(10, 10)] })
+    const weeks = buildWeeks(input([benchDay(0), light, benchDay(3)], { weeks: [record(0), record(1, { isPaused: true }), record(2, { isPaused: true }), record(3)] }), '2026-01-26', null)
+    expect(weeks[1]).toMatchObject({ isPaused: true, workouts: 1 })
+    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 1, emptyWeeks: 0, done: 1, planned: 2, averageVolumeKg: 1000 })
+  })
+
   it('compara los músculos con las semanas anteriores', () => {
     const three = workout(1, 0, { bench: [set(80, 10), set(80, 10), set(80, 10)] })
     const weeks = buildWeeks(input([benchDay(0), three, workout(2, 0, { press: [set(50, 10)] })]), '2026-01-19', null)
