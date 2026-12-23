@@ -45,3 +45,5 @@ El diseño está en [requisitos](docs/requisitos.md), [modelo de datos](docs/mod
 ## Créditos
 
 Ilustraciones de ejercicios de [Everkinetic](https://github.com/everkinetic/data), con licencia [CC BY-SA 4.0](public/ejercicios/LICENCIA.md).
+
+Letras [Barlow y Barlow Condensed](https://github.com/jpt/barlow), con licencia SIL Open Font License 1.1.
