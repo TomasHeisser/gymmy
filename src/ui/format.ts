@@ -1,3 +1,5 @@
+import type { FailureGoal } from '../domain/types'
+
 const kg = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 2, useGrouping: false })
 const longDay = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric' })
 
@@ -23,8 +25,11 @@ export function formatDay(date: Date): string {
 
 export const formatDays = (n: number) => (n === 1 ? '1 día' : `${n} días`)
 
-export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null }) =>
-  p.repsBySet ? `${p.sets}x ${p.repsBySet.join(', ')}` : `${p.sets}x ${p.repsMin}-${p.repsMax}`
+interface FormattablePlan { sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null; failureGoal?: FailureGoal | null }
+const GOAL = { last: ' · última al fallo', all: ' · al fallo' }
+
+export const formatPlan = (p: FormattablePlan) =>
+  `${p.sets}x ${p.repsBySet?.join(', ') ?? `${p.repsMin}-${p.repsMax}`}${p.failureGoal ? GOAL[p.failureGoal] : ''}`
 
 type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null; toFailure?: boolean }
 const PREFIX = { warmup: 'calent. ', working: '', drop: 'drop ' }

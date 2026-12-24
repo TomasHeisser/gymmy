@@ -21,6 +21,9 @@ export type Muscle =
 
 export type SetType = 'warmup' | 'working' | 'drop'
 
+/** Qué series efectivas se planean hasta el fallo. */
+export type FailureGoal = 'last' | 'all'
+
 /** Peso y reps de una serie. `null` = todavía sin dato. */
 export interface SetValues {
   type: SetType

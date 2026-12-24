@@ -1,5 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { Equipment, Muscle, SetType } from '../domain/types'
+import type { Equipment, FailureGoal, Muscle, SetType } from '../domain/types'
 
 /** Campos comunes que necesita la sincronización (ADR 0003). */
 export interface Base {
@@ -50,6 +50,8 @@ export interface RoutineExercise extends Base {
    * `sets`, `repsMin` y `repsMax` salen de acá.
    */
   repsBySet?: number[] | null
+  /** Opcional: sin valor, ninguna serie se planea hasta el fallo. */
+  failureGoal?: FailureGoal | null
   restSeconds: number | null
   initialWeightKg: number | null
   /** Mismo valor = misma superserie, dentro de un día. `null` si va solo. */

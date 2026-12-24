@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applySuggestion, editSet, hasAssistance, raiseEach, setAssistance, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, hasAssistance, isFailurePlanned, raiseEach, setAssistance, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -109,4 +109,19 @@ it('al volver a confirmar una serie anterior, queda antes de la siguiente', () =
 it('con reps por serie sube lo mismo en cada una y vuelve a su objetivo', () => {
   const raised = raiseEach([set(20, 8, null, 'warmup'), set(50, 13), set(45, 11), set(40, 12)], 2.5, [12, 11, 10])
   expect(raised.map((s) => [s.weightKg, s.reps])).toEqual([[20, 8], [52.5, 12], [47.5, 11], [42.5, 10]])
+})
+
+it('«última al fallo» es la última efectiva, aunque después haya un drop', () => {
+  const sets = [set(30, 8, null, 'warmup'), set(60, 10), set(60, 10), set(30, 10, null, 'drop')]
+  const planned = (goal: 'last' | 'all' | null) => sets.map((_, i) => isFailurePlanned(sets, i, goal))
+  expect(planned('last')).toEqual([false, false, true, false])
+  expect(planned('all')).toEqual([false, true, true, false])
+  expect(planned(null)).toEqual([false, false, false, false])
+})
+
+it('la serie planeada al fallo queda marcada solo al confirmarla y si no se dijo lo contrario', () => {
+  const mark = (s: ReturnType<typeof set> & { toFailure?: boolean }) => applyFailureGoal([s], 0, 'last')[0]?.toFailure
+  expect(mark(set(60, 10, AT))).toBe(true)
+  expect(mark(set(60, 10))).toBeUndefined()
+  expect(mark({ ...set(60, 10, AT), toFailure: false })).toBe(false)
 })

@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { setFailure } from '../domain/set-edits'
 import {
   activateRoutine, addDay, addExerciseToDay, createExercise, createGym, createRoutine, deleteDay, deleteExercise, deleteRoutine, duplicateRoutine, getCatalog,
   getRoutine, getRoutines, hasHistory, moveDay, movePlanned, removePlanned, renameGym, renameRoutine, setRoutineGym, toggleSuperset, updateDay, updateExercise, updatePlanned,
@@ -8,7 +9,7 @@ import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
 import { addPending, getWeek } from './week'
-import { changeSets, finishSession, getExercise, getOpenSession, setDeload } from './workouts'
+import { changeSets, finishSession, getExercise, getOpenSession, setCompleted, setDeload } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
@@ -147,6 +148,51 @@ describe('días y ejercicios', () => {
     expect(await db.routineExercises.get(HACK)).toMatchObject(values)
     await expect(updatePlanned(db, HACK, { ...values, repsMin: 9 })).rejects.toThrow('mínimas')
     expect(await db.routineExercises.get(HACK)).toMatchObject(values)
+  })
+})
+
+describe('al fallo en la rutina', () => {
+  const values = { sets: 3, repsMin: 6, repsMax: 10, restSeconds: null, initialWeightKg: 100 }
+  const marks = async () => (await getExercise(db, HACK))!.sets.map((s) => s.toFailure)
+  const complete = async (...indexes: number[]) => { for (const i of indexes) await setCompleted(db, HACK, i, true, monday) }
+
+  it('se ve en Hoy y, si nunca se usó, no se guarda nada', async () => {
+    await updatePlanned(db, HACK, values, monday)
+    expect(await db.routineExercises.get(HACK)).not.toHaveProperty('failureGoal')
+    await updatePlanned(db, HACK, { ...values, failureGoal: 'last' }, monday)
+    expect((await getToday(db, null, monday))?.day?.exercises[0]).toMatchObject({ failureGoal: 'last' })
+    await updatePlanned(db, HACK, values, monday)
+    expect(await db.routineExercises.get(HACK)).toMatchObject({ failureGoal: null })
+  })
+
+  it('al confirmar marca lo planeado', async () => {
+    await updatePlanned(db, HACK, { ...values, failureGoal: 'last' }, monday)
+    await complete(0, 1, 2)
+    expect(await marks()).toEqual([undefined, undefined, true])
+  })
+
+  it('sacar la marca vale solo por hoy y no vuelve al corregir la serie', async () => {
+    await updatePlanned(db, HACK, { ...values, failureGoal: 'all' }, monday)
+    await complete(0, 1, 2)
+    await changeSets(db, HACK, (sets) => setFailure(sets, 2, false), monday)
+    await setCompleted(db, HACK, 2, false, monday)
+    await complete(2)
+    expect(await marks()).toEqual([true, true, false])
+    expect(await db.routineExercises.get(HACK)).toMatchObject({ failureGoal: 'all' })
+  })
+
+  it('en una semana de descarga no marca nada', async () => {
+    await updatePlanned(db, HACK, { ...values, failureGoal: 'all' }, monday)
+    await setDeload(db, true, monday)
+    await complete(0, 1, 2)
+    expect(await marks()).toEqual([undefined, undefined, undefined])
+  })
+
+  it('una serie agregada en pleno entrenamiento no copia la marca de la anterior', async () => {
+    await updatePlanned(db, HACK, { ...values, failureGoal: 'last' }, monday)
+    await complete(0, 1, 2)
+    await updatePlanned(db, HACK, { ...values, sets: 4, failureGoal: 'last' }, monday)
+    expect(await marks()).toEqual([undefined, undefined, true, undefined])
   })
 })
 

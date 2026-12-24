@@ -1,5 +1,5 @@
 import { prefill } from '../domain/prefill'
-import { canConfirm } from '../domain/set-edits'
+import { applyFailureGoal, canConfirm } from '../domain/set-edits'
 import { localDate, parseLocalDate, weekStart } from '../domain/week'
 import { alive, type GymmyDb, newRow, type RoutineExercise, type SessionExercise, type WorkoutSet } from './schema'
 import { ensureWeekOf, getActiveRoutine, getHistory } from './workouts'
@@ -30,7 +30,7 @@ export async function addPastWorkout(db: GymmyDb, dayId: string, date: string, n
     const { gymId } = active.routine
     // Antes de agregar el entrenamiento, para que no cuente como «la última vez».
     const exercises = await Promise.all(day.exercises.map((planned) => fill(db, planned, gymId, startedAt)))
-    await ensureWeekOf(db, weekStart(start), now)
+    const week = await ensureWeekOf(db, weekStart(start), now)
 
     const session = {
       ...newRow(now), weekStart: weekStart(start), date, gymId, routineDayId: day.id, dayName: day.name,
@@ -41,11 +41,11 @@ export async function addPastWorkout(db: GymmyDb, dayId: string, date: string, n
       const { id: routineExerciseId, exerciseId, sets: plannedSets, repsMin, repsMax } = planned
       const row: SessionExercise = { ...newRow(now), sessionId: session.id, routineExerciseId, exerciseId, position, sets: plannedSets, repsMin, repsMax, restSeconds }
       await db.sessionExercises.add(row)
-      await db.sets.bulkAdd(sets.map((set, i): WorkoutSet => ({
-        ...newRow(now), ...set, sessionExerciseId: row.id, position: i,
-        // Sin peso no hay serie hecha: queda para agregarla.
-        completedAt: canConfirm(set) ? finishedAt : null,
-      })))
+      // Sin peso no hay serie hecha: queda para agregarla.
+      const done = sets.map((set) => ({ ...set, id: null, completedAt: canConfirm(set) ? finishedAt : null }))
+      const goal = week?.isDeload ? null : planned.failureGoal
+      const marked = done.reduce((all, _, i) => applyFailureGoal(all, i, goal), done)
+      await db.sets.bulkAdd(marked.map((set, i): WorkoutSet => ({ ...set, ...newRow(now), sessionExerciseId: row.id, position: i })))
     }
     return session.id
   })

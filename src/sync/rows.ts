@@ -24,7 +24,7 @@ export function toRemote(row: Base): RemoteRow {
 }
 
 /** Opcionales en la app: sin valor, no se guardan. Así una fila que nadie editó es igual en todos los dispositivos. */
-const OPTIONAL = new Set(['reps_by_set', 'is_paused', 'calorie_adjustment', 'to_failure'])
+const OPTIONAL = new Set(['reps_by_set', 'is_paused', 'calorie_adjustment', 'to_failure', 'failure_goal'])
 
 export function fromRemote(row: RemoteRow): Base {
   const present = Object.entries(row).filter(([key, value]) => !OPTIONAL.has(key) || value !== null)

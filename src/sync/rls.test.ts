@@ -27,7 +27,7 @@ const SAMPLES: { [T in SyncTable]: Required<Rows[T]> } = {
   routines: { ...base('r'), name: 'Rutina', gymId: 'g' },
   routineDays: { ...base('d'), routineId: 'r', name: 'Lower', position: 0, plannedWeekday: null },
   routineExercises: {
-    ...base('re'), routineDayId: 'd', exerciseId: 'e', position: 0, sets: 3, repsMin: 8, repsMax: 12, repsBySet: [12, 10, 8], restSeconds: null,
+    ...base('re'), routineDayId: 'd', exerciseId: 'e', position: 0, sets: 3, repsMin: 8, repsMax: 12, repsBySet: [12, 10, 8], failureGoal: 'last', restSeconds: null,
     initialWeightKg: 32.5, supersetGroup: 'a',
   },
   settings: { ...base('settings'), activeRoutineId: 'r', keepScreenOn: true },

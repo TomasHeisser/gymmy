@@ -169,7 +169,7 @@ export function fitOpenSets<T extends OpenSet>(sets: T[], planned: number): T[] 
     count--
   }
   const last = blocks.findLast(isWorking)?.[0]
-  for (; last && count < planned; count++) blocks.push([{ ...last, id: null, completedAt: null }])
+  for (; last && count < planned; count++) blocks.push([{ ...last, id: null, completedAt: null, toFailure: undefined }])
   return blocks.flat()
 }
 

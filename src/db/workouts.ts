@@ -1,7 +1,7 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
 import { toPlan } from '../domain/routine-edits'
-import { laterDoneAt, needsRest, toggleSet } from '../domain/set-edits'
+import { applyFailureGoal, laterDoneAt, needsRest, toggleSet } from '../domain/set-edits'
 import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
@@ -220,7 +220,9 @@ export async function setCompleted(
     const before = await getExercise(db, routineExerciseId)
     if (isCompleted(before) === completed) return
     const isFirstTime = before?.prefill.previous.length === 0
-    await changeSets(db, routineExerciseId, (sets) => toggleSet(sets, index, now.toISOString(), isFirstTime), now)
+    // Una descarga no se hace hasta el fallo, aunque la rutina lo pida.
+    const goal = (await isDeloadWeek(db, now)) ? null : before?.planned.failureGoal
+    await changeSets(db, routineExerciseId, (sets) => applyFailureGoal(toggleSet(sets, index, now.toISOString(), isFirstTime), index, goal), now)
     const state = await getExercise(db, routineExerciseId)
     // Sin peso o sin reps, la serie no se confirma.
     if (!completed || !isCompleted(state)) return

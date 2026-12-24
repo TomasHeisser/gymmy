@@ -1,3 +1,4 @@
+import type { FailureGoal } from '../domain/types'
 import { nextDay, pendingExercises, weekStart } from '../domain/week'
 import { alive, type GymmyDb } from './schema'
 import { changeSets, getActiveRoutine, getOpenSession, startSession } from './workouts'
@@ -74,6 +75,7 @@ export interface AddableExercise {
   repsMin: number
   repsMax: number
   repsBySet?: number[] | null
+  failureGoal?: FailureGoal | null
   addedToday: boolean
 }
 
@@ -86,8 +88,8 @@ export async function getWeek(db: GymmyDb, now = new Date()): Promise<WeekView |
   const addable = active.days
     // Lo del día en curso ya se ve en Hoy.
     .filter((day) => !(inProgress && open?.routineDayId === day.id))
-    .flatMap((day) => day.exercises.filter((e) => !done.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet }) => ({
-      id, sets, repsMin, repsMax, repsBySet, dayId: day.id, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
+    .flatMap((day) => day.exercises.filter((e) => !done.has(e.id)).map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet, failureGoal }) => ({
+      id, sets, repsMin, repsMax, repsBySet, failureGoal, dayId: day.id, dayName: day.name, name: week.names.get(exerciseId) ?? 'Ejercicio', addedToday: added.has(id),
     })))
 
   return {

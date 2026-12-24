@@ -3,6 +3,7 @@ import { paths } from '../../app/route'
 import { type DayView, type PlannedExercise, type PlannedValues, removePlanned, updatePlanned } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { MAX_SETS, resizeTargets } from '../../domain/routine-edits'
+import type { FailureGoal } from '../../domain/types'
 import { NumberField } from '../../ui/NumberField'
 import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
@@ -10,6 +11,8 @@ import { leaveTo, links, useScrollToTop } from './nav'
 import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
 import { button, primary } from './styles'
 import { Title } from '../../ui/Title'
+
+const option = 'min-h-11 rounded-lg px-2 font-semibold text-suave aria-pressed:bg-linea aria-pressed:text-texto'
 
 interface Props {
   routineId: string
@@ -22,7 +25,7 @@ interface Props {
 export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   const { exercise } = planned
   const [values, setValues] = useState<PlannedValues>({
-    sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, repsBySet: planned.repsBySet ?? null, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg,
+    sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, repsBySet: planned.repsBySet ?? null, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg, failureGoal: planned.failureGoal ?? null,
   })
   const [removing, setRemoving] = useState(false)
   useScrollToTop()
@@ -46,6 +49,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
         }}
       >
         <RepsFields values={values} onChange={set} />
+        <FailureField value={values.failureGoal ?? null} onChange={(failureGoal) => set({ failureGoal })} />
         <Field label="Descanso">
           <RestSelect value={values.restSeconds} inherited={exercise.defaultRestSeconds} onChange={(restSeconds) => set({ restSeconds })} />
         </Field>
@@ -80,11 +84,26 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   )
 }
 
+const FAILURE_GOALS: { value: FailureGoal | null; label: string }[] = [{ value: null, label: 'Ninguna' }, { value: 'last', label: 'Última serie' }, { value: 'all', label: 'Todas' }]
+
+function FailureField({ value, onChange }: { value: FailureGoal | null; onChange: (value: FailureGoal | null) => void }) {
+  return (
+    <div role="group" aria-labelledby="al-fallo">
+      <p id="al-fallo" className="mb-1 font-semibold">Al fallo</p>
+      <div className="grid grid-cols-3 gap-1 rounded-xl bg-panel p-1">
+        {FAILURE_GOALS.map((goal) => (
+          <button key={goal.label} type="button" aria-pressed={value === goal.value} onClick={() => onChange(goal.value)} className={option}>{goal.label}</button>
+        ))}
+      </div>
+      {value && <p className="mt-1 text-[0.9375rem] text-suave">Se marca sola al confirmar; si no llegaste, la sacás con un toque. No cambia cuándo te sugiere subir.</p>}
+    </div>
+  )
+}
+
 /** El mismo rango para todas las series, o un objetivo para cada una. */
 function RepsFields({ values, onChange }: { values: PlannedValues; onChange: (change: Partial<PlannedValues>) => void }) {
   const { sets, repsMin, repsMax, repsBySet } = values
   const targets = resizeTargets(repsBySet ?? [repsMax], Math.min(sets ?? 0, MAX_SETS))
-  const option = 'min-h-11 rounded-lg px-2 font-semibold text-suave aria-pressed:bg-linea aria-pressed:text-texto'
   return (
     <>
       <div role="group" aria-label="Repeticiones" className="grid grid-cols-2 gap-1 rounded-xl bg-panel p-1">

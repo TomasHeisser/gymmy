@@ -84,3 +84,10 @@ it('no acepta hoy, el futuro, fechas inválidas ni días de otra rutina', async 
   }
   expect(await getWorkouts(db)).toEqual([])
 })
+
+it('marca al fallo lo que la rutina planea así', async () => {
+  await db.routineExercises.update(HACK, { failureGoal: 'last' })
+  await train(0, 50)
+  const sets = (await hack(await addPastWorkout(db, LOWER, '2026-12-14', at(9))))?.sets
+  expect(sets?.map((s) => s.toFailure)).toEqual([undefined, undefined, true])
+})
