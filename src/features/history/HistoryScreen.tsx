@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
-import { getWorkouts } from '../../db/history'
+import { getGaps, getWorkouts } from '../../db/history'
 import { db } from '../../db/schema'
 import { localDate, parseLocalDate } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
@@ -16,7 +16,11 @@ const scrollToDay = (date: string) => document.getElementById(cardId(date))?.scr
 
 /** `view` es el día abierto: va en la ruta para encontrarlo igual al volver de corregirlo. */
 export function HistoryScreen({ view }: { view?: string }) {
-  const workouts = useLiveQuery(() => getWorkouts(db), [])
+  const data = useLiveQuery(async () => {
+    const all = await getWorkouts(db)
+    return { workouts: all, gaps: await getGaps(db, all) }
+  }, [])
+  const workouts = data?.workouts
   const today = localDate(new Date())
   const chosen = view && /^\d{4}-\d{2}-\d{2}$/.test(view) ? view : undefined
   const [month, setMonth] = useState((chosen ?? today).slice(0, 7))
@@ -30,7 +34,7 @@ export function HistoryScreen({ view }: { view?: string }) {
     scrollToDay(day)
   }, [day, workouts])
 
-  if (!workouts) return null
+  if (!data || !workouts) return null
   const shown = workouts.filter((w) => w.date.startsWith(month))
   const weeks = [...Map.groupBy(shown, (w) => w.weekStart)]
   const isMissing = day !== null && day < today && day.startsWith(month) && !workouts.some((w) => w.date === day)
@@ -59,7 +63,7 @@ export function HistoryScreen({ view }: { view?: string }) {
           <ul className="grid items-start lg:grid-cols-2 lg:gap-x-8">
             {items.map((workout) => (
               <li key={workout.id} id={items.find((w) => w.date === workout.date) === workout ? cardId(workout.date) : undefined} className="scroll-mt-[calc(env(safe-area-inset-top)+1rem)]">
-                <WorkoutCard workout={workout} isOpen={workout.date === day} onToggle={() => open(workout.date === day ? null : workout.date)} />
+                <WorkoutCard workout={workout} gap={data.gaps.get(workout.id)} isOpen={workout.date === day} onToggle={() => open(workout.date === day ? null : workout.date)} />
               </li>
             ))}
           </ul>

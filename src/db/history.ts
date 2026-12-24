@@ -1,3 +1,4 @@
+import { findGaps } from '../domain/completion'
 import { canConfirm } from '../domain/set-edits'
 import type { SetValues } from '../domain/types'
 import { localDate, parseLocalDate, weekStart } from '../domain/week'
@@ -25,6 +26,7 @@ export interface PastWorkout {
   id: string
   weekStart: string
   date: string
+  routineDayId: string
   dayName: string
   minutes: number
   isBadDay: boolean
@@ -43,6 +45,9 @@ export async function getWorkouts(db: GymmyDb): Promise<PastWorkout[]> {
   const [rows, sets] = await Promise.all([db.sessionExercises.toArray(), db.sets.toArray()])
   return assemble(db, sessions, rows, sets)
 }
+
+/** Los entrenamientos en los que faltó algo de lo planeado, por id. */
+export const getGaps = async (db: GymmyDb, workouts: PastWorkout[]) => findGaps(workouts, await db.trainingWeeks.filter(alive).toArray())
 
 export async function getWorkout(db: GymmyDb, id: string): Promise<PastWorkout | undefined> {
   const session = await db.sessions.get(id)
@@ -68,6 +73,7 @@ async function assemble(db: GymmyDb, sessions: Session[], rows: SessionExercise[
     id: session.id,
     weekStart: session.weekStart,
     date: session.date,
+    routineDayId: session.routineDayId,
     dayName: session.dayName,
     minutes: Math.round((Date.parse(session.finishedAt!) - Date.parse(session.startedAt)) / 60_000),
     isBadDay: session.isBadDay,

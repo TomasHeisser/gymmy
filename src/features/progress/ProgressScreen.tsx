@@ -139,7 +139,7 @@ function RecentWeeks({ weeks, index, onChoose }: WeeksProps) {
 function WeekTiles({ week, averageVolumeKg }: { week: WeekMetrics; averageVolumeKg: number | null }) {
   // En curso, en descarga o en pausa el volumen siempre da menos: la resta no diría nada.
   const isComparable = !week.isCurrent && !week.isDeload && !week.isPaused && week.workouts > 0
-  const { adherence } = week
+  const { adherence, exercises } = week
   return (
     <>
       <dl className="grid grid-cols-2">
@@ -153,6 +153,7 @@ function WeekTiles({ week, averageVolumeKg }: { week: WeekMetrics; averageVolume
         {adherence
           ? <Tile label="Días hechos" value={`${adherence.done} de ${adherence.planned}`}>{adherence.isInferred && 'Según el último plan'}</Tile>
           : <Tile label="Entrenamientos" value={formatWhole(week.workouts)}>Sin plan guardado</Tile>}
+        {exercises && <Tile label="Ejercicios" value={`${exercises.done} de ${exercises.planned}`} />}
         <Tile label="Series efectivas" value={formatWhole(week.workingSets)} />
       </dl>
       {week.isPartial && (
@@ -198,7 +199,7 @@ function WeeksSummary({ weeks }: { weeks: WeekMetrics[] }) {
 
 function Tile({ label, value, children }: { label: string; value: string; children?: ReactNode }) {
   return (
-    <div className="border-b border-linea py-3 last:border-l last:pl-4">
+    <div className="border-b border-linea py-3 [&:nth-child(odd)]:border-l [&:nth-child(odd)]:pl-4 [&:nth-child(even):last-child]:col-span-2">
       <dt className="text-suave">{label}</dt>
       <dd className="font-titulo text-4xl font-bold leading-none">{value}</dd>
       {children && <dd className="text-[0.9375rem] text-suave">{children}</dd>}

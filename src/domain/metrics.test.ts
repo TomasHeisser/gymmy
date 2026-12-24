@@ -227,6 +227,11 @@ describe('semanas', () => {
     expect(adherence({ bench: done, press: done, 'pull-up': [set(20, 10, 'warmup')] })).toMatchObject({ done: 1, planned: 2 })
   })
 
+  it('cuenta aparte los ejercicios: un día a medias está hecho, pero no completo', () => {
+    const week = buildWeeks(input([workout(0, 0, { bench: [set(50, 10)] })], { weeks: [record(0)] }), '2026-01-12', null)[0]
+    expect(week).toMatchObject({ adherence: { done: 1, planned: 2 }, exercises: { done: 1, planned: 3 } })
+  })
+
   it('repetir un día no pasa del 100 % y un día sin ejercicios no se exige', () => {
     const weeks = buildWeeks(input([benchDay(0), benchDay(0, 3, { routineDayId: 'day-0' })], { weeks: [record(0, { plan: plan(['day-0', 're-bench'], ['vacío']) })] }), '2026-01-12', null)
     expect(weeks[0]).toMatchObject({ workouts: 2, adherence: { done: 1, planned: 1 } })
@@ -326,7 +331,7 @@ describe('RN-16 · racha', () => {
   /** Días hechos de 5 planeados; la última es la semana en curso. `paused` son sus posiciones. */
   const streak = (done: number[], paused: number[] = []) => countStreak(done.map((d, i) => ({
     weekStart: `semana ${i}`, isCurrent: i === done.length - 1, isPaused: paused.includes(i),
-    workouts: d, trainedDays: d, adherence: { done: d, planned: 5, isInferred: false },
+    workouts: d, trainedDays: d, adherence: { done: d, planned: 5, isInferred: false }, exercises: null,
   }) as WeekMetrics))
 
   it('suma cada día entrenado, también los de la semana en curso', () => {
