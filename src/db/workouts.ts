@@ -1,8 +1,7 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
 import { toPlan } from '../domain/routine-edits'
-import { applyFailureGoal, laterDoneAt, restAfter, toggleSet } from '../domain/set-edits'
-import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
+import { type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
 import { alive, byPosition, type Exercise, type GymmyDb, newRow, type RoutineDay, type RoutineExercise, type Session, type SessionExercise, type TrainingWeek, type WorkoutSet } from './schema'
@@ -204,38 +203,6 @@ async function getRecovered(db: GymmyDb, routineDayId: string, week: string): Pr
   const sets = await db.sets.where('sessionExerciseId').anyOf(rows.map((r) => r.id)).filter((s) => alive(s) && s.completedAt !== null).toArray()
   const withSets = new Set(sets.map((s) => s.sessionExerciseId))
   return new Set(rows.filter((r) => withSets.has(r.id)).map((r) => r.routineExerciseId))
-}
-
-/**
- * Confirma o desmarca una serie y, al confirmar, maneja el descanso. Recibe el
- * estado buscado y no "alternar": un doble toque confirma una sola vez.
- */
-export async function setCompleted(
-  db: GymmyDb, routineExerciseId: string, index: number, completed: boolean, now = new Date(),
-): Promise<void> {
-  await db.transaction('rw', db.tables, async () => {
-    const isCompleted = (state: ExerciseState | null | undefined) => {
-      const set = state?.sets[index]
-      return set ? set.completedAt !== null : completed
-    }
-    const before = await getExercise(db, routineExerciseId)
-    if (isCompleted(before) === completed) return
-    const isFirstTime = before?.prefill.previous.length === 0
-    // Una descarga no se hace hasta el fallo, aunque la rutina lo pida.
-    const goal = (await isDeloadWeek(db, now)) ? null : before?.planned.failureGoal
-    await changeSets(db, routineExerciseId, (sets) => applyFailureGoal(toggleSet(sets, index, now.toISOString(), isFirstTime), index, goal), now)
-    const state = await getExercise(db, routineExerciseId)
-    // Sin peso o sin reps, la serie no se confirma.
-    if (!completed || !isCompleted(state)) return
-
-    // Corregir una serie anterior no reinicia el descanso de la última.
-    if (state && laterDoneAt(state.sets, index) !== null) return
-    const superset = await getSuperset(db, routineExerciseId, now)
-    const seconds = superset ? supersetRest(superset.members, routineExerciseId, index)
-      : state ? restAfter(state.sets, index, state.restSeconds) : 0
-    if (seconds > 0) await startRest(db, seconds, now)
-    else await clearRest(db, now)
-  })
 }
 
 /**

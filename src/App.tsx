@@ -66,7 +66,7 @@ export function App() {
     <main className="mx-auto max-w-xl px-4 pb-60 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {isWelcome && <Welcome onDone={finish} />}
       {route.name === 'today' && !isWelcome && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
-      {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} />}
+      {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} onFinish={() => setSelectedDayId(null)} />}
       {route.name === 'data' && <DataScreen />}
       <Suspense fallback={null}>
         {route.name === 'history' && <HistoryScreen view={route.view} />}
@@ -78,7 +78,7 @@ export function App() {
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
-        <RestBar />
+        <RestBar currentId={route.name === 'exercise' ? route.id : null} />
         {route.name !== 'exercise' && !isWelcome && <Tabs current={route.name} />}
       </div>
     </main>

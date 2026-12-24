@@ -1,9 +1,10 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { expect, it } from 'vitest'
+import { setCompleted } from './complete-set'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
-import { changeSets, getExercise, getOpenSession, setCompleted } from './workouts'
+import { changeSets, getExercise, getOpenSession } from './workouts'
 
 const HACK = 'seed-day-1-hack'
 const start = new Date(2026, 11, 21, 18)

@@ -1,13 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
-import { getNextStep } from '../../db/next-step'
+import { paths } from '../../app/route'
+import { getNextStep, type NextStep } from '../../db/next-step'
 import { db } from '../../db/schema'
 import { clearRest, getOpenSession } from '../../db/workouts'
 import { restAt } from '../../domain/rest'
 import { formatClock } from '../../ui/format'
 
+interface Props {
+  /** Ejercicio en pantalla: si lo que sigue es ahí, no hace falta llevar a ningún lado. */
+  currentId: string | null
+}
+
 /** Descanso, solo visual (RF-16). */
-export function RestBar() {
+export function RestBar({ currentId }: Props) {
   const data = useLiveQuery(async () => {
     const session = await getOpenSession(db)
     return { session, next: session?.restEndsAt ? await getNextStep(db) : null }
@@ -32,10 +38,10 @@ export function RestBar() {
     return (
       <div className="bg-acento text-sobre-acento">
         <div className="mx-auto flex h-24 max-w-xl items-center justify-between gap-4 px-4">
-          <p className="min-w-0">
-            <span className="block font-titulo text-3xl font-bold uppercase leading-none">Descanso terminado</span>
-            {next && <span className="mt-1 block truncate font-semibold">Sigue {next}</span>}
-          </p>
+          <div className="min-w-0 grow">
+            <p className="font-titulo text-3xl font-bold uppercase leading-none">Descanso terminado</p>
+            {next && <Next next={next} currentId={currentId} className="truncate" />}
+          </div>
           <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold">Cerrar</button>
         </div>
       </div>
@@ -47,14 +53,26 @@ export function RestBar() {
       <div className="mx-auto flex h-24 max-w-xl flex-col justify-center gap-2 px-4">
         <div className="flex items-center gap-4">
           <span role="timer" className="font-titulo text-[4rem] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
-          <p className="min-w-0 grow text-[0.9375rem] leading-tight text-suave">
-            Descanso
-            {next && <span className="line-clamp-2 font-semibold text-texto">Sigue {next}</span>}
-          </p>
+          <div className="min-w-0 grow text-[0.9375rem] leading-tight">
+            <p className="text-suave">Descanso</p>
+            {next && <Next next={next} currentId={currentId} className="line-clamp-2" />}
+          </div>
           <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold text-acento">Saltar</button>
         </div>
         <div className="h-2 bg-linea"><div className="h-full bg-acento" style={{ width: `${rest.progress * 100}%` }} /></div>
       </div>
     </div>
+  )
+}
+
+/** Qué sigue. Si es en otra pantalla, un toque lleva ahí. */
+function Next({ next, currentId, className }: Props & { next: NextStep; className: string }) {
+  if (next.exerciseId === currentId) return <p className={`font-semibold ${className}`}>Sigue {next.label}</p>
+  return (
+    // El área de toque sobresale del texto, sin agrandar la barra.
+    <a href={paths.exercise(next.exerciseId)} className="-my-3 flex min-h-12 items-center gap-1 py-3 font-semibold">
+      <span className={`min-w-0 underline decoration-1 underline-offset-4 ${className}`}>Sigue {next.label}</span>
+      <span aria-hidden>›</span>
+    </a>
   )
 }
