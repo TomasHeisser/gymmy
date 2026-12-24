@@ -32,6 +32,13 @@ export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: s
   })
 }
 
+/** La que se puede marcar al fallo: la última hecha, sin contar calentamientos. -1 si no hay. */
+export const lastDoneIndex = (sets: Pick<EditableSet, 'type' | 'completedAt'>[]) =>
+  sets.findLastIndex((s) => s.completedAt !== null && s.type !== 'warmup')
+
+export const setFailure = <T extends EditableSet>(sets: T[], index: number, toFailure: boolean): T[] =>
+  sets.map((s, i) => (i === index ? { ...s, toFailure } : s))
+
 /** Una serie confirmada no puede quedar sin peso o sin reps: ese cambio se ignora. */
 export function editSet<T extends EditableSet>(sets: T[], index: number, patch: Partial<Pick<SetValues, 'weightKg' | 'reps'>>): T[] {
   return sets.map((s, i) => {
@@ -99,7 +106,7 @@ export function addWarmup(sets: EditableSet[], stepKg: number): EditableSet[] {
 
 /** Agrega un drop después de la última serie hecha o, si no hay, al final. */
 export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
-  const lastDone = sets.findLastIndex((s) => s.completedAt !== null && s.type !== 'warmup')
+  const lastDone = lastDoneIndex(sets)
   const after = lastDone === -1 ? sets.length - 1 : lastDone
   const base = sets[after]
   return sets.toSpliced(after + 1, 0, extra('drop', share(base?.weightKg ?? null, 0.5, stepKg), base?.reps ?? null))

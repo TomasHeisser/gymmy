@@ -15,23 +15,23 @@ it('escribe una fila por serie, con BOM, punto y coma y coma decimal', () => {
       sets: [
         { type: 'warmup', weightKg: 25, reps: 8 },
         { type: 'working', weightKg: 52.5, reps: 10 },
-        { type: 'working', weightKg: 52.5, reps: 9 },
+        { type: 'working', weightKg: 52.5, reps: 9, toFailure: true },
         { type: 'drop', weightKg: 0, reps: 12 },
       ],
     }],
   })])
   expect(csv.startsWith('\uFEFFFecha;')).toBe(true)
   expect(lines(csv)).toEqual([
-    'Fecha;Día;Ejercicio;Tipo;Serie;Kg;Reps;Etiquetas',
-    '2026-12-21;Lower;Hack;Calentamiento;1;25;8;',
-    '2026-12-21;Lower;Hack;Efectiva;1;"52,5";10;',
-    '2026-12-21;Lower;Hack;Efectiva;2;"52,5";9;',
-    '2026-12-21;Lower;Hack;Drop;1;0;12;',
+    'Fecha;Día;Ejercicio;Tipo;Serie;Kg;Reps;Etiquetas;Al fallo',
+    '2026-12-21;Lower;Hack;Calentamiento;1;25;8;;',
+    '2026-12-21;Lower;Hack;Efectiva;1;"52,5";10;;',
+    '2026-12-21;Lower;Hack;Efectiva;2;"52,5";9;;Sí',
+    '2026-12-21;Lower;Hack;Drop;1;0;12;;',
   ])
 })
 
 it('anota las etiquetas', () => {
-  expect(lines(toCsv([workout({ isBadDay: true, isDeload: true })]))[1]).toMatch(/;"Día malo, Descarga"$/)
+  expect(lines(toCsv([workout({ isBadDay: true, isDeload: true })]))[1]).toMatch(/;"Día malo, Descarga";$/)
 })
 
 it.each(['=1+1', '+1', '-1', '@SUM(A1)', '  =1+1', '\t=1', '＝1+1'])('no deja que %j se ejecute como fórmula', (name) => {

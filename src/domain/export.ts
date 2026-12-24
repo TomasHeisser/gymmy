@@ -9,7 +9,7 @@ export interface ExportWorkout {
 }
 
 const TYPE_NAME: Record<SetType, string> = { warmup: 'Calentamiento', working: 'Efectiva', drop: 'Drop' }
-const HEADER = ['Fecha', 'Día', 'Ejercicio', 'Tipo', 'Serie', 'Kg', 'Reps', 'Etiquetas']
+const HEADER = ['Fecha', 'Día', 'Ejercicio', 'Tipo', 'Serie', 'Kg', 'Reps', 'Etiquetas', 'Al fallo']
 
 export const workoutTags = (w: { isBadDay: boolean; isDeload: boolean }): string[] =>
   [w.isBadDay && 'Día malo', w.isDeload && 'Descarga'].filter((tag) => tag !== false)
@@ -44,6 +44,7 @@ export function toCsv(workouts: ExportWorkout[]): string {
         decimalComma(set.weightKg),
         String(set.reps ?? ''),
         workoutTags(workout).join(', '),
+        set.toFailure ? 'Sí' : '',
       ]),
     ),
   )

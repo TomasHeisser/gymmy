@@ -4,7 +4,7 @@ import type { PastWorkout } from '../../db/history'
 import { workoutTags } from '../../domain/export'
 import type { SetValues } from '../../domain/types'
 import { parseLocalDate } from '../../domain/week'
-import { formatKg } from '../../ui/format'
+import { formatKg, formatReps } from '../../ui/format'
 import './print.css'
 
 const longDate = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
@@ -73,4 +73,4 @@ export function PrintView({ workouts, onClose }: { workouts: PastWorkout[]; onCl
 }
 
 const describe = (set: SetValues) =>
-  `${PREFIX[set.type]}${set.weightKg === null ? '—' : formatKg(set.weightKg)} × ${set.reps ?? '—'}`
+  `${PREFIX[set.type]}${set.weightKg === null ? '—' : formatKg(set.weightKg)} × ${formatReps(set.reps ?? '—', set.toFailure)}`

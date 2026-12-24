@@ -105,6 +105,8 @@ export interface WorkoutSet extends Base {
   type: SetType
   weightKg: number | null
   reps: number | null
+  /** Opcional: las series viejas no lo tienen y no hace falta migrarlas. */
+  toFailure?: boolean
   completedAt: string | null
 }
 

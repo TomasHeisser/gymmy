@@ -26,17 +26,20 @@ export const formatDays = (n: number) => (n === 1 ? '1 día' : `${n} días`)
 export const formatPlan = (p: { sets: number; repsMin: number; repsMax: number; repsBySet?: number[] | null }) =>
   p.repsBySet ? `${p.sets}x ${p.repsBySet.join(', ')}` : `${p.sets}x ${p.repsMin}-${p.repsMax}`
 
-type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null }
+type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null; toFailure?: boolean }
 const PREFIX = { warmup: 'calent. ', working: '', drop: 'drop ' }
 
-/** Series hechas en un renglón: "110 kg × 10, 9, 8". Las seguidas con el mismo peso van juntas. */
+export const formatReps = (reps: number | string, toFailure?: boolean) => `${reps}${toFailure ? ' (fallo)' : ''}`
+
+/** Series hechas en un renglón: "110 kg × 10, 9, 8 (fallo)". Las seguidas con el mismo peso van juntas. */
 export function formatSets(sets: FormattableSet[]): string {
-  const groups: { label: string; reps: number[] }[] = []
-  for (const { type, weightKg, reps } of sets) {
+  const groups: { label: string; reps: string[] }[] = []
+  for (const { type, weightKg, reps, toFailure } of sets) {
+    const done = formatReps(reps ?? 0, toFailure)
     const label = `${PREFIX[type]}${weightKg ? `${formatKg(weightKg)} kg × ` : ''}`
     const last = groups.at(-1)
-    if (last?.label === label) last.reps.push(reps ?? 0)
-    else groups.push({ label, reps: [reps ?? 0] })
+    if (last?.label === label) last.reps.push(done)
+    else groups.push({ label, reps: [done] })
   }
   return groups.map((g) => `${g.label}${g.reps.join(', ')}${g.label.includes('×') ? '' : ' reps'}`).join(' · ')
 }

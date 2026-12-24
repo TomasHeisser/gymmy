@@ -74,10 +74,11 @@ function hasWorkingSet(past: PastExercise): boolean {
 function fitToPlan(sets: SetValues[], planned: number): SetValues[] {
   const result: SetValues[] = []
   let working = 0
-  for (const set of sets) {
-    if (set.type === 'working') working++
+  // Sin el fallo: es lo que pasó aquel día, no una propuesta.
+  for (const { type, weightKg, reps } of sets) {
+    if (type === 'working') working++
     if (working > planned) break
-    result.push({ ...set })
+    result.push({ type, weightKg, reps })
   }
   working = Math.min(working, planned)
   const lastWorking = result.findLast((s) => s.type === 'working')

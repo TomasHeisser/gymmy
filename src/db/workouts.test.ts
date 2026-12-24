@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
+import { lastDoneIndex, setFailure } from '../domain/set-edits'
 import { changeSets, closeStaleSession, finishSession, getActiveRoutine, getExercise, type SetState } from './workouts'
 
 const HACK = 'seed-day-1-hack'
@@ -46,6 +47,17 @@ describe('entrenamiento', () => {
     const state = await getExercise(db, HACK)
     expect(state?.prefill.source).toBe('same_day')
     expect(state?.sets[0]).toEqual({ id: null, type: 'working', weightKg: 100, reps: 10, completedAt: null })
+  })
+
+  it('el fallo se guarda y se recuerda la próxima vez, sin proponerlo', async () => {
+    await changeSets(db, HACK, confirm(0, 100, 8, later(3)), later(3))
+    expect(Object.keys((await db.sets.toArray())[0]!)).not.toContain('toFailure')
+    await changeSets(db, HACK, (sets) => setFailure(sets, lastDoneIndex(sets), true), later(4))
+    expect((await getExercise(db, HACK))?.sets.map((s) => s.toFailure)).toEqual([true, undefined, undefined])
+    await finishSession(db, later(60))
+    const next = await getExercise(db, HACK)
+    expect(next?.prefill.previous[0]?.toFailure).toBe(true)
+    expect(next?.sets.some((s) => s.toFailure)).toBe(false)
   })
 
   it('una descarga no cambia el prellenado', async () => {
