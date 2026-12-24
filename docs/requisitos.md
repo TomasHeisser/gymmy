@@ -51,10 +51,10 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
 | RF-14 | Cambiar el peso con −/+ (2,5 kg por defecto) o escribiéndolo; aplicar un cambio a todas las series | 1 |
 | RF-15 | Agregar series de aproximación y drops en el momento, aunque la rutina no los tenga | 1 |
-| RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
+| RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue; un toque lleva ahí. No hay descanso si ya no queda nada por hacer hoy, contando lo que se dejó antes y lo recuperado. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida | 1 |
-| RF-19 | Finalizar la sesión con un botón y registrar su duración | 1 |
+| RF-19 | Finalizar la sesión con un botón y registrar su duración. Al completar un ejercicio, su pantalla ofrece seguir con el que toca o, si no falta ninguno, finalizar | 1 |
 | RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |

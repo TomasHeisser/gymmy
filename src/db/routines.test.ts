@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { setCompleted } from './complete-set'
 import { addWarmup, setFailure } from '../domain/set-edits'
 import {
   activateRoutine, addDay, addExerciseToDay, createExercise, createGym, createRoutine, deleteDay, deleteExercise, deleteRoutine, duplicateRoutine, getCatalog,
@@ -9,7 +10,7 @@ import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
 import { addPending, getWeek } from './week'
-import { changeSets, finishSession, getExercise, getOpenSession, setCompleted, setDeload } from './workouts'
+import { changeSets, finishSession, getExercise, getOpenSession, setDeload } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)

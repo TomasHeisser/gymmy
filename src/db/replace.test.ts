@@ -1,11 +1,12 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, expect, it } from 'vitest'
+import { setCompleted } from './complete-set'
 import { swapPlanned } from './routines'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
 import { addPending, getWeek } from './week'
-import { changeSets, finishSession, getExercise, isDeloadWeek, replaceExercise, setCompleted, setDeload } from './workouts'
+import { changeSets, finishSession, getExercise, isDeloadWeek, replaceExercise, setDeload } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const days = (n: number) => new Date(monday.getTime() + n * 24 * 3_600_000)

@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { setCompleted } from './complete-set'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getToday } from './today'
 import { addPending } from './week'
-import { changeSets, finishSession, getExercise, getOpenSession, getSuperset, setCompleted } from './workouts'
+import { changeSets, finishSession, getExercise, getOpenSession, getSuperset } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (minutes: number) => new Date(monday.getTime() + minutes * 60_000)

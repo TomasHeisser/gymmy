@@ -2,9 +2,11 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useState } from 'react'
 import { paths, PLAN } from '../../app/route'
 import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { setCompleted } from '../../db/complete-set'
+import { getNextUp } from '../../db/next-step'
 import { db } from '../../db/schema'
 import {
-  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise, setCompleted,
+  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise,
   type SetState, type Superset,
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
@@ -17,6 +19,7 @@ import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
 import { useSubpath } from '../routines/nav'
+import { finishWorkout } from '../today/finish'
 import { Illustration, ILLUSTRATION_ID } from './Illustration'
 import { type Action, Options } from './Options'
 import { ReplaceExercise } from './ReplaceExercise'
@@ -29,15 +32,21 @@ const TYPE_LABEL = { warmup: 'Aproximación', working: 'Serie', drop: 'Drop' }
 // Aparte: el formulario es de Rutina y no hace falta para registrar series.
 const EditPlanned = lazy(() => import('../routines/EditPlanned').then((m) => ({ default: m.EditPlanned })))
 
-export function ExerciseScreen({ id }: { id: string }) {
-  const [section] = useSubpath(2)
-  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} />
+interface Props {
+  id: string
+  /** El entrenamiento terminó desde acá. */
+  onFinish: () => void
 }
 
-function Workout({ id }: { id: string }) {
+export function ExerciseScreen({ id, onFinish }: Props) {
+  const [section] = useSubpath(2)
+  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} onFinish={onFinish} />
+}
+
+function Workout({ id, onFinish }: Props) {
   const data = useLiveQuery(async () => {
-    const [state, active, open, superset, isDeload] = await Promise.all([
-      getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db),
+    const [state, active, open, superset, isDeload, nextUp] = await Promise.all([
+      getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db), getNextUp(db),
     ])
     const isRecovered = open !== undefined && open.routineDayId !== state?.day.id
     // Los de la misma superserie tienen su propio botón: anterior y siguiente saltan el bloque.
@@ -47,7 +56,7 @@ function Workout({ id }: { id: string }) {
     const names = await db.exercises.bulkGet(siblings.map((s) => rows.find((r) => r.routineExerciseId === s.id)?.exerciseId ?? s.exerciseId))
     const index = siblings.findIndex((s) => s.id === id)
     const link = (i: number) => (siblings[i] ? { id: siblings[i].id, name: names[i]?.name ?? '' } : null)
-    return { state, superset, isDeload, isRecovered, previous: link(index - 1), next: link(index + 1) }
+    return { state, superset, isDeload, isRecovered, nextUp, previous: link(index - 1), next: link(index + 1) }
   }, [id])
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const [showOptions, setShowOptions] = useState(false)
@@ -56,7 +65,7 @@ function Workout({ id }: { id: string }) {
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
-  const { state, superset, isDeload, isRecovered, previous, next } = data
+  const { state, superset, isDeload, isRecovered, nextUp, previous, next } = data
   const isStarted = state.sets.some((s) => s.completedAt !== null)
   if (choosing && !isStarted) return <ReplaceExercise state={state} scope={choosing} onClose={() => setChoosing(null)} />
 
@@ -80,7 +89,7 @@ function Workout({ id }: { id: string }) {
         onHideNotes={() => setShowNotes(false)}
         onOptions={() => setShowOptions(true)}
       />
-      <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} />
+      <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
@@ -142,7 +151,15 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
 /** Cuántas del mismo tipo hay antes. */
 const nthOf = (sets: SetState[], index: number) => sets.slice(0, index).filter((s) => s.type === sets[index]?.type).length
 
-function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: Superset | null; isDeload: boolean }) {
+interface SetsProps {
+  state: ExerciseState
+  superset: Superset | null
+  isDeload: boolean
+  nextUp: { id: string; name: string } | null
+  onFinish: () => void
+}
+
+function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
   const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
   const [choseAssisted, setChoseAssisted] = useState(() => hasAssistance(sets))
@@ -158,6 +175,8 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const isAssisted = hasAssistance(open) || (choseAssisted && !open.some((s) => s.weightKg !== null && s.weightKg > 0))
   const lastDone = lastDoneIndex(sets)
   const canShift = open.some((s) => s.weightKg !== null)
+  // En una superserie a medias, el paso siguiente ya lo da su propio botón.
+  const isFinished = current === -1 && lastDone !== -1 && !superset?.turnId
   const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
   return (
@@ -260,12 +279,18 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       {superset && <SupersetNav superset={superset} currentId={planned.id} />}
       {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: escribí el peso, corregí las reps y tocá el círculo. Las demás series se completan solas.</p>}
 
-      <p className="mb-2 mt-5 text-[0.9375rem] text-suave">Series sin confirmar</p>
+      {isFinished
+        ? <Continue nextUp={nextUp} onFinish={onFinish} />
+        : <p className="mb-2 mt-5 text-[0.9375rem] text-suave">Series sin confirmar</p>}
       <div className="grid grid-cols-2 gap-2">
-        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
-        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
-        <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>
-        <button onClick={() => change((s) => addDrop(s, step))} className={button}>Drop</button>
+        {!isFinished && (
+          <>
+            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
+            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
+            <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>
+          </>
+        )}
+        <button onClick={() => change((s) => addDrop(s, step))} className={`${button} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
         <button
           disabled={lastDone === -1}
           aria-pressed={sets[lastDone]?.toFailure ?? false}
@@ -278,4 +303,12 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       </div>
     </>
   )
+}
+
+/** Con el ejercicio completo: el que toca, aunque se haya dejado antes, o el cierre. */
+function Continue({ nextUp, onFinish }: Pick<SetsProps, 'nextUp' | 'onFinish'>) {
+  const look = 'mb-6 mt-5 grid min-h-14 w-full place-items-center rounded-xl bg-acento px-4 py-2 text-center text-lg font-semibold leading-tight text-sobre-acento'
+  return nextUp
+    ? <a href={paths.exercise(nextUp.id)} className={look}>Seguir con {nextUp.name}</a>
+    : <button onClick={() => void finishWorkout(onFinish)} className={look}>Finalizar entrenamiento</button>
 }

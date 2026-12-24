@@ -17,7 +17,7 @@ export function useRestAlert() {
   const mode = useAlertMode()
   const rest = useLiveQuery(async (): Promise<Rest | null> => {
     const session = supported && mode !== 'off' ? await getOpenSession(db) : undefined
-    return session?.restEndsAt ? { endsAt: session.restEndsAt, next: await getNextStep(db) } : null
+    return session?.restEndsAt ? { endsAt: session.restEndsAt, next: (await getNextStep(db))?.label ?? null } : null
   }, [mode])
   const endsAt = rest?.endsAt
   const next = rest?.next ?? null

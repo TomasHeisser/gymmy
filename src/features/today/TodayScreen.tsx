@@ -4,7 +4,7 @@ import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { db } from '../../db/schema'
 import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
-import { finishSession, setBadDay, setDeload } from '../../db/workouts'
+import { setBadDay, setDeload } from '../../db/workouts'
 import { Switch } from '../../ui/Switch'
 import { Tick } from '../../ui/Tick'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
@@ -14,6 +14,7 @@ import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { DayReview, SwitchDay } from './DayReview'
+import { finishWorkout } from './finish'
 import { Pending } from './Pending'
 
 interface Props {
@@ -179,15 +180,9 @@ function ExerciseLink({ exercise: e, isNext }: { exercise: ListedExercise; isNex
 function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }) {
   const [asking, setAsking] = useState(false)
 
-  async function finish() {
-    const id = await finishSession(db)
-    onFinish()
-    if (id) window.location.hash = paths.summary(id)
-  }
-
   if (!asking) {
     return (
-      <button onClick={() => (missing > 0 ? setAsking(true) : void finish())} className="mt-4 h-12 w-full rounded-xl border border-linea font-semibold">
+      <button onClick={() => (missing > 0 ? setAsking(true) : void finishWorkout(onFinish))} className="mt-4 h-12 w-full rounded-xl border border-linea font-semibold">
         Finalizar entrenamiento
       </button>
     )
@@ -197,7 +192,7 @@ function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }
       <p className="mb-3">{missing === 1 ? 'Falta 1 ejercicio.' : `Faltan ${missing} ejercicios.`} ¿Finalizar igual?</p>
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => setAsking(false)} className="h-12 rounded-xl border border-linea font-semibold">Seguir</button>
-        <button onClick={() => void finish()} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">Finalizar</button>
+        <button onClick={() => void finishWorkout(onFinish)} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">Finalizar</button>
       </div>
     </div>
   )
