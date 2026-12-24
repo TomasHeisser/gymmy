@@ -11,6 +11,7 @@ import { findNextUp, isCovered, isDone } from '../../domain/next-up'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
+import { useVisibleTab } from '../../ui/use-visible-tab'
 import { DayReview, SwitchDay } from './DayReview'
 import { finishWorkout } from './finish'
 import { Pending } from './Pending'
@@ -109,8 +110,9 @@ interface DayPickerProps {
 }
 
 function DayPicker({ days, selectedId, onSelect }: DayPickerProps) {
+  const row = useVisibleTab<HTMLDivElement>(selectedId)
   return (
-    <div role="group" aria-label="Elegir día" className={`${tabRow} mb-2`}>
+    <div ref={row} role="group" aria-label="Elegir día" className={`${tabRow} mb-2`}>
       {days.map((d) => (
         <button
           key={d.id}

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, type ReactNode, Suspense, useRef, useState } from 'react'
-import { paths, PLAN } from '../../app/route'
+import { OPTIONS, paths, PLAN } from '../../app/route'
 import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { setCompleted } from '../../db/complete-set'
 import { getNextUp } from '../../db/next-step'
@@ -41,10 +41,10 @@ interface Props {
 
 export function ExerciseScreen({ id, onFinish }: Props) {
   const [section] = useSubpath(2)
-  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} onFinish={onFinish} />
+  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} showOptions={section === OPTIONS} onFinish={onFinish} />
 }
 
-function Workout({ id, onFinish }: Props) {
+function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }) {
   const data = useLiveQuery(async () => {
     const [state, active, open, superset, isDeload, nextUp] = await Promise.all([
       getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db), getNextUp(db),
@@ -60,7 +60,7 @@ function Workout({ id, onFinish }: Props) {
     return { state, superset, isDeload, isRecovered, nextUp, previous: link(index - 1), next: link(index + 1) }
   }, [id])
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
-  const [showOptions, setShowOptions] = useState(false)
+  const openedHere = useRef(false)
   const [showNotes, setShowNotes] = useState(false)
   useScrollToTop()
 
@@ -70,13 +70,25 @@ function Workout({ id, onFinish }: Props) {
   const isStarted = state.sets.some((s) => s.completedAt !== null)
   if (choosing && !isStarted) return <ReplaceExercise state={state} scope={choosing} onClose={() => setChoosing(null)} />
 
+  function openOptions() {
+    openedHere.current = true
+    window.location.hash = paths.exerciseOptions(id)
+  }
+  function closeOptions() {
+    // Si la app se abrió directo en el panel, atrás no está el ejercicio.
+    if (openedHere.current) window.history.back()
+    else window.location.replace(paths.exercise(id))
+  }
+
   function choose(action: Action) {
-    setShowOptions(false)
+    // Reemplaza la entrada del panel: volver no tiene que llevar a un ejercicio que ya no está.
+    if (action === 'remove') return void removeFromSession(db, id).then(() => window.location.replace(paths.today))
+    // Después de cerrar: al volver, el navegador repone el lugar anterior de la pantalla.
+    if (action === 'illustration') window.addEventListener('hashchange', scrollToIllustration, { once: true })
+    closeOptions()
     if (action === 'notes') setShowNotes(true)
     if (action === 'replace') setChoosing('today')
     if (action === 'swap') setChoosing('routine')
-    if (action === 'illustration') document.getElementById(ILLUSTRATION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    if (action === 'remove') void removeFromSession(db, id).then(() => { window.location.hash = paths.today })
   }
 
   return (
@@ -88,7 +100,7 @@ function Workout({ id, onFinish }: Props) {
         isStarted={isStarted}
         showNotes={showNotes}
         onHideNotes={() => setShowNotes(false)}
-        onOptions={() => setShowOptions(true)}
+        onOptions={openOptions}
       />
       <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
       <nav className="mt-6 flex justify-between gap-4">
@@ -96,10 +108,12 @@ function Workout({ id, onFinish }: Props) {
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
       </nav>
       <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
-      {showOptions && <Options state={state} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={() => setShowOptions(false)} />}
+      {showOptions && <Options state={state} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={closeOptions} />}
     </>
   )
 }
+
+const scrollToIllustration = () => document.getElementById(ILLUSTRATION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
 interface HeaderProps {
   state: ExerciseState

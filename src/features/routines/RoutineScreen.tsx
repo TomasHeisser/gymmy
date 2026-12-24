@@ -14,6 +14,7 @@ import { ActiveBadge, BackLink, Confirm, ErrorText, Field, NameForm, Select, use
 import { PlannedForm } from './PlannedForm'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { tab, tabRow } from '../../ui/tab-styles'
+import { useVisibleTab } from '../../ui/use-visible-tab'
 import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
@@ -181,10 +182,11 @@ function GymEditor({ routineId, gymId, gyms }: { routineId: string; gymId: strin
 
 function DayChips({ view: { routine, days }, currentId }: { view: RoutineView; currentId: string | undefined }) {
   const [adding, setAdding] = useState(false)
+  const row = useVisibleTab<HTMLElement>(currentId)
 
   return (
     <div className="mb-4">
-      <nav aria-label="Días" className={tabRow}>
+      <nav ref={row} aria-label="Días" className={tabRow}>
         {days.map((d) => (
           <button
             key={d.id}
