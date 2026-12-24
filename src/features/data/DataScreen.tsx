@@ -71,7 +71,7 @@ export function DataScreen() {
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>
 
-      <button onClick={() => void save()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Exportar backup</button>
+      <button onClick={() => void save()} className="h-12 w-full rounded-xl border border-linea font-semibold active:bg-panel">Exportar backup</button>
       <label className="mt-3 grid h-12 w-full cursor-pointer place-items-center rounded-xl border border-linea font-semibold active:bg-panel focus-within:border-acento">
         Importar archivo
         <input type="file" accept=".json,application/json" onChange={(e) => void open(e)} className="sr-only" />

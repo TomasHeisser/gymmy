@@ -17,6 +17,7 @@ Se compararon siete maquetas con las mismas pantallas y los mismos datos.
 **Hierro ajustado.** Lo que toca ahora se destaca **por color, nunca por tamaño**.
 
 - **Un solo acento, el ámbar:** lo que toca, lo que se puede tocar y lo logrado. Se deja de usar el verde.
+- **El rojo, solo para borrar o quitar** (agregado el 2026-12-24): esos botones se veían iguales a los demás. No marca errores ni avisos.
 - **Barlow Condensed** para títulos y números; **Barlow** para el resto.
 - **Líneas en vez de tarjetas** en las listas. El fondo de panel queda para formularios y avisos.
 - **Nada cambia de lugar al marcar una serie:** todos los renglones miden lo mismo.

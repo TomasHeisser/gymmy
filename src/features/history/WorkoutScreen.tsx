@@ -54,7 +54,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       {isEmpty && !isDeleting && (
         <div className="mb-4 rounded-xl border border-acento p-4">
           <p className="mb-3">Este entrenamiento no tiene series. Agregalas abajo o borralo.</p>
-          <button onClick={() => void remove()} className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento">Borrar entrenamiento</button>
+          <button onClick={() => void remove()} className="h-12 w-full rounded-xl bg-peligro font-semibold text-fondo">Borrar entrenamiento</button>
         </div>
       )}
 
@@ -72,7 +72,7 @@ export function WorkoutScreen({ id }: { id: string }) {
             onConfirm={() => void remove()}
           />
         ) : (
-          <button onClick={() => setIsDeleting(true)} className={secondary}>Borrar entrenamiento</button>
+          <button onClick={() => setIsDeleting(true)} className={`${secondary} text-peligro`}>Borrar entrenamiento</button>
         )}
       </div>
     </div>

@@ -12,7 +12,7 @@ import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { ActiveBadge, BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
-import { button, primary } from './styles'
+import { button, dangerOutline, primary } from './styles'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { Title } from '../../ui/Title'
 
@@ -125,7 +125,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
               })}
             />
           ) : (
-            <button onClick={() => setDeleting(true)} className={`${button} w-full`}>Borrar rutina</button>
+            <button onClick={() => setDeleting(true)} className={`${dangerOutline} w-full`}>Borrar rutina</button>
           ))}
         </div>
       )}
