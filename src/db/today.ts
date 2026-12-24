@@ -1,6 +1,6 @@
 import { pendingRaise } from '../domain/progression'
 import { toBlocks } from '../domain/supersets'
-import type { FailureGoal } from '../domain/types'
+import type { FailureGoal, SetValues } from '../domain/types'
 import { localDate } from '../domain/week'
 import { deleteWorkout, getWorkout, type PastWorkout } from './history'
 import type { GymmyDb } from './schema'
@@ -29,8 +29,15 @@ export interface TodayExercise {
   replaced: string | null
 }
 
+export interface DoneElsewhere {
+  name: string
+  date: string
+  sets: SetValues[]
+}
+
 export interface Today {
-  days: { id: string; name: string; trained: boolean }[]
+  /** `progress` es `null` si todavía no se terminó ningún entrenamiento de ese día. */
+  days: { id: string; name: string; progress: { done: number; total: number } | null }[]
   /** Día en pantalla. `null` si la semana está completa y no se eligió otro. */
   day: { id: string; name: string; exercises: TodayExercise[] } | null
   /** Pendientes de otros días sumados a este entrenamiento. */
@@ -41,6 +48,8 @@ export interface Today {
   current: { dayName: string; sets: number } | null
   /** El día en pantalla ya se hizo esta semana: se muestra lo que se hizo, no series nuevas. */
   review: PastWorkout | null
+  /** Con `review`: lo que se hizo de ese día en otros entrenamientos de la semana. */
+  reviewRest: DoneElsewhere[]
   isBadDay: boolean
   isDeload: boolean
   finishedToday: { id: string; dayName: string; minutes: number } | null
@@ -49,7 +58,7 @@ export interface Today {
 export async function getToday(db: GymmyDb, selectedDayId: string | null, now = new Date()): Promise<Today | undefined> {
   const week = await loadWeek(db, now)
   if (!week) return undefined
-  const { active, open, openRows, inProgress, trained, doneNow, doneOn, names } = week
+  const { active, open, openRows, inProgress, trained, done, doneNow, doneOn, names } = week
 
   // El día elegido pudo borrarse, o ser de una rutina que ya no está activa.
   const selected = active.days.find((d) => d.id === selectedDayId)?.id
@@ -87,9 +96,29 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))[0]
 
   const reviewed = day && day.id !== open?.routineDayId ? lastOf(day.id) : undefined
+  const review = (reviewed && (await getWorkout(db, reviewed.id))) ?? null
+
+  /** Lo de ese día que se hizo en otros entrenamientos de la semana, incluido el que está en curso. */
+  async function getRest(): Promise<DoneElsewhere[]> {
+    if (!review || !day) return []
+    const others = (await Promise.all(trained.filter((s) => s.id !== review.id).map((s) => getWorkout(db, s.id)))).filter((w) => w !== undefined)
+    const reviewedIds = new Set(review.exercises.filter((e) => e.sets.length > 0).map((e) => e.routineExerciseId))
+    return day.exercises.filter((e) => !reviewedIds.has(e.id)).flatMap((e): DoneElsewhere[] => {
+      const sets = states.get(e.id)?.sets.filter((s) => s.completedAt !== null) ?? []
+      if (open && sets.length > 0) return [{ name: states.get(e.id)!.exercise.name, date: open.date, sets }]
+      return others.flatMap((w) => w.exercises.filter((x) => x.routineExerciseId === e.id && x.sets.length > 0)
+        .map((x) => ({ name: x.name, date: w.date, sets: x.sets })))
+    })
+  }
+  // Un día se completa también con lo recuperado en otros, aunque nunca se haya entrenado entero (RN-09).
+  const progressOf = (d: (typeof active.days)[number]) => {
+    const progress = { done: d.exercises.filter((e) => done.has(e.id)).length, total: d.exercises.length }
+    const isWhole = progress.done === progress.total && d.id !== open?.routineDayId
+    return lastOf(d.id) || isWhole ? progress : null
+  }
 
   return {
-    days: active.days.map((d) => ({ id: d.id, name: d.name, trained: lastOf(d.id) !== undefined })),
+    days: active.days.map((d) => ({ id: d.id, name: d.name, progress: progressOf(d) })),
     day: day
       ? {
           id: day.id,
@@ -109,7 +138,8 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
     current: open && inProgress && day?.id !== open.routineDayId
       ? { dayName: open.dayName, sets: [...doneNow.values()].reduce((a, b) => a + b, 0) }
       : null,
-    review: (reviewed && (await getWorkout(db, reviewed.id))) ?? null,
+    review,
+    reviewRest: await getRest(),
     isBadDay: open?.isBadDay ?? false,
     isDeload: week.isDeload,
     finishedToday: last

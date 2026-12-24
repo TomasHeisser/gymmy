@@ -17,55 +17,68 @@ import { DayReview, SwitchDay } from './DayReview'
 import { finishWorkout } from './finish'
 import { Pending } from './Pending'
 
+export interface SelectedDay {
+  id: string
+  /** Se eligió para mirarlo: ya está hecho, o hay otro en curso. Al salir de Hoy, se vuelve al que toca. */
+  isLooking: boolean
+}
+
 interface Props {
-  selectedDayId: string | null
-  onSelectDay: (id: string | null) => void
+  selected: SelectedDay | null
+  onSelect: (day: SelectedDay | null) => void
   /** Cambia al volver a la app, para recalcular qué día es. */
   now: Date
 }
 
-export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
+export function TodayScreen({ selected, onSelect, now }: Props) {
+  const selectedDayId = selected?.id ?? null
   const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
   if (!today) return null
-  const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday, current, review } = today
+  const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday, current, review, reviewRest } = today
   const doneCount = day?.exercises.filter(isCovered).length ?? 0
   const listed = [...(day?.exercises ?? []), ...recovered]
   const missing = listed.filter((e) => !isCovered(e)).length
   const nextId = findNextUp(listed)
 
+  // Recién terminado, lo que sigue es para otro día: se muestra, pero no como algo que falta hoy.
+  const isDoneForToday = finishedToday !== null && !inProgress && selected === null && day !== null && recovered.length === 0
+
   async function selectDay(id: string) {
     await pickDay(db, id, now)
-    onSelectDay(id)
+    onSelect({ id, isLooking: inProgress || days.some((d) => d.id === id && d.progress !== null) })
   }
 
   return (
     <>
       <header className="mb-4">
-        <ScreenTitle>{day?.name ?? 'Semana completa'}</ScreenTitle>
+        <ScreenTitle>{isDoneForToday ? 'Listo por hoy' : day?.name ?? 'Semana completa'}</ScreenTitle>
         <p className="text-suave">
           {review ? `Lo hiciste el ${formatDay(parseLocalDate(review.date)).toLowerCase()} · ${review.minutes} min` : formatDay(now)}
-          {day && !review && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
+          {day && !review && !isDoneForToday && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
         </p>
         {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
       </header>
-      <DayPicker days={days} selectedId={day?.id ?? null} onSelect={(id) => void selectDay(id)} />
+      <DayPicker days={days} selectedId={isDoneForToday ? null : day?.id ?? null} onSelect={(id) => void selectDay(id)} />
 
       {finishedToday && !inProgress && !review && (
         <a href={paths.summary(finishedToday.id)} className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
-          <span>Hoy hiciste {finishedToday.dayName} en {finishedToday.minutes} min.</span>
+          <span>Hoy hiciste {finishedToday.dayName}{finishedToday.minutes > 0 && ` en ${finishedToday.minutes} min`}.</span>
           <span className="shrink-0 font-semibold text-acento">Ver resumen</span>
         </a>
       )}
 
       {review && current && (
-        <button onClick={() => onSelectDay(null)} className="mb-4 min-h-12 w-full rounded-xl bg-acento px-4 font-semibold text-sobre-acento">Volver a {current.dayName}</button>
+        <button onClick={() => onSelect(null)} className="mb-4 min-h-12 w-full rounded-xl bg-acento px-4 font-semibold text-sobre-acento">Volver a {current.dayName}</button>
       )}
       {day && review ? (
-        <DayReview workout={review} dayId={day.id} missing={day.exercises.filter((e) => e.doneOn === null && e.done === 0).map((e) => e.name)} canTrain={!inProgress} />
+        <DayReview workout={review} dayId={day.id} rest={reviewRest} missing={day.exercises.filter((e) => e.doneOn === null && e.done === 0).map((e) => e.name)} canTrain={!inProgress} />
       ) : day && current ? (
-        <SwitchDay current={current} target={day.name} onStay={() => onSelectDay(null)} />
+        <SwitchDay current={current} target={day.name} onStay={() => onSelect(null)} onSwitch={() => onSelect({ id: day.id, isLooking: false })} />
       ) : day ? (
-        <ExerciseList exercises={day.exercises} nextId={nextId} />
+        <>
+          {isDoneForToday && <h2 className="mb-2 mt-6 text-xl font-bold">Lo próximo: {day.name}</h2>}
+          <ExerciseList exercises={day.exercises} nextId={isDoneForToday ? null : nextId} />
+        </>
       ) : (
         <p className="text-suave">Hiciste todos los días de la rutina. El lunes vuelve a empezar.</p>
       )}
@@ -77,9 +90,9 @@ export function TodayScreen({ selectedDayId, onSelectDay, now }: Props) {
         </section>
       )}
 
+      {inProgress && !current && <Finish missing={missing} onFinish={() => onSelect(null)} />}
       {!review && !current && <Pending now={now} dayId={day?.id ?? null} />}
 
-      {inProgress && !current && <Finish missing={missing} onFinish={() => onSelectDay(null)} />}
       <div className="mt-6 space-y-2">
         {inProgress && !current && (
           <Switch label="Día malo" hint="La próxima vez no trae estos pesos" on={isBadDay} onChange={(on) => void setBadDay(db, on)} />
@@ -109,7 +122,9 @@ function DayPicker({ days, selectedId, onSelect }: DayPickerProps) {
           className={tab}
         >
           {d.name}
-          {d.trained && <><Tick className="size-3.5" /><span className="sr-only">, hecho</span></>}
+          {d.progress && (d.progress.done === d.progress.total
+            ? <><Tick className="size-3.5" /><span className="sr-only">, hecho</span></>
+            : <span className="tabular-nums text-acento">{d.progress.done}/{d.progress.total}<span className="sr-only"> ejercicios hechos</span></span>)}
         </button>
       ))}
     </div>
@@ -182,7 +197,7 @@ function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }
 
   if (!asking) {
     return (
-      <button onClick={() => (missing > 0 ? setAsking(true) : void finishWorkout(onFinish))} className="mt-4 h-12 w-full rounded-xl border border-linea font-semibold">
+      <button onClick={() => (missing > 0 ? setAsking(true) : void finishWorkout(onFinish))} className={`mt-4 h-12 w-full rounded-xl font-semibold ${missing > 0 ? 'border border-linea' : 'bg-acento text-sobre-acento'}`}>
         Finalizar entrenamiento
       </button>
     )

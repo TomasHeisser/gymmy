@@ -10,6 +10,8 @@ export interface PastSet extends SetValues {
 
 export interface PastWorkoutExercise {
   id: string
+  /** Lugar que ocupa en la rutina. `null` si no viene de una. */
+  routineExerciseId: string | null
   name: string
   isUnilateral: boolean
   isBodyweight: boolean
@@ -77,6 +79,7 @@ async function assemble(db: GymmyDb, sessions: Session[], rows: SessionExercise[
       const exercise = catalog.get(row.exerciseId)
       return {
         id: row.id,
+        routineExerciseId: row.routineExerciseId,
         name: exercise?.name ?? 'Ejercicio',
         isUnilateral: exercise?.isUnilateral ?? false,
         isBodyweight: exercise?.equipment === 'bodyweight',

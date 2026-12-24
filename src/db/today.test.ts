@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
+import { addPending } from './week'
 import { discardWorkout, getToday, pickDay, trainAgain } from './today'
 import { changeSets, finishSession, getOpenSession, setDeload } from './workouts'
 
@@ -27,7 +28,7 @@ it('con un entrenamiento en curso se queda en ese día', async () => {
   const today = await getToday(db, null, after(1))
   expect(today).toMatchObject({ inProgress: true, current: null, review: null, day: { name: 'Lower' } })
   expect(today?.day?.exercises[0]).toMatchObject({ done: 3, sets: 3, doneOn: null })
-  expect(today?.days[0]).toMatchObject({ trained: false })
+  expect(today?.days[0]).toMatchObject({ progress: null })
 })
 
 describe('elegir otro día con uno en curso', () => {
@@ -43,7 +44,7 @@ describe('elegir otro día con uno en curso', () => {
     await discardWorkout(db, after(1))
     const today = await getToday(db, 'seed-day-4', after(1))
     expect(today).toMatchObject({ inProgress: false, current: null, day: { name: 'Push' } })
-    expect(today?.days.some((d) => d.trained)).toBe(false)
+    expect(today?.days.every((d) => d.progress === null)).toBe(true)
     expect((await getToday(db, 'seed-day-1', after(1)))?.day?.exercises[0]).toMatchObject({ done: 0, doneOn: null, weightKg: null })
   })
 })
@@ -79,6 +80,31 @@ describe('un día ya hecho', () => {
     await train('seed-day-1-hack', after(24))
     expect((await getToday(db, null, after(24)))?.day?.exercises[0]).toMatchObject({ done: 3 })
   })
+})
+
+it('un día incompleto se completa con lo que se recupera en otros', async () => {
+  const ids = (await getToday(db, 'seed-day-1', monday))!.day!.exercises.map((e) => e.id)
+  const lower = async (at: Date) => await getToday(db, 'seed-day-1', at)
+  for (const id of ids.slice(2)) await train(id, monday)
+  await finishSession(db, after(1))
+  expect((await lower(after(1)))?.days[0]?.progress).toEqual({ done: 5, total: 7 })
+
+  // Martes: Upper, y se recupera uno. Ya cuenta con el entrenamiento en curso.
+  await train('seed-day-2-inclineSmith', after(24))
+  await addPending(db, ids[0]!, null, after(24))
+  await train(ids[0]!, after(24))
+  expect(await lower(after(24))).toMatchObject({ days: [{ progress: { done: 6 } }, { progress: null }, {}, {}, {}], reviewRest: [{ date: '2026-12-22' }] })
+  await finishSession(db, after(25))
+
+  // Miércoles: se vuelve a Lower solo por lo que falta.
+  await trainAgain(db, 'seed-day-1', after(48))
+  await train(ids[1]!, after(48))
+  await finishSession(db, after(49))
+  const today = await lower(after(49))
+  expect(today?.days[0]?.progress).toEqual({ done: 7, total: 7 })
+  expect(today?.review?.date).toBe('2026-12-23')
+  expect(today?.reviewRest.map((e) => e.date)).toEqual(['2026-12-22', ...Array<string>(5).fill('2026-12-21')])
+  expect((await lower(after(7 * 24)))?.days[0]?.progress).toBeNull()
 })
 
 it('al finalizar ofrece el siguiente e informa la duración', async () => {
