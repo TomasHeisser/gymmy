@@ -28,7 +28,15 @@ export function Options({ state: { planned, exercise }, isStarted, isRecovered, 
   return (
     <Sheet title="Opciones" onClose={onClose}>
       {option('notes', 'Notas', exercise.notes || 'Por ejemplo, la altura del asiento')}
-      <a href={paths.exercisePlan(planned.id)} className={row}>
+      <a
+        href={paths.exercisePlan(planned.id)}
+        onClick={(e) => {
+          // Ocupa el lugar del panel: al volver se ve el ejercicio, no el panel otra vez.
+          e.preventDefault()
+          window.location.replace(paths.exercisePlan(planned.id))
+        }}
+        className={row}
+      >
         <span className="font-semibold">Cambiar series, reps o descanso</span>
         <span className="text-suave">Queda así en la rutina</span>
       </a>

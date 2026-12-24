@@ -10,6 +10,7 @@ import {
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
+import { useVisibleTab } from '../../ui/use-visible-tab'
 import { BodyView } from '../body/BodyView'
 import { DataTable } from './DataTable'
 import { ExerciseList } from './ExerciseList'
@@ -27,11 +28,12 @@ type View = keyof typeof VIEWS
 export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
   const current: View = view in VIEWS ? (view as View) : 'resumen'
   const data = useLiveQuery(() => loadMetrics(db))
+  const row = useVisibleTab<HTMLElement>(data && current)
   if (!data) return null
   return (
     <>
       <div className="mb-4"><ScreenTitle>Progreso</ScreenTitle></div>
-      <nav aria-label="Vistas de progreso" className={`${tabRow} mb-5`}>
+      <nav ref={row} aria-label="Vistas de progreso" className={`${tabRow} mb-5`}>
         {(Object.keys(VIEWS) as View[]).map((v) => (
           <a
             key={v}
