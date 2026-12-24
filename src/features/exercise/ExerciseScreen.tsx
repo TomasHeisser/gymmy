@@ -27,7 +27,8 @@ import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 import { Title } from '../../ui/Title'
 
-const ROW = 'grid grid-cols-[1rem_1fr_6.25rem_3.5rem_3rem] items-center gap-2 px-2'
+/** Con letra grande no entran las cinco columnas: «Última vez» pasa abajo de los números. */
+const ROW = 'grid grid-cols-[1rem_1fr_6.25rem_3.5rem_3rem] items-center gap-2 px-2 @max-[21rem]:grid-cols-[1rem_1fr_3.5rem_3rem] @max-[21rem]:gap-y-0'
 const TYPE_LABEL = { warmup: 'Aproximación', working: 'Serie', drop: 'Drop' }
 
 // Aparte: el formulario es de Rutina y no hace falta para registrar series.
@@ -240,80 +241,83 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
         />
       )}
 
-      <div aria-hidden className={`${ROW} -mx-2 mb-1.5 text-center text-[0.9375rem] text-suave`}>
-        <span className="col-span-2 pl-6 text-left">Última vez</span><span>kg</span><span>reps</span>
-      </div>
-      <ol className="-mx-2 space-y-1">
-        {sets.map((set, i) => {
-          const nth = nthOf(sets, i)
-          const last = prefill.previous.filter((s) => s.type === set.type)[nth]
-          const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
-          const done = set.completedAt !== null
-          const isCurrent = i === current
-          const aimsToFail = !done && !isDeload && (set.toFailure ?? isFailurePlanned(sets, i, planned.failureGoal))
-          const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
-          const look = isCurrent ? 'current' : 'set'
-          // Un peso que parece mal escrito no se festeja como mejora.
-          const better = done && set.type === 'working' && unusualFrom(set.weightKg, previousKg) === null ? improvement(last, set) : null
-          const result = [
-            better && ('kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`),
-            done && set.toFailure && 'fallo',
-          ].filter(Boolean).join(' · ')
-          return (
-            <li
-              // Por posición: el id aparece al guardar la primera tecla y cambiarlo cerraría el teclado.
-              key={i}
-              aria-current={isCurrent ? 'step' : undefined}
-              // Lo que toca cambia de color, nunca de tamaño: al marcar, nada se mueve de lugar.
-              className={`${ROW} min-h-18 rounded-xl ${isCurrent ? 'bg-acento text-sobre-acento' : ''}`}
-            >
-              <span aria-hidden className={`font-titulo text-[1.375rem] font-semibold ${soft}`}>{set.type === 'working' && nth + 1}</span>
-              <div className={`min-w-0 text-[0.9375rem] leading-tight ${soft}`}>
-                {set.type !== 'working' && (
-                  <button
-                    onClick={() => {
-                      save((s) => s.toSpliced(i, 1))
-                      setRemoved({ set, index: i, name })
-                    }}
-                    aria-label={`Quitar ${name}`}
-                    className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}
-                  >
-                    {set.type === 'drop' ? 'Drop' : 'Aprox.'} <span className={soft}>✕</span>
-                  </button>
-                )}
-                {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
-                {!last && set.type === 'working' && '—'}
-                {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
-                {!done && last?.toFailure && <span className="block">al fallo</span>}
-                {aimsToFail && <span className={`block whitespace-nowrap font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-acento'}`}>Hoy al fallo</span>}
-                {result && <span className="block whitespace-nowrap font-semibold text-acento">{result}</span>}
-              </div>
-              <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
-              <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
-              <button
-                aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
-                aria-pressed={done}
-                onClick={(e) => {
-                  if (done || canConfirm(set)) {
-                    const tap = { index: i, at: e.timeStamp }
-                    if (isRepeatedTap(lastTap.current, tap)) return
-                    lastTap.current = tap
-                    setRemoved(null)
-                    if (!done && getMode() !== 'off') stayAwake()
-                    return void setCompleted(db, planned.id, i, !done)
-                  }
-                  // Falta un dato: lleva a escribirlo en vez de no hacer nada.
-                  const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
-                  fields[set.weightKg === null ? 0 : 1]?.focus()
-                }}
-                className={`grid size-12 place-items-center ${isCurrent ? '' : 'text-suave'} ${done || canConfirm(set) ? '' : 'opacity-40'}`}
+      <div className="-mx-2 @container">
+        <div aria-hidden className={`${ROW} mb-1.5 text-center text-[0.9375rem] text-suave`}>
+          <span className="col-span-2 pl-6 text-left @max-[21rem]:hidden">Última vez</span><span className="@max-[21rem]:col-start-2">kg</span><span>reps</span>
+        </div>
+        <ol className="space-y-1">
+          {sets.map((set, i) => {
+            const nth = nthOf(sets, i)
+            const last = prefill.previous.filter((s) => s.type === set.type)[nth]
+            const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
+            const done = set.completedAt !== null
+            const isCurrent = i === current
+            const aimsToFail = !done && !isDeload && (set.toFailure ?? isFailurePlanned(sets, i, planned.failureGoal))
+            const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
+            const look = isCurrent ? 'current' : 'set'
+            // Un peso que parece mal escrito no se festeja como mejora.
+            const better = done && set.type === 'working' && unusualFrom(set.weightKg, previousKg) === null ? improvement(last, set) : null
+            const result = [
+              better && ('kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`),
+              done && set.toFailure && 'fallo',
+            ].filter(Boolean).join(' · ')
+            return (
+              <li
+                // Por posición: el id aparece al guardar la primera tecla y cambiarlo cerraría el teclado.
+                key={i}
+                aria-current={isCurrent ? 'step' : undefined}
+                // Lo que toca cambia de color, nunca de tamaño: al marcar, nada se mueve de lugar.
+                className={`${ROW} min-h-18 rounded-xl @max-[21rem]:py-2 ${isCurrent ? 'bg-acento text-sobre-acento' : ''}`}
               >
-                <Check on={done} />
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+                <span aria-hidden className={`font-titulo text-[1.375rem] font-semibold ${soft}`}>{set.type === 'working' && nth + 1}</span>
+                <div className={`min-w-0 text-[0.9375rem] leading-tight @max-[21rem]:order-last @max-[21rem]:col-span-3 @max-[21rem]:col-start-2 ${soft}`}>
+                  {set.type !== 'working' && (
+                    <button
+                      onClick={() => {
+                        save((s) => s.toSpliced(i, 1))
+                        setRemoved({ set, index: i, name })
+                      }}
+                      aria-label={`Quitar ${name}`}
+                      className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}
+                    >
+                      {set.type === 'drop' ? 'Drop' : 'Aprox.'} <span className={soft}>✕</span>
+                    </button>
+                  )}
+                  {set.type === 'working' && <span className="hidden @max-[21rem]:inline">Última vez </span>}
+                  {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
+                  {!last && set.type === 'working' && '—'}
+                  {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
+                  {!done && last?.toFailure && <span className="block">al fallo</span>}
+                  {aimsToFail && <span className={`block whitespace-nowrap font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-acento'}`}>Hoy al fallo</span>}
+                  {result && <span className="block whitespace-nowrap font-semibold text-acento">{result}</span>}
+                </div>
+                <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
+                <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
+                <button
+                  aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
+                  aria-pressed={done}
+                  onClick={(e) => {
+                    if (done || canConfirm(set)) {
+                      const tap = { index: i, at: e.timeStamp }
+                      if (isRepeatedTap(lastTap.current, tap)) return
+                      lastTap.current = tap
+                      setRemoved(null)
+                      if (!done && getMode() !== 'off') stayAwake()
+                      return void setCompleted(db, planned.id, i, !done)
+                    }
+                    // Falta un dato: lleva a escribirlo en vez de no hacer nada.
+                    const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
+                    fields[set.weightKg === null ? 0 : 1]?.focus()
+                  }}
+                  className={`grid size-12 place-items-center ${isCurrent ? '' : 'text-suave'} ${done || canConfirm(set) ? '' : 'opacity-40'}`}
+                >
+                  <Check on={done} />
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
       {/* Siempre presente: un lector de pantalla solo anuncia lo que cambia adentro. */}
       <div role="status">
         {unusual && (

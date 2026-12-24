@@ -12,6 +12,13 @@ export const isDone = (e: Progress) => e.done >= e.sets
 /** Hecho ahora o en otro entrenamiento de la semana. */
 export const isCovered = (e: Progress) => isDone(e) || (e.done === 0 && e.doneOn !== null)
 
+/** Lo que falta para completar la lista, separando lo que quedó por la mitad. */
+export function countMissing(exercises: Progress[]): { started: number; untouched: number } {
+  const missing = exercises.filter((e) => !isCovered(e))
+  const started = missing.filter((e) => e.done > 0).length
+  return { started, untouched: missing.length - started }
+}
+
 /**
  * El ejercicio que toca: el que quedó empezado o, si no hay, el primero sin
  * hacer. En una superserie, el que lleva menos series. `null` si no falta ninguno.

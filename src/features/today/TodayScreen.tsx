@@ -7,7 +7,7 @@ import { getToday, pickDay, type Today, type TodayExercise } from '../../db/toda
 import { setBadDay, setDeload } from '../../db/workouts'
 import { Switch } from '../../ui/Switch'
 import { Tick } from '../../ui/Tick'
-import { findNextUp, isCovered, isDone } from '../../domain/next-up'
+import { countMissing, findNextUp, isCovered, isDone } from '../../domain/next-up'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatKg, formatPlan, formatWeekday } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
@@ -37,7 +37,7 @@ export function TodayScreen({ selected, onSelect, now }: Props) {
   const { day, days, recovered, inProgress, isBadDay, isDeload, finishedToday, current, review, reviewRest } = today
   const doneCount = day?.exercises.filter(isCovered).length ?? 0
   const listed = [...(day?.exercises ?? []), ...recovered]
-  const missing = listed.filter((e) => !isCovered(e)).length
+  const missing = countMissing(listed)
   const nextId = findNextUp(listed)
 
   // Recién terminado, lo que sigue es para otro día: se muestra, pero no como algo que falta hoy.
@@ -191,19 +191,31 @@ function ExerciseLink({ exercise: e, isNext }: { exercise: ListedExercise; isNex
   )
 }
 
-function Finish({ missing, onFinish }: { missing: number; onFinish: () => void }) {
+const plural = (n: number) => `${n} ${n === 1 ? 'ejercicio' : 'ejercicios'}`
+
+interface FinishProps {
+  missing: ReturnType<typeof countMissing>
+  onFinish: () => void
+}
+
+function Finish({ missing: { started, untouched }, onFinish }: FinishProps) {
   const [asking, setAsking] = useState(false)
+  const isComplete = started + untouched === 0
 
   if (!asking) {
     return (
-      <button onClick={() => (missing > 0 ? setAsking(true) : void finishWorkout(onFinish))} className={`${missing > 0 ? secondary : primary} mt-4 w-full`}>
+      <button onClick={() => (isComplete ? void finishWorkout(onFinish) : setAsking(true))} className={`${isComplete ? primary : secondary} mt-4 w-full`}>
         Finalizar entrenamiento
       </button>
     )
   }
   return (
     <div className="mt-4 rounded-xl bg-panel p-4">
-      <p className="mb-3">{missing === 1 ? 'Falta 1 ejercicio.' : `Faltan ${missing} ejercicios.`} ¿Finalizar igual?</p>
+      <p className="mb-3">
+        {started > 0 && `Dejaste ${plural(started)} por la mitad. `}
+        {untouched > 0 && `${untouched === 1 ? 'Falta' : 'Faltan'} ${plural(untouched)}${started > 0 ? ' sin empezar' : ''}. `}
+        ¿Finalizar igual?
+      </p>
       <div className="grid grid-cols-2 gap-3">
         <button onClick={() => setAsking(false)} className={secondary}>Seguir</button>
         <button onClick={() => void finishWorkout(onFinish)} className={primary}>Finalizar</button>

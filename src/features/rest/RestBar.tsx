@@ -13,7 +13,18 @@ interface Props {
 }
 
 /** Descanso, solo visual (RF-16). */
-export function RestBar({ currentId }: Props) {
+export function RestBar(props: Props) {
+  const [announcement, setAnnouncement] = useState('')
+  return (
+    <>
+      {/* Siempre presente: un lector de pantalla solo anuncia lo que cambia adentro. */}
+      <p role="status" className="sr-only">{announcement}</p>
+      <Bar {...props} onAnnounce={setAnnouncement} />
+    </>
+  )
+}
+
+function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => void }) {
   const data = useLiveQuery(async () => {
     const session = await getOpenSession(db)
     return { session, next: session?.restEndsAt ? await getNextStep(db) : null }
@@ -31,8 +42,12 @@ export function RestBar({ currentId }: Props) {
   }, [endsAt])
 
   const rest = restAt(session?.restStartedAt ?? null, endsAt, now)
+  const over = rest?.secondsLeft === 0
+  const nextLabel = next?.label
+  useEffect(() => {
+    onAnnounce(!over ? '' : nextLabel ? `Descanso terminado. Sigue ${nextLabel}` : 'Descanso terminado')
+  }, [over, nextLabel, onAnnounce])
   if (!rest) return null
-  const over = rest.secondsLeft === 0
 
   if (over) {
     return (

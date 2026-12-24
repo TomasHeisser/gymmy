@@ -54,7 +54,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue; un toque lleva ahí. No hay descanso si ya no queda nada por hacer hoy, contando lo que se dejó antes y lo recuperado. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida, en Ajustes | 1 |
-| RF-19 | Finalizar la sesión con un botón y registrar su duración. Al completar un ejercicio, su pantalla ofrece seguir con el que toca o, si no falta ninguno, finalizar | 1 |
+| RF-19 | Finalizar la sesión con un botón y registrar su duración. Si falta algo, avisa qué quedó por la mitad y qué sin empezar. Al completar un ejercicio, su pantalla ofrece seguir con el que toca o, si no falta ninguno, finalizar | 1 |
 | RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
@@ -162,6 +162,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 | RNF-07 | Costo de operación: USD 0 |
 | RNF-08 | Ningún secreto ni dato personal en el repositorio |
 | RNF-09 | Las reglas de negocio tienen tests unitarios |
+| RNF-10 | Se lee completa con la letra al 130 % y un lector de pantalla anuncia el fin del descanso |
 
 ## Fuera de alcance
 
