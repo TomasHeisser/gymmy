@@ -9,7 +9,7 @@ const catalog = [
   { id: '4', name: 'Extensión de tríceps', primaryMuscle: 'triceps' as const },
 ]
 const find = (search: string) => {
-  const { sameMuscle, others } = findReplacements(catalog, hack, search)
+  const { sameMuscle, others } = findReplacements(catalog, hack, search, (e) => e.name)
   return [sameMuscle.map((e) => e.id), others.map((e) => e.id)]
 }
 

@@ -7,6 +7,7 @@ import { findReplacements } from '../../domain/replacements'
 import { MuscleFilter } from '../../ui/MuscleFilter'
 import { isInGroup, type MuscleGroup } from '../../ui/muscles'
 import { Title } from '../../ui/Title'
+import { searchText } from '../routines/labels'
 
 interface Props {
   state: ExerciseState
@@ -28,7 +29,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
   if (!catalog) return null
 
   const original = state.replaced ?? state.exercise
-  const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id && isInGroup(e.primaryMuscle, group)), original, search)
+  const { sameMuscle, others } = findReplacements(catalog.filter((e) => e.id !== state.exercise.id && isInGroup(e.primaryMuscle, group)), original, search, searchText)
 
   async function choose(exercise: Exercise) {
     await (scope === 'today' ? replaceExercise : swapPlanned)(db, state.planned.id, exercise.id)
