@@ -31,5 +31,9 @@ export const MUSCLE_GROUPS = {
 
 export type MuscleGroup = keyof typeof MUSCLE_GROUPS
 
+/** «Hombros» para los tres deltoides. */
+export const groupLabel = (muscle: Muscle) =>
+  Object.values(MUSCLE_GROUPS).find((g) => (g.muscles as Muscle[]).includes(muscle))?.label ?? ''
+
 export const isInGroup = (muscle: Muscle, group: MuscleGroup | null) =>
   group === null || (MUSCLE_GROUPS[group].muscles as Muscle[]).includes(muscle)

@@ -65,7 +65,7 @@ const CATALOG = {
   dbLateral: ['Vuelos laterales con mancuernas', 'dumbbell', 'side_delts', [], 2.5, { usesTwoDumbbells: true }],
   machineLateral: ['Vuelos laterales en máquina', 'machine', 'side_delts', [], 2.5],
   facePull: ['Face pull', 'cable', 'rear_delts', ['upper_back'], 2.5],
-  rearFly: ['Pájaros con mancuernas', 'dumbbell', 'rear_delts', ['upper_back'], 2.5, { usesTwoDumbbells: true }],
+  rearFly: ['Vuelos posteriores con mancuernas', 'dumbbell', 'rear_delts', ['upper_back'], 2.5, { usesTwoDumbbells: true }],
   barbellCurl: ['Curl con barra', 'barbell', 'biceps', ['forearms'], 2.5],
   dbCurl: ['Curl con mancuernas', 'dumbbell', 'biceps', ['forearms'], 2.5, { usesTwoDumbbells: true }],
   inclineCurl: ['Curl inclinado con mancuernas', 'dumbbell', 'biceps', [], 2.5, { usesTwoDumbbells: true }],
@@ -111,7 +111,7 @@ const catalogRows = (now: Date): Exercise[] => (Object.entries(CATALOG) as [Key,
 )
 
 /** Nombre anterior de los que cambiaron. El id es el mismo, así que conservan su historial. */
-const OLD_NAMES: Partial<Record<Key, string>> = { cableFly: 'Cruce de poleas', pullUp: 'Dominadas' }
+const OLD_NAMES: Partial<Record<Key, string>> = { cableFly: 'Cruce de poleas', pullUp: 'Dominadas', rearFly: 'Pájaros con mancuernas' }
 /** Después de esta fecha, un nombre viejo es porque alguien lo eligió. */
 const RENAME_UNTIL = '2027-01-15T00:00:00.000Z'
 

@@ -1,7 +1,7 @@
 import type { Equipment } from '../../domain/types'
 import type { Exercise } from '../../db/schema'
 import { formatWeekday } from '../../ui/format'
-import { MUSCLES } from '../../ui/muscles'
+import { groupLabel, MUSCLES } from '../../ui/muscles'
 
 export const EQUIPMENT: Record<Equipment, string> = {
   barbell: 'Barra',
@@ -34,7 +34,7 @@ const ALIASES: Record<string, string> = {
   'seed-ex-dbLateral': 'elevaciones laterales',
   'seed-ex-machineLateral': 'elevaciones laterales',
   'seed-ex-facePull': 'tirón a la cara',
-  'seed-ex-rearFly': 'vuelos posteriores elevaciones posteriores',
+  'seed-ex-rearFly': 'pájaros elevaciones posteriores',
   'seed-ex-frenchPress': 'rompecráneos extensión de tríceps acostado',
   'seed-ex-barPushdown': 'extensión de tríceps en polea',
   'seed-ex-lunge': 'zancadas',
@@ -42,7 +42,7 @@ const ALIASES: Record<string, string> = {
   'seed-ex-abWheel': 'ab wheel',
 }
 
-export const searchText = (e: Exercise) => `${e.name} ${ALIASES[e.id] ?? ''} ${EQUIPMENT[e.equipment]} ${MUSCLES[e.primaryMuscle]}`
+export const searchText = (e: Exercise) => `${e.name} ${ALIASES[e.id] ?? ''} ${EQUIPMENT[e.equipment]} ${MUSCLES[e.primaryMuscle]} ${groupLabel(e.primaryMuscle)}`
 
 export const entries = <K extends string>(labels: Record<K, string>) => Object.entries(labels) as [K, string][]
 
