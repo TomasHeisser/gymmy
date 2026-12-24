@@ -32,7 +32,7 @@ export const formatPlan = (p: FormattablePlan) =>
   `${p.sets}x ${p.repsBySet?.join(', ') ?? `${p.repsMin}-${p.repsMax}`}${p.failureGoal ? GOAL[p.failureGoal] : ''}`
 
 type FormattableSet = { type: 'warmup' | 'working' | 'drop'; weightKg: number | null; reps: number | null; toFailure?: boolean }
-const PREFIX = { warmup: 'calent. ', working: '', drop: 'drop ' }
+const PREFIX = { warmup: 'aprox. ', working: '', drop: 'drop ' }
 
 export const formatReps = (reps: number | string, toFailure?: boolean) => `${reps}${toFailure ? ' (fallo)' : ''}`
 

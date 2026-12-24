@@ -50,7 +50,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-12 | Prellenar peso y reps con la última vez (reglas abajo) | 1 |
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
 | RF-14 | Cambiar el peso con −/+ (2,5 kg por defecto) o escribiéndolo; aplicar un cambio a todas las series | 1 |
-| RF-15 | Agregar series de calentamiento y drops en el momento, aunque no estén planeados | 1 |
+| RF-15 | Agregar series de aproximación y drops en el momento, aunque no estén planeados | 1 |
 | RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida | 1 |
@@ -147,7 +147,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-17 · Corregir una serie.** Volver a confirmar una serie anterior a otra ya hecha no reinicia el descanso.
 
-**RN-18 · Calentamiento.** Con un toque se agregan dos series antes de las efectivas: 8 reps al 50 % del peso y 4 al 80 %. Con poco peso, si el redondeo las iguala, va una sola. No suman volumen ni series. Con ayuda, más liviano es más ayuda: 150 % y 120 %.
+**RN-18 · Aproximación.** El botón agrega, antes de las efectivas, una serie de 5 reps al 75 % del peso; con otro toque suma una de 8 al 50 % adelante. Se puede hasta confirmar la primera serie. Con poco peso, si el redondeo las iguala, va una sola. Descansan 1:30, o lo del ejercicio si es menos. No suman volumen ni series. Con ayuda, más liviano es más ayuda: 125 % y 150 %.
 
 ## Requisitos no funcionales
 

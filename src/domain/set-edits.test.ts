@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, hasAssistance, isFailurePlanned, raiseEach, setAssistance, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, hasAssistance, isFailurePlanned, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -50,23 +50,32 @@ it('cambia solo las efectivas sin confirmar y no baja de 0', () => {
 it('al aceptar la sugerencia vuelve al mínimo de reps', () =>
   expect(applySuggestion([set(60, 12)], 62.5, 8)[0]).toMatchObject({ weightKg: 62.5, reps: 8 }))
 
-describe('calentamiento en escalera', () => {
-  const warmups = (weightKg: number | null) =>
-    addWarmup([set(weightKg, 10), set(weightKg, 9)], 2.5).filter((s) => s.type === 'warmup').map((s) => [s.weightKg, s.reps])
+describe('RN-18 · aproximación', () => {
+  const added = (weightKg: number | null, taps: number) => {
+    let sets: Parameters<typeof addWarmup>[0] = [set(weightKg, 10), set(weightKg, 9)]
+    for (let i = 0; i < taps; i++) sets = addWarmup(sets, 2.5)
+    return sets.slice(0, -2).map((s) => [s.type, s.weightKg, s.reps])
+  }
 
-  it('va al principio, al 50 % y al 80 %', () => {
-    expect(addWarmup([set(100, 10)], 2.5).map((s) => s.type)).toEqual(['warmup', 'warmup', 'working'])
-    expect(warmups(100)).toEqual([[50, 8], [80, 4]])
-    expect(warmups(65)).toEqual([[32.5, 8], [52.5, 4]])
+  it('el primer toque agrega una al 75 %; el segundo, otra al 50 % adelante', () => {
+    expect(added(100, 1)).toEqual([['warmup', 75, 5]])
+    expect(added(100, 2)).toEqual([['warmup', 50, 8], ['warmup', 75, 5]])
+    expect(added(100, 3)).toHaveLength(2)
   })
-  it('con poco peso o sin lastre alcanza con una', () => {
-    expect(warmups(5)).toEqual([[2.5, 8]])
-    expect(warmups(0)).toEqual([[0, 8]])
+  it('con poco peso, siempre más liviana que la efectiva y sin repetir', () => {
+    expect(added(5, 2)).toEqual([['warmup', 2.5, 5]])
+    expect(added(0, 2)).toEqual([['warmup', 0, 5]])
   })
-  it('sin peso cargado, deja los dos para completar', () => expect(warmups(null)).toEqual([[null, 8], [null, 4]]))
-  it('no se agrega dos veces', () => {
-    const once = addWarmup([set(100, 10)], 2.5)
-    expect(addWarmup(once, 2.5)).toBe(once)
+  it('sin peso cargado, deja los kilos para completar', () => expect(added(null, 2)).toEqual([['warmup', null, 8], ['warmup', null, 5]]))
+  it('con el ejercicio empezado ya no se agrega', () => {
+    const sets = [set(100, 10, AT), set(100, 10)]
+    expect(addWarmup(sets, 2.5)).toBe(sets)
+  })
+  it('descansa 1:30, o menos si el ejercicio descansa menos', () => {
+    const sets = [set(75, 5, AT, 'warmup'), set(100, 10, AT), set(50, 10, null, 'drop')]
+    expect([0, 1].map((i) => restAfter(sets, i, 180))).toEqual([90, 0])
+    expect(restAfter(sets, 0, 60)).toBe(60)
+    expect(restAfter(sets, 2, 180)).toBe(180)
   })
 })
 
@@ -87,8 +96,8 @@ describe('ayuda, en negativo', () => {
     expect(kilos(shiftWeights([set(0, 8)], -2.5))).toEqual([0])
   })
 
-  it('más liviano es más ayuda: calentamiento y drop', () => {
-    expect(kilos(addWarmup([set(-20, 8)], 2.5))).toEqual([-30, -25, -20])
+  it('más liviano es más ayuda: aproximación y drop', () => {
+    expect(kilos(addWarmup(addWarmup([set(-20, 8)], 2.5), 2.5))).toEqual([-30, -25, -20])
     expect(kilos(addDrop([set(-20, 8, AT)], 2.5))).toEqual([-20, -30])
   })
 

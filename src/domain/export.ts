@@ -8,7 +8,7 @@ export interface ExportWorkout {
   exercises: { name: string; sets: SetValues[] }[]
 }
 
-const TYPE_NAME: Record<SetType, string> = { warmup: 'Calentamiento', working: 'Efectiva', drop: 'Drop' }
+const TYPE_NAME: Record<SetType, string> = { warmup: 'Aproximación', working: 'Efectiva', drop: 'Drop' }
 const HEADER = ['Fecha', 'Día', 'Ejercicio', 'Tipo', 'Serie', 'Kg', 'Reps', 'Etiquetas', 'Al fallo']
 
 export const workoutTags = (w: { isBadDay: boolean; isDeload: boolean }): string[] =>

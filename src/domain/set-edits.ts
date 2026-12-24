@@ -32,7 +32,7 @@ export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: s
   })
 }
 
-/** La que se puede marcar al fallo: la última hecha, sin contar calentamientos. -1 si no hay. */
+/** La que se puede marcar al fallo: la última hecha, sin contar aproximaciones. -1 si no hay. */
 export const lastDoneIndex = (sets: Pick<EditableSet, 'type' | 'completedAt'>[]) =>
   sets.findLastIndex((s) => s.completedAt !== null && s.type !== 'warmup')
 
@@ -97,19 +97,37 @@ export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: numb
 const share = (weightKg: number | null, part: number, stepKg: number) =>
   weightKg === null ? null : Math.round((weightKg - Math.abs(weightKg) * (1 - part)) / stepKg) * stepKg || 0
 
-const extra = (type: 'warmup' | 'drop', weightKg: number | null, reps: number | null) =>
+const extra = (type: 'warmup' | 'drop', weightKg: number | null, reps: number | null): EditableSet =>
   ({ id: null, type, weightKg, reps, completedAt: null })
 
+const LIGHT = { part: 0.5, reps: 8 }
+const HEAVY = { part: 0.75, reps: 5 }
+
+/** Siempre más liviana que la efectiva, salvo que no haya un escalón más abajo. */
+function warmupWeight(weightKg: number | null, part: number, stepKg: number): number | null {
+  const kilos = share(weightKg, part, stepKg)
+  if (kilos === null || weightKg === null || kilos < weightKg) return kilos
+  return weightKg < 0 || weightKg > stepKg ? weightKg - stepKg : weightKg
+}
+
 /**
- * RN-18: agrega antes de las efectivas una serie al 50 % y otra al 80 %. Con poco
- * peso el redondeo las iguala entre sí o con la efectiva: ahí alcanza con la primera.
+ * RN-18: la aproximación que falta. Primero la pesada, que sirve sola; después la
+ * liviana, que va antes. `null` si ya están las dos, si serían iguales por el
+ * redondeo o si el ejercicio ya empezó.
  */
+export function nextWarmup(sets: EditableSet[], stepKg: number): EditableSet | null {
+  if (sets.some((s) => s.completedAt !== null)) return null
+  const weightKg = sets.find((s) => s.type === 'working')?.weightKg ?? null
+  const [first, ...others] = sets.filter((s) => s.type === 'warmup')
+  if (!first) return extra('warmup', warmupWeight(weightKg, HEAVY.part, stepKg), HEAVY.reps)
+  const light = warmupWeight(weightKg, LIGHT.part, stepKg)
+  const isStep = light === null || first.weightKg === null || light < first.weightKg
+  return others.length === 0 && isStep ? extra('warmup', light, LIGHT.reps) : null
+}
+
 export function addWarmup(sets: EditableSet[], stepKg: number): EditableSet[] {
-  if (sets.some((s) => s.type === 'warmup')) return sets
-  const weightKg = sets[0]?.weightKg ?? null
-  const [light, heavy] = [share(weightKg, 0.5, stepKg), share(weightKg, 0.8, stepKg)]
-  const isStep = weightKg === null || (heavy! > light! && heavy! < weightKg)
-  return [extra('warmup', light, 8), ...(isStep ? [extra('warmup', heavy, 4)] : []), ...sets]
+  const next = nextWarmup(sets, stepKg)
+  return next ? [next, ...sets] : sets
 }
 
 /** Agrega un drop después de la última serie hecha o, si no hay, al final. */
@@ -124,4 +142,13 @@ export function addDrop(sets: EditableSet[], stepKg: number): EditableSet[] {
 export function needsRest(sets: Pick<EditableSet, 'type' | 'completedAt'>[], index: number): boolean {
   const next = sets[index + 1]
   return !(next?.type === 'drop' && next.completedAt === null)
+}
+
+/** RN-18: una aproximación no cansa como una efectiva. */
+export const WARMUP_REST_SECONDS = 90
+
+/** Segundos de descanso después de confirmar una serie, sin contar superseries. */
+export function restAfter(sets: Pick<EditableSet, 'type' | 'completedAt'>[], index: number, restSeconds: number): number {
+  if (!needsRest(sets, index)) return 0
+  return sets[index]?.type === 'warmup' ? Math.min(WARMUP_REST_SECONDS, restSeconds) : restSeconds
 }

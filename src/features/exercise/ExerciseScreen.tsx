@@ -8,7 +8,7 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, isFailurePlanned, lastDoneIndex, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, isFailurePlanned, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -23,7 +23,7 @@ import { SupersetNav } from './SupersetNav'
 import { Title } from '../../ui/Title'
 
 const ROW = 'grid grid-cols-[1rem_1fr_6.25rem_3.5rem_3rem] items-center gap-2 px-2'
-const TYPE_LABEL = { warmup: 'Calentamiento', working: 'Serie', drop: 'Drop' }
+const TYPE_LABEL = { warmup: 'Aproximación', working: 'Serie', drop: 'Drop' }
 
 // Aparte: el formulario es de Rutina y no hace falta para registrar series.
 const EditPlanned = lazy(() => import('../routines/EditPlanned').then((m) => ({ default: m.EditPlanned })))
@@ -223,7 +223,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
               <div className={`min-w-0 text-[0.9375rem] leading-tight ${soft}`}>
                 {set.type !== 'working' && (
                   <button onClick={() => change((s) => s.toSpliced(i, 1))} aria-label={`Quitar ${name}`} className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}>
-                    {set.type === 'drop' ? 'Drop' : 'Calent.'} <span className={soft}>✕</span>
+                    {set.type === 'drop' ? 'Drop' : 'Aprox.'} <span className={soft}>✕</span>
                   </button>
                 )}
                 {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
@@ -262,7 +262,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       <div className="grid grid-cols-2 gap-2">
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
-        <button disabled={sets.some((s) => s.type === 'warmup')} onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
+        <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>
         <button onClick={() => change((s) => addDrop(s, step))} className={button}>Drop</button>
         <button
           disabled={lastDone === -1}

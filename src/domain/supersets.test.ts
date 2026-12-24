@@ -70,8 +70,9 @@ describe('vuelta de la superserie', () => {
     expect(supersetTurn([a, member('b', 1, 2)])).toBe('b')
   })
 
-  it('un calentamiento usa su propio descanso', () => {
-    const a = { ...member('a', 0, 0, 90), sets: [set(true, 'warmup'), set(false)] }
-    expect(supersetRest([a, member('b', 0, 2, 180)], 'a', 0)).toBe(90)
+  it('una aproximación descansa 1:30, o menos si el ejercicio descansa menos', () => {
+    const a = (rest: number) => ({ ...member('a', 0, 0, rest), sets: [set(true, 'warmup'), set(false)] })
+    expect(supersetRest([a(180), member('b', 0, 2, 180)], 'a', 0)).toBe(90)
+    expect(supersetRest([a(60), member('b', 0, 2, 180)], 'a', 0)).toBe(60)
   })
 })

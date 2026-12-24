@@ -38,7 +38,7 @@ export function WorkoutCard({ workout, isOpen, onToggle }: Props) {
   )
 }
 
-/** Series efectivas, igual que en Hoy: los calentamientos y drops no suman (RN-07). */
+/** Series efectivas, igual que en Hoy: las aproximaciones y los drops no suman (RN-07). */
 function countSets({ exercises }: PastWorkout): string {
   const count = exercises.flatMap((e) => e.sets).filter((s) => s.type === 'working').length
   return count === 1 ? '1 serie' : `${count} series`
