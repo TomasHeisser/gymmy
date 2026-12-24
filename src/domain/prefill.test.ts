@@ -11,7 +11,7 @@ const past = (over: Partial<PastExercise>): PastExercise => ({
 
 const input = (over: Partial<PrefillInput>): PrefillInput => ({
   routineExerciseId: 'curl-lower', exerciseId: 'curl', equipment: 'machine', gymId: 'gym-a',
-  sets: 3, repsMin: 8, repsMax: 12, initialWeightKg: null, history: [], ...over,
+  sets: 3, repsMin: 8, repsMax: 12, initialWeightKg: null, weightStepKg: 2.5, history: [], ...over,
 })
 
 describe('RN-01 · prellenado', () => {
@@ -66,9 +66,17 @@ describe('RN-01 · prellenado', () => {
     expect(prefill(input({ sets: 2, history: [past({})] })).sets).toHaveLength(2)
   })
 
-  it('conserva drops y aproximaciones sin contarlos como efectivas', () => {
-    const sets = [s(5, 10, 'warmup'), s(10, 15), s(5, 20, 'drop'), s(10, 14)]
+  it('conserva los drops sin contarlos como efectivas', () => {
+    const sets = [s(10, 15), s(5, 20, 'drop'), s(10, 14)]
     expect(prefill(input({ sets: 2, history: [past({ sets })] })).sets).toEqual(sets)
+  })
+
+  it('las aproximaciones salen de la rutina, con el peso de ahora, y no de la última vez', () => {
+    const history = [past({ sets: [s(20, 10, 'warmup'), s(40, 12), s(40, 11), s(40, 10)] })]
+    const warmups = (warmupSets: 1 | 2 | null) => prefill(input({ history, warmupSets })).sets.slice(0, -3)
+    expect(warmups(null)).toEqual([])
+    expect(warmups(1)).toEqual([s(30, 5, 'warmup')])
+    expect(warmups(2)).toEqual([s(20, 8, 'warmup'), s(30, 5, 'warmup')])
   })
 })
 

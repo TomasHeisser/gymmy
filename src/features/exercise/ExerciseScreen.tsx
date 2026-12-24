@@ -8,7 +8,7 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, isFailurePlanned, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -144,7 +144,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
   const [choseAssisted, setChoseAssisted] = useState(() => hasAssistance(sets))
-  const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, edit)
+  const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, (s) => followWarmups(s, edit(s), step))
 
   // En una descarga no tiene sentido proponer subir.
   const suggestion = isDeload ? null : pendingRaise(sets, prefill.previous, planned, step)

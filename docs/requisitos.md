@@ -33,7 +33,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 |---|---|---|
 | RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa | 1 |
 | RF-02 | Agregar, renombrar y reordenar días y ejercicios | 1 |
-| RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10), descanso y si se hacen hasta el fallo la última serie o todas | 1 |
+| RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10), descanso, aproximaciones (ninguna, 1 o 2) y si se hacen hasta el fallo la última serie o todas | 1 |
 | RF-04 | Usar un catálogo de ejercicios compartido entre rutinas. Los que suma una versión nueva aparecen solos, sin repetir los creados a mano ni traer de vuelta los borrados. Si uno cambia de nombre, conserva su historial. Se puede borrar uno que no esté en ninguna rutina: lo entrenado queda, y crearlo de nuevo lo recupera | 1 |
 | RF-05 | Guardar por ejercicio: equipo, músculos, si es unilateral, si usa dos mancuernas, incremento de peso y nota fija | 1 |
 | RF-06 | Traer una rutina inicial (Lower, Upper, Leg, Push, Pull) e importar pesos iniciales desde un archivo privado | 1 |
@@ -50,7 +50,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-12 | Prellenar peso y reps con la última vez (reglas abajo) | 1 |
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
 | RF-14 | Cambiar el peso con −/+ (2,5 kg por defecto) o escribiéndolo; aplicar un cambio a todas las series | 1 |
-| RF-15 | Agregar series de aproximación y drops en el momento, aunque no estén planeados | 1 |
+| RF-15 | Agregar series de aproximación y drops en el momento, aunque la rutina no los tenga | 1 |
 | RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
 | RF-18 | Opción para mantener la pantalla encendida | 1 |
@@ -147,7 +147,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-17 · Corregir una serie.** Volver a confirmar una serie anterior a otra ya hecha no reinicia el descanso.
 
-**RN-18 · Aproximación.** El botón agrega, antes de las efectivas, una serie de 5 reps al 75 % del peso; con otro toque suma una de 8 al 50 % adelante. Se puede hasta confirmar la primera serie. Con poco peso, si el redondeo las iguala, va una sola. Descansan 1:30, o lo del ejercicio si es menos. No suman volumen ni series. Con ayuda, más liviano es más ayuda: 125 % y 150 %.
+**RN-18 · Aproximación.** El botón agrega, antes de las efectivas, una serie de 5 reps al 75 % del peso; con otro toque suma una de 8 al 50 % adelante. Se puede hasta confirmar la primera serie. Con poco peso, si el redondeo las iguala, va una sola. Si la rutina las planea, aparecen solas, calculadas con la primera serie de ese día; las agregadas con el botón valen solo por ese día. Si ese peso cambia antes de hacerlas, se ajustan, salvo que se hayan corregido a mano. Descansan 1:30, o lo del ejercicio si es menos. No suman volumen ni series. Con ayuda, más liviano es más ayuda: 125 % y 150 %.
 
 ## Requisitos no funcionales
 

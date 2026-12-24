@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, hasAssistance, isFailurePlanned, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, followWarmups, hasAssistance, isFailurePlanned, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -70,6 +70,23 @@ describe('RN-18 · aproximación', () => {
   it('con el ejercicio empezado ya no se agrega', () => {
     const sets = [set(100, 10, AT), set(100, 10)]
     expect(addWarmup(sets, 2.5)).toBe(sets)
+  })
+  describe('sigue al peso de la primera efectiva', () => {
+    const withWarmups = (weightKg: number | null) => addWarmup(addWarmup([set(weightKg, 10), set(weightKg, 10)], 2.5), 2.5)
+    const follow = (before: ReturnType<typeof withWarmups>, edit: (sets: typeof before) => typeof before) =>
+      followWarmups(before, edit(before), 2.5).map((s) => s.weightKg)
+
+    it('al subir, al escribir la primera vez y al pasar a ayuda', () => {
+      expect(follow(withWarmups(100), (s) => applySuggestion(s, 120, 8))).toEqual([60, 90, 120, 120])
+      expect(follow(withWarmups(null), (s) => editSet(s, 2, { weightKg: 60 }))).toEqual([30, 45, 60, null])
+      expect(follow(withWarmups(20), (s) => setAssistance(s, true))).toEqual([-30, -25, -20, -20])
+    })
+    it('no toca las hechas ni las corregidas a mano', () => {
+      const edited = editSet(withWarmups(100), 0, { weightKg: 40 }).map((s, i) => (i === 1 ? { ...s, completedAt: AT } : s))
+      expect(follow(edited, (s) => shiftWeights(s, 20))).toEqual([40, 75, 120, 120])
+    })
+    it('cambiar otra serie no las mueve', () =>
+      expect(follow(withWarmups(100), (s) => editSet(s, 3, { weightKg: 60 }))).toEqual([50, 75, 100, 60]))
   })
   it('descansa 1:30, o menos si el ejercicio descansa menos', () => {
     const sets = [set(75, 5, AT, 'warmup'), set(100, 10, AT), set(50, 10, null, 'drop')]

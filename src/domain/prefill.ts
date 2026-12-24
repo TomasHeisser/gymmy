@@ -1,4 +1,5 @@
-import type { Equipment, PastExercise, Prescription, SetValues } from './types'
+import { planWarmups } from './set-edits'
+import type { Equipment, PastExercise, Prescription, SetValues, WarmupSets } from './types'
 
 export type PrefillSource = 'same_day' | 'other_day' | 'initial' | 'empty'
 
@@ -18,6 +19,8 @@ export interface PrefillInput extends Prescription {
   equipment: Equipment
   gymId: string
   initialWeightKg: number | null
+  weightStepKg: number
+  warmupSets?: WarmupSets | null
   history: PastExercise[]
 }
 
@@ -28,6 +31,12 @@ export function isGymSpecific(equipment: Equipment): boolean {
 
 /** RN-01: con qué valores arranca cada serie. */
 export function prefill(input: PrefillInput): Prefill {
+  const filled = fillWorking(input)
+  return { ...filled, sets: planWarmups(filled.sets, input.warmupSets ?? 0, input.weightStepKg) }
+}
+
+/** Efectivas y drops. */
+function fillWorking(input: PrefillInput): Prefill {
   const candidates = input.history
     .filter((p) => p.exerciseId === input.exerciseId && p.isNormal && hasWorkingSet(p))
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
