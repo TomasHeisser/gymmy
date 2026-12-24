@@ -24,6 +24,9 @@ export type SetType = 'warmup' | 'working' | 'drop'
 /** Qué series efectivas se planean hasta el fallo. */
 export type FailureGoal = 'last' | 'all'
 
+/** Cuántas series de aproximación se planean (RN-18). */
+export type WarmupSets = 1 | 2
+
 /** Peso y reps de una serie. `null` = todavía sin dato. */
 export interface SetValues {
   type: SetType

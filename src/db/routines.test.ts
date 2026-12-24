@@ -1,6 +1,6 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { setFailure } from '../domain/set-edits'
+import { addWarmup, setFailure } from '../domain/set-edits'
 import {
   activateRoutine, addDay, addExerciseToDay, createExercise, createGym, createRoutine, deleteDay, deleteExercise, deleteRoutine, duplicateRoutine, getCatalog,
   getRoutine, getRoutines, hasHistory, moveDay, movePlanned, removePlanned, renameGym, renameRoutine, setRoutineGym, toggleSuperset, updateDay, updateExercise, updatePlanned,
@@ -193,6 +193,38 @@ describe('al fallo en la rutina', () => {
     await complete(0, 1, 2)
     await updatePlanned(db, HACK, { ...values, sets: 4, failureGoal: 'last' }, monday)
     expect(await marks()).toEqual([undefined, undefined, true, undefined])
+  })
+})
+
+describe('aproximación en la rutina', () => {
+  const values = { sets: 3, repsMin: 6, repsMax: 10, restSeconds: null, initialWeightKg: 100 }
+  const kilos = async () => (await getExercise(db, HACK))!.sets.map((s) => s.weightKg)
+
+  it('aparece sola, no cuenta como serie y vuelve la semana siguiente con el peso nuevo', async () => {
+    await updatePlanned(db, HACK, { ...values, warmupSets: 1 }, monday)
+    expect(await kilos()).toEqual([75, 100, 100, 100])
+    await setCompleted(db, HACK, 0, true, monday)
+    expect((await getOpenSession(db))?.restEndsAt).toBe(new Date(monday.getTime() + 90_000).toISOString())
+    expect((await getToday(db, null, monday))?.day?.exercises[0]?.done).toBe(0)
+    await changeSets(db, HACK, (sets) => sets.map((s) => ({ ...s, weightKg: s.type === 'warmup' ? 75 : 120, completedAt: monday.toISOString() })), monday)
+    await finishSession(db, after(1))
+    expect(await kilos()).toEqual([90, 120, 120, 120])
+  })
+
+  it('cambiarla en pleno entrenamiento la ajusta, si el ejercicio no empezó', async () => {
+    await train(HACK, monday, 0)
+    await updatePlanned(db, HACK, { ...values, warmupSets: 2 }, monday)
+    expect(await kilos()).toEqual([25, 37.5, 50, 50, 50])
+    await setCompleted(db, HACK, 0, true, monday)
+    await updatePlanned(db, HACK, values, monday)
+    expect(await kilos()).toEqual([25, 37.5, 50, 50, 50])
+    expect(await db.routineExercises.get(HACK)).toMatchObject({ warmupSets: null })
+  })
+
+  it('cambiar otra cosa no saca la que se agregó con el botón', async () => {
+    await changeSets(db, HACK, (sets) => addWarmup(sets.map((s) => ({ ...s, weightKg: 100 })), 5), monday)
+    await updatePlanned(db, HACK, { ...values, repsMax: 12 }, monday)
+    expect(await kilos()).toEqual([75, 100, 100, 100])
   })
 })
 

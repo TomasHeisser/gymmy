@@ -97,6 +97,7 @@ export async function getExercise(db: GymmyDb, routineExerciseId: string): Promi
     initialWeightKg: isReplaced ? null : planned.initialWeightKg,
     routineExerciseId,
     equipment: exercise.equipment,
+    weightStepKg: exercise.weightStepKg,
     gymId: routine.gymId,
     history: await getHistory(db, exercise.id),
   })

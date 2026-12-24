@@ -110,19 +110,49 @@ function warmupWeight(weightKg: number | null, part: number, stepKg: number): nu
   return weightKg < 0 || weightKg > stepKg ? weightKg - stepKg : weightKg
 }
 
+const baseWeight = (sets: SetValues[]) => sets.find((s) => s.type === 'working')?.weightKg ?? null
+
 /**
  * RN-18: la aproximación que falta. Primero la pesada, que sirve sola; después la
- * liviana, que va antes. `null` si ya están las dos, si serían iguales por el
- * redondeo o si el ejercicio ya empezó.
+ * liviana, que va antes. `null` si ya están las dos o si el redondeo las iguala.
  */
-export function nextWarmup(sets: EditableSet[], stepKg: number): EditableSet | null {
-  if (sets.some((s) => s.completedAt !== null)) return null
-  const weightKg = sets.find((s) => s.type === 'working')?.weightKg ?? null
+function missingWarmup(sets: SetValues[], stepKg: number): SetValues | null {
+  const base = baseWeight(sets)
   const [first, ...others] = sets.filter((s) => s.type === 'warmup')
-  if (!first) return extra('warmup', warmupWeight(weightKg, HEAVY.part, stepKg), HEAVY.reps)
-  const light = warmupWeight(weightKg, LIGHT.part, stepKg)
+  if (!first) return { type: 'warmup', weightKg: warmupWeight(base, HEAVY.part, stepKg), reps: HEAVY.reps }
+  const light = warmupWeight(base, LIGHT.part, stepKg)
   const isStep = light === null || first.weightKg === null || light < first.weightKg
-  return others.length === 0 && isStep ? extra('warmup', light, LIGHT.reps) : null
+  return others.length === 0 && isStep ? { type: 'warmup', weightKg: light, reps: LIGHT.reps } : null
+}
+
+/** Reemplaza las aproximaciones por las que pide la rutina, con el peso de hoy. */
+export function planWarmups<T extends SetValues>(sets: T[], count: number, stepKg: number): (T | SetValues)[] {
+  let result: (T | SetValues)[] = sets.filter((s) => s.type !== 'warmup')
+  for (let i = 0; i < count; i++) {
+    const next = missingWarmup(result, stepKg)
+    if (next) result = [next, ...result]
+  }
+  return result
+}
+
+/** La que agregaría el botón. Con el ejercicio empezado ya no tiene sentido. */
+export function nextWarmup(sets: EditableSet[], stepKg: number): EditableSet | null {
+  const next = sets.some((s) => s.completedAt !== null) ? null : missingWarmup(sets, stepKg)
+  return next && { ...next, id: null, completedAt: null }
+}
+
+/** Si cambió el peso de la primera efectiva, ajusta las aproximaciones. Las corregidas a mano y las hechas no se tocan. */
+export function followWarmups<T extends EditableSet>(before: T[], after: T[], stepKg: number): T[] {
+  const [from, to] = [baseWeight(before), baseWeight(after)]
+  if (from === to || before.length !== after.length) return after
+  const lastWarmup = after.findLastIndex((s) => s.type === 'warmup')
+  return after.map((set, i) => {
+    if (set.type !== 'warmup' || set.completedAt !== null) return set
+    // Sin peso, o con muy poco, las dos valen lo mismo: ahí decide el lugar.
+    const parts = i === lastWarmup ? [HEAVY.part, LIGHT.part] : [LIGHT.part, HEAVY.part]
+    const part = parts.find((p) => warmupWeight(from, p, stepKg) === before[i]?.weightKg)
+    return part === undefined ? set : { ...set, weightKg: warmupWeight(to, part, stepKg) }
+  })
 }
 
 export function addWarmup(sets: EditableSet[], stepKg: number): EditableSet[] {

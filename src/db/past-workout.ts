@@ -56,7 +56,7 @@ async function fill(db: GymmyDb, planned: RoutineExercise, gymId: string, before
   const exercise = await db.exercises.get(planned.exerciseId)
   if (!exercise) return { planned, restSeconds: planned.restSeconds ?? 0, sets: [] }
   const history = await getHistory(db, exercise.id)
-  const from = (past: typeof history) => prefill({ ...planned, routineExerciseId: planned.id, equipment: exercise.equipment, gymId, history: past })
+  const from = (past: typeof history) => prefill({ ...planned, routineExerciseId: planned.id, equipment: exercise.equipment, weightStepKg: exercise.weightStepKg, gymId, history: past })
   const earlier = from(history.filter((p) => p.startedAt < before))
   return { planned, restSeconds: planned.restSeconds ?? exercise.defaultRestSeconds, sets: (earlier.previous.length > 0 ? earlier : from(history)).sets }
 }

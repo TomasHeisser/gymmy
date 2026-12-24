@@ -2,6 +2,7 @@ import {
   checkExercise, checkName, checkPrescription, EditError, type ExerciseValues, fitOpenSets, moveExercise, moveItem, type PrescriptionDraft,
   normalizeText, type Step, tidyGroups, toggleLink, toPlan,
 } from '../domain/routine-edits'
+import { planWarmups } from '../domain/set-edits'
 import { weekStart } from '../domain/week'
 import { alive, byPosition, type Exercise, type Gym, type GymmyDb, newRow, type Routine, type RoutineDay, type RoutineExercise } from './schema'
 import { SETTINGS_ID } from './seed'
@@ -313,17 +314,18 @@ export function addExerciseToDay(db: GymmyDb, routineDayId: string, exerciseId: 
   })
 }
 
-export type PlannedValues = PrescriptionDraft & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg' | 'failureGoal'>
+export type PlannedValues = PrescriptionDraft & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg' | 'failureGoal' | 'warmupSets'>
 
 export function updatePlanned(db: GymmyDb, id: string, values: PlannedValues, now = new Date()): Promise<void> {
   return edit(db, now, async (updatedAt) => {
     const planned = await find(db.routineExercises.get(id))
     const { repsBySet, ...prescription } = checkPrescription(values)
-    const { restSeconds, initialWeightKg, failureGoal } = values
+    const { restSeconds, initialWeightKg, failureGoal, warmupSets } = values
     // Los opcionales solo se guardan si se usan o se dejan de usar: así las demás filas no cambian de forma.
     const optional = {
       ...((repsBySet || planned.repsBySet) && { repsBySet: repsBySet ?? null }),
       ...((failureGoal || planned.failureGoal) && { failureGoal: failureGoal ?? null }),
+      ...((warmupSets || planned.warmupSets) && { warmupSets: warmupSets ?? null }),
     }
     await db.routineExercises.update(id, { ...prescription, ...optional, restSeconds, initialWeightKg, updatedAt })
 
@@ -331,9 +333,14 @@ export function updatePlanned(db: GymmyDb, id: string, values: PlannedValues, no
     const open = await getOpenSession(db)
     const row = open && (await db.sessionExercises.where({ sessionId: open.id }).filter((r) => alive(r) && r.routineExerciseId === id).first())
     if (!row) return
-    const exercise = await db.exercises.get(planned.exerciseId)
+    const [exercise, today] = await Promise.all([db.exercises.get(planned.exerciseId), db.exercises.get(row.exerciseId)])
     await db.sessionExercises.update(row.id, { ...prescription, restSeconds: restSeconds ?? exercise?.defaultRestSeconds ?? row.restSeconds, updatedAt })
-    await changeSets(db, id, (sets) => fitOpenSets(sets, prescription.sets), now)
+    const changesWarmups = (warmupSets ?? null) !== (planned.warmupSets ?? null)
+    await changeSets(db, id, (sets) => {
+      const fitted = fitOpenSets(sets, prescription.sets)
+      if (!today || !changesWarmups || fitted.some((s) => s.completedAt !== null)) return fitted
+      return planWarmups(fitted, warmupSets ?? 0, today.weightStepKg).map((s) => ({ id: null, completedAt: null, ...s }))
+    }, now)
   })
 }
 
