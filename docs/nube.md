@@ -20,7 +20,7 @@ Si una clave secreta se filtra, anulala desde el panel y creá otra. Borrarla de
 
 ## 1. Crear el proyecto
 1. En [supabase.com](https://supabase.com), creá un proyecto en el plan gratis. Elegí la región más cercana y guardá la contraseña en tu gestor.
-2. Abrí **SQL Editor**, pegá todo `supabase/migrations/20261221000000_gymmy.sql` y ejecutalo **una sola vez**. Tiene que terminar sin errores. Después, lo mismo con los otros archivos de esa carpeta, en orden de fecha.
+2. Abrí **SQL Editor**, pegá todo `supabase/migrations/20261221000000_gymmy.sql` y ejecutalo **una sola vez**. Tiene que terminar sin errores. Después, lo mismo con los otros archivos de esa carpeta, en orden de fecha, salvo el de invitar personas, que va en el paso 2.
 
 ## 2. Autorizar mails
 En **SQL Editor**, con los mails en minúscula:
@@ -29,13 +29,15 @@ En **SQL Editor**, con los mails en minúscula:
 insert into private.allowed_emails (email) values ('vos@gmail.com');
 ```
 
-Para sacar a alguien: `delete from private.allowed_emails where email = '…';`. Rige al instante. Estos mails no van en el repositorio.
+El primero que cargues es quien administra, así que empezá por el tuyo y **recién después** ejecutá `supabase/migrations/20261224100000_invitar_personas.sql`. Para comprobarlo: `select email from private.allowed_emails where is_admin;`.
+
+A los demás los invitás desde la app, en **Cuenta y datos → Personas**. Quitar a alguien rige al instante y no borra sus datos. Estos mails no van en el repositorio.
 
 ## 3. Configurar Google
 1. En Supabase, **Authentication → Providers → Google**, copiá la **Callback URL** (`https://….supabase.co/auth/v1/callback`).
 2. En [console.cloud.google.com](https://console.cloud.google.com), creá un proyecto y abrí **Google Auth Platform**.
 3. En **Branding**, poné el nombre de la app y tu mail.
-4. En **Audience**, elegí **External**. Podés dejarla en modo de prueba y agregar los mismos mails como *test users*.
+4. En **Audience**, elegí **External**. Podés dejarla en modo de prueba. No hace falta cargar *test users*: Google [no los pide](https://support.google.com/cloud/answer/15549945) si la app solo usa nombre, mail y perfil.
 5. En **Data Access**, solo hacen falta `openid`, `email` y `profile`.
 6. En **Clients → Create**, tipo **Web application**:
    - *Authorized JavaScript origins*: `https://TU-USUARIO.github.io` y `http://localhost:5173`
@@ -83,7 +85,7 @@ select count(*) from public.sets;
 rollback;
 ```
 
-**Un mail no autorizado no entra.** Iniciá sesión con otra cuenta de Google, en una ventana privada (si Google está en modo de prueba, agregala antes como *test user*). La app tiene que decir "Esta cuenta no está autorizada".
+**Un mail no autorizado no entra.** Iniciá sesión con otra cuenta de Google, en una ventana privada. La app tiene que decir "Esta cuenta no está autorizada".
 
 ## 7. Primer inicio de sesión
 1. **Primero en el iPhone**, que tiene tu historial: abrí la app instalada, tocá el ícono de cuenta (arriba a la derecha) y después **Iniciar sesión con Google**, y esperá "Todo sincronizado".

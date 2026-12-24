@@ -12,6 +12,12 @@ import { getStatus, setStatus, type SyncActivity } from './status'
 
 const device = { db, state: new SyncDb() }
 
+export interface Person {
+  email: string
+  is_admin: boolean
+  has_joined: boolean
+}
+
 export function createCloud(url: string, publishableKey: string) {
   const client = createClient(url, publishableKey, {
     auth: { flowType: 'pkce', detectSessionInUrl: false, storageKey: STORAGE_KEY },
@@ -137,6 +143,23 @@ export function createCloud(url: string, publishableKey: string) {
     /** Qué descanso tiene que avisar la nube en este dispositivo. `null`: ninguno. */
     async setAwaitedRest(deviceId: string, endsAt: string | null): Promise<void> {
       const { error } = await client.from('rest_alerts').upsert({ device_id: deviceId, ends_at: endsAt })
+      if (error) throw error
+    },
+
+    /** Quiénes están autorizados. Vacío si esta cuenta no administra. */
+    async getPeople(): Promise<Person[]> {
+      const { data, error } = await client.rpc('allowed_people')
+      if (error) throw error
+      return data as Person[]
+    },
+
+    async allowPerson(email: string): Promise<void> {
+      const { error } = await client.rpc('allow_person', { p_email: email })
+      if (error) throw error
+    },
+
+    async removePerson(email: string): Promise<void> {
+      const { error } = await client.rpc('remove_person', { p_email: email })
       if (error) throw error
     },
 

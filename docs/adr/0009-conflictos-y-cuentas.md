@@ -19,6 +19,7 @@
 - El dispositivo recuerda de qué cuenta son sus datos. Cerrar sesión no los borra.
 - Al entrar con otra cuenta no se sube ni se baja nada hasta confirmar que se borren los datos locales.
 - Una cuenta no autorizada no cambia nada.
+- Una sola cuenta administra: invita y quita personas desde la app. Lo controla el servidor, en cada función; que la sección no se vea en las demás cuentas es solo comodidad.
 
 **Importar un backup.** Si los datos retroceden, la sincronización se detiene y pregunta:
 
