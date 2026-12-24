@@ -11,7 +11,7 @@ import { isInGroup, type MuscleGroup, MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links } from './nav'
 import { BackLink, Confirm, ErrorText, useAction } from './parts'
-import { button, input } from './styles'
+import { button, dangerOutline, input } from './styles'
 import { Title } from '../../ui/Title'
 
 export function Catalog() {
@@ -63,7 +63,7 @@ function DeleteExercise({ id }: { id: string }) {
           })}
         />
       ) : (
-        <button onClick={() => setAsking(true)} className={`${button} w-full`}>Borrar ejercicio</button>
+        <button onClick={() => setAsking(true)} className={`${dangerOutline} w-full`}>Borrar ejercicio</button>
       )}
       <ErrorText>{error}</ErrorText>
     </div>

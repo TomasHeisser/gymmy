@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { EditError } from '../../domain/routine-edits'
 import { formatClock } from '../../ui/format'
-import { button, input, primary } from './styles'
+import { button, danger, input, primary } from './styles'
 
 /** Ejecuta una edición y, si falla, guarda el motivo para mostrarlo. */
 export function useAction() {
@@ -119,11 +119,11 @@ interface ConfirmProps {
 
 export function Confirm({ text, confirm, onConfirm, onCancel }: ConfirmProps) {
   return (
-    <div role="group" aria-label="Confirmar" className="mt-3 rounded-xl border border-acento bg-panel p-4">
+    <div role="group" aria-label="Confirmar" className="mt-3 rounded-xl border border-linea bg-panel p-4">
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">
         <button type="button" autoFocus onClick={onCancel} className={button}>Cancelar</button>
-        <button type="button" onClick={onConfirm} className={primary}>{confirm}</button>
+        <button type="button" onClick={onConfirm} className={danger}>{confirm}</button>
       </div>
     </div>
   )

@@ -5,6 +5,7 @@ import { type SyncActivity, useCloudStatus } from '../../sync/status'
 
 const secondary = 'min-h-12 rounded-xl border border-linea px-4 font-semibold disabled:opacity-60'
 const primary = 'min-h-12 rounded-xl bg-acento px-4 font-semibold text-sobre-acento disabled:opacity-60'
+const danger = 'min-h-12 rounded-xl bg-peligro px-4 font-semibold text-fondo disabled:opacity-60'
 
 const HIDDEN_WHEN: SyncActivity[] = ['offline', 'not-allowed', 'other-account']
 
@@ -95,7 +96,7 @@ function PeopleList() {
                 <p className="mb-3">Deja de sincronizar. Lo que tiene en su teléfono y en la nube no se borra, y se puede volver a invitar.</p>
                 <div className="grid grid-cols-2 gap-3">
                   <button onClick={() => setRemoving(null)} className={secondary}>Cancelar</button>
-                  <button disabled={isBusy} onClick={() => void remove(p.email)} className={primary}>Quitar</button>
+                  <button disabled={isBusy} onClick={() => void remove(p.email)} className={danger}>Quitar</button>
                 </div>
               </div>
             )}

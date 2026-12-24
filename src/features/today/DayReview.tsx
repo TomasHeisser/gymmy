@@ -9,6 +9,7 @@ import { formatSets, formatWeekday } from '../../ui/format'
 
 const secondary = 'grid min-h-12 w-full place-items-center rounded-xl border border-linea px-4 py-2 font-semibold'
 const primary = 'min-h-12 w-full rounded-xl bg-acento px-4 py-2 font-semibold text-sobre-acento'
+const danger = 'min-h-12 w-full rounded-xl bg-peligro px-4 py-2 font-semibold text-fondo'
 
 interface ReviewProps {
   workout: PastWorkout
@@ -70,7 +71,7 @@ export function SwitchDay({ current: { dayName, sets }, target, onStay, onSwitch
     return (
       <section className="space-y-3 rounded-xl bg-panel p-4">
         <p>Se borra el entrenamiento de {dayName}, con {count}. No se puede deshacer.</p>
-        <button onClick={() => void discardWorkout(db).then(onSwitch)} className={primary}>Borrar y pasar a {target}</button>
+        <button onClick={() => void discardWorkout(db).then(onSwitch)} className={danger}>Borrar y pasar a {target}</button>
         <button onClick={() => setIsDiscarding(false)} className={secondary}>Cancelar</button>
       </section>
     )

@@ -11,7 +11,7 @@ import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
 import { leaveTo, links } from './nav'
 import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
-import { button, primary } from './styles'
+import { button, dangerOutline, primary } from './styles'
 import { Title } from '../../ui/Title'
 
 const option = 'min-h-11 rounded-lg px-2 font-semibold text-suave aria-pressed:bg-linea aria-pressed:text-texto'
@@ -96,7 +96,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
           })}
         />
       ) : (
-        <button onClick={() => setRemoving(true)} className={`${button} mt-3 w-full`}>Quitar del día</button>
+        <button onClick={() => setRemoving(true)} className={`${dangerOutline} mt-3 w-full`}>Quitar del día</button>
       )}
     </>
   )

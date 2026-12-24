@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useState } from 'react'
 import { paths, PLAN } from '../../app/route'
 import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { setCompleted } from '../../db/complete-set'
@@ -281,16 +281,13 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
 
       {isFinished
         ? <Continue nextUp={nextUp} onFinish={onFinish} />
-        : <p className="mb-2 mt-5 text-[0.9375rem] text-suave">Series sin confirmar</p>}
-      <div className="grid grid-cols-2 gap-2">
-        {!isFinished && (
-          <>
+        : (
+          <Group title="Peso de las que faltan">
             <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
             <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
-            <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>
-          </>
+          </Group>
         )}
-        <button onClick={() => change((s) => addDrop(s, step))} className={`${button} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
+      <Group title="Última serie hecha">
         <button
           disabled={lastDone === -1}
           aria-pressed={sets[lastDone]?.toFailure ?? false}
@@ -300,14 +297,27 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           {lastDone === -1 ? 'Llegué al fallo' : `${TYPE_LABEL[sets[lastDone]!.type]} ${nthOf(sets, lastDone) + 1}: llegué al fallo`}
           <Check on={sets[lastDone]?.toFailure ?? false} />
         </button>
-      </div>
+      </Group>
+      <Group title="Agregar serie">
+        {!isFinished && <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>}
+        <button onClick={() => change((s) => addDrop(s, step))} className={`${button} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
+      </Group>
     </>
+  )
+}
+
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={title} className="mt-5">
+      <p className="mb-2 text-[0.9375rem] text-suave">{title}</p>
+      <div className="grid grid-cols-2 gap-2">{children}</div>
+    </div>
   )
 }
 
 /** Con el ejercicio completo: el que toca, aunque se haya dejado antes, o el cierre. */
 function Continue({ nextUp, onFinish }: Pick<SetsProps, 'nextUp' | 'onFinish'>) {
-  const look = 'mb-6 mt-5 grid min-h-14 w-full place-items-center rounded-xl bg-acento px-4 py-2 text-center text-lg font-semibold leading-tight text-sobre-acento'
+  const look = 'mt-5 grid min-h-14 w-full place-items-center rounded-xl bg-acento px-4 py-2 text-center text-lg font-semibold leading-tight text-sobre-acento'
   return nextUp
     ? <a href={paths.exercise(nextUp.id)} className={look}>Seguir con {nextUp.name}</a>
     : <button onClick={() => void finishWorkout(onFinish)} className={look}>Finalizar entrenamiento</button>

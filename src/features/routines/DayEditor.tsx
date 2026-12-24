@@ -7,7 +7,7 @@ import { formatClock, formatPlan } from '../../ui/format'
 import { weekdayName } from './labels'
 import { leaveTo, links } from './nav'
 import { Confirm, ErrorText, Field, Select, TextInput, useAction } from './parts'
-import { button, primary } from './styles'
+import { button, dangerOutline, primary } from './styles'
 
 interface Props {
   view: RoutineView
@@ -169,7 +169,7 @@ function DayForm({ view: { routine, days }, day, onClose }: Props & { onClose: (
           })}
         />
       ) : (
-        <button onClick={() => setDeleting(true)} className={`${button} mt-3 w-full`}>Borrar día</button>
+        <button onClick={() => setDeleting(true)} className={`${dangerOutline} mt-3 w-full`}>Borrar día</button>
       )}
       <ErrorText>{error}</ErrorText>
     </div>

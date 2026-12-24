@@ -97,7 +97,7 @@ function MeasurementForm({ measurement: { type, latest }, today, onClose }: Form
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="flex gap-3">
-        {latest && <button onClick={() => setDeleting(true)} className={`flex-1 ${secondaryButton}`}>Borrar última</button>}
+        {latest && <button onClick={() => setDeleting(true)} className={`flex-1 ${secondaryButton} text-peligro`}>Borrar última</button>}
         <button onClick={() => void save()} className={`flex-1 ${primaryButton}`}>Guardar</button>
       </div>
     </div>

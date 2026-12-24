@@ -9,6 +9,7 @@ import { describeSync, formatPending } from './describe'
 
 const device = { db, state: new SyncDb() }
 const primary = 'min-h-12 rounded-xl bg-acento px-4 font-semibold text-sobre-acento disabled:opacity-60'
+const danger = 'min-h-12 rounded-xl bg-peligro px-4 font-semibold text-fondo disabled:opacity-60'
 const secondary = 'min-h-12 rounded-xl border border-linea px-4 font-semibold disabled:opacity-60'
 
 type Cloud = Awaited<ReturnType<typeof loadCloud>>
@@ -64,7 +65,7 @@ export function AccountPanel() {
       {activity === 'other-account' && (
         <Choice text={`Este dispositivo tiene datos de otra cuenta. Para usar esta hay que borrarlos de acá${pending > 0 ? `, y hay ${formatPending(pending)} que se perderían. Si te sirven, exportá antes un backup` : '; en la nube siguen guardados'}.`}>
           <button disabled={busy} onClick={signOut} className={secondary}>Cancelar y salir</button>
-          <button disabled={busy} onClick={() => void run((c) => c.useThisAccount())} className={primary}>Borrar y usar esta</button>
+          <button disabled={busy} onClick={() => void run((c) => c.useThisAccount())} className={danger}>Borrar y usar esta</button>
         </Choice>
       )}
 
