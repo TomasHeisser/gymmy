@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { UnsavedChanges } from '../../app/UnsavedChanges'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { createExercise, hasHistory, updateExercise } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { isGymSpecific } from '../../domain/prefill'
@@ -8,7 +10,6 @@ import { NumberField } from '../../ui/NumberField'
 import { Switch } from '../../ui/Switch'
 import { MUSCLES } from '../../ui/muscles'
 import { entries, EQUIPMENT } from './labels'
-import { useScrollToTop } from './nav'
 import { ErrorText, Field, RestSelect, Select, TextInput, useAction } from './parts'
 import { button, input, primary } from './styles'
 
@@ -31,6 +32,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
     defaultRestSeconds: exercise?.defaultRestSeconds ?? 150,
     notes: exercise?.notes ?? '',
   }))
+  const [initial] = useState(values)
   const [asking, setAsking] = useState(false)
   useScrollToTop()
   const { error, run } = useAction()
@@ -61,6 +63,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
         void submit()
       }}
     >
+      <UnsavedChanges isDirty={JSON.stringify(values) !== JSON.stringify(initial)} />
       <Field label="Nombre"><TextInput value={values.name} placeholder="Press plano con barra" onChange={(v) => set({ name: v })} /></Field>
       <Field label="Equipo" hint="Con otro equipo es otro ejercicio.">
         <Select value={values.equipment} options={entries(EQUIPMENT)} onChange={(v) => set({ equipment: v as Equipment })} />

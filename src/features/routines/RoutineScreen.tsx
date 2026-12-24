@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import {
   activateRoutine, addDay, addExerciseToDay, createGym, deleteRoutine, getRoutine, renameGym, renameRoutine, type RoutineView, setRoutineGym,
 } from '../../db/routines'
@@ -17,6 +18,7 @@ import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
   const [dayId, itemId, section] = useSubpath(2)
+  useScrollToTop()
   const view = useLiveQuery(() => getRoutine(db, id), [id])
   const { error, run } = useAction()
   if (view === undefined) return null

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { paths } from '../../app/route'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { loadExerciseMetrics } from '../../db/metrics'
 import { db } from '../../db/schema'
 import {
@@ -18,6 +19,7 @@ type Range = '90' | '365' | 'all'
 const RANGES: { value: Range; label: string }[] = [{ value: '90', label: '3 meses' }, { value: '365', label: '1 año' }, { value: 'all', label: 'Todo' }]
 
 export function ExerciseProgressScreen({ id }: { id: string }) {
+  useScrollToTop()
   const data = useLiveQuery(() => loadExerciseMetrics(db, id), [id])
   const tracks = useMemo(() => {
     const lastDate = (t: Track) => t.points.at(-1)!.date

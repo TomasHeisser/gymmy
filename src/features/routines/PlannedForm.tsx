@@ -1,5 +1,7 @@
 import { useId, useState } from 'react'
 import { paths } from '../../app/route'
+import { UnsavedChanges } from '../../app/UnsavedChanges'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { type DayView, type PlannedExercise, type PlannedValues, removePlanned, updatePlanned } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { MAX_SETS, resizeTargets } from '../../domain/routine-edits'
@@ -7,7 +9,7 @@ import type { FailureGoal, WarmupSets } from '../../domain/types'
 import { NumberField } from '../../ui/NumberField'
 import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
-import { leaveTo, links, useScrollToTop } from './nav'
+import { leaveTo, links } from './nav'
 import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
 import { button, primary } from './styles'
 import { Title } from '../../ui/Title'
@@ -28,6 +30,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
     sets: planned.sets, repsMin: planned.repsMin, repsMax: planned.repsMax, repsBySet: planned.repsBySet ?? null, restSeconds: planned.restSeconds, initialWeightKg: planned.initialWeightKg, failureGoal: planned.failureGoal ?? null,
     warmupSets: planned.warmupSets ?? null,
   })
+  const [initial] = useState(values)
   const [removing, setRemoving] = useState(false)
   useScrollToTop()
   const { error, run } = useAction()
@@ -36,6 +39,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
 
   return (
     <>
+      <UnsavedChanges isDirty={JSON.stringify(values) !== JSON.stringify(initial)} />
       <BackLink href={back}>{exerciseHref ? 'Volver al entrenamiento' : day.name}</BackLink>
       <Title className="mb-1">{exercise.name}</Title>
       <p className="mb-4 text-suave">{MUSCLES[exercise.primaryMuscle]} · {EQUIPMENT[exercise.equipment]}</p>

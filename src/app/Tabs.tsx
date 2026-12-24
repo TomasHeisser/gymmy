@@ -16,6 +16,7 @@ export function Tabs({ current }: { current: Route['name'] }) {
           <a
             key={href}
             href={href}
+            onClick={() => window.scrollTo(0, 0)}
             aria-current={routes.includes(current) ? 'page' : undefined}
             className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.8125rem] font-medium text-suave aria-[current]:border-acento aria-[current]:font-semibold aria-[current]:text-texto"
           >

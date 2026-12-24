@@ -1,4 +1,5 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
+import { allowLeaving } from '../../app/leave-guard'
 import { paths } from '../../app/route'
 
 /**
@@ -32,12 +33,7 @@ export function useSubpath(skip: number): string[] {
 }
 
 /** Reemplaza la pantalla actual, para que volver no abra un formulario ya guardado. */
-export const leaveTo = (hash: string) => window.location.replace(hash)
-
-/** Al cambiar solo el hash, el navegador deja el scroll donde estaba y un formulario se abriría por el final. */
-export function useScrollToTop(): void {
-  // Con llaves: en navegadores nuevos scrollTo devuelve una promesa, y React la tomaría como función de limpieza.
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
+export function leaveTo(hash: string): void {
+  allowLeaving()
+  window.location.replace(hash)
 }

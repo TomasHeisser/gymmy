@@ -20,14 +20,15 @@ export function HistoryScreen({ view }: { view?: string }) {
   const today = localDate(new Date())
   const chosen = view && /^\d{4}-\d{2}-\d{2}$/.test(view) ? view : undefined
   const [month, setMonth] = useState((chosen ?? today).slice(0, 7))
-  const picked = useRef(false)
+  // Al volver de corregir un día, también se va a su tarjeta.
+  const picked = useRef(chosen !== undefined)
   const day = view === CLOSED ? null : chosen ?? workouts?.[0]?.date ?? null
 
   useEffect(() => {
-    if (!picked.current || !day) return
+    if (!picked.current || !day || !workouts) return
     picked.current = false
     scrollToDay(day)
-  }, [day])
+  }, [day, workouts])
 
   if (!workouts) return null
   const shown = workouts.filter((w) => w.date.startsWith(month))

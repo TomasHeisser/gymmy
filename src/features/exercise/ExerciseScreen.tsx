@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useState } from 'react'
 import { paths, PLAN } from '../../app/route'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { db } from '../../db/schema'
 import {
   changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise, setCompleted,
@@ -51,6 +52,7 @@ function Workout({ id }: { id: string }) {
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const [showOptions, setShowOptions] = useState(false)
   const [showNotes, setShowNotes] = useState(false)
+  useScrollToTop()
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
