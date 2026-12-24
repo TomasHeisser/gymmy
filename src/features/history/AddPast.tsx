@@ -6,6 +6,7 @@ import { db } from '../../db/schema'
 import { getActiveRoutine } from '../../db/workouts'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay } from '../../ui/format'
+import { secondary } from '../../ui/button-styles'
 
 /** Un día pasado sin entrenamiento: permite cargarlo (RF-49). */
 export function AddPast({ date }: { date: string }) {
@@ -36,7 +37,7 @@ export function AddPast({ date }: { date: string }) {
           <p className="mb-3 text-suave">No hay nada cargado. ¿Qué hiciste? Viene con los pesos de la vez anterior, para que corrijas lo que cambió.</p>
           <div className="grid grid-cols-2 gap-2">
             {days.map((d) => (
-              <button key={d.id} disabled={isSaving} onClick={() => void add(d.id)} className="min-h-12 rounded-xl border border-linea px-3 py-2 font-semibold wrap-anywhere disabled:opacity-40">
+              <button key={d.id} disabled={isSaving} onClick={() => void add(d.id)} className={`${secondary} py-2 wrap-anywhere`}>
                 {d.name}
               </button>
             ))}

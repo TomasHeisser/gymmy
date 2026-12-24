@@ -11,7 +11,7 @@ import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
 import { leaveTo, links } from './nav'
 import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
-import { button, dangerOutline, primary } from './styles'
+import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { Title } from '../../ui/Title'
 
 const option = 'min-h-11 rounded-lg px-2 font-semibold text-suave aria-pressed:bg-linea aria-pressed:text-texto'
@@ -81,7 +81,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
       </form>
 
       {!exerciseHref && (
-        <a href={links.plannedData(routineId, day.id, planned.id)} className={`${button} mt-6 flex items-center justify-between px-4`}>
+        <a href={links.plannedData(routineId, day.id, planned.id)} className={`${secondary} mt-6 flex items-center justify-between px-4`}>
           Datos del ejercicio <span aria-hidden className="text-suave">›</span>
         </a>
       )}

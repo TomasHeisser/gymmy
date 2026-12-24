@@ -7,6 +7,7 @@ import { getSummary } from '../../db/summary'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay, formatDays, formatKg } from '../../ui/format'
 import { Title } from '../../ui/Title'
+import { primary } from '../../ui/button-styles'
 
 const whole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
 
@@ -57,7 +58,7 @@ export function SummaryScreen({ id }: { id: string }) {
         </List>
       )}
 
-      <a href={paths.today} className="mt-2 grid h-12 place-items-center rounded-xl bg-acento font-semibold text-sobre-acento">Listo</a>
+      <a href={paths.today} className={`${primary} mt-2 grid place-items-center`}>Listo</a>
       <a href={paths.workout(id)} className="mt-2 grid min-h-12 place-items-center font-semibold text-acento">Ver o corregir las series</a>
     </>
   )

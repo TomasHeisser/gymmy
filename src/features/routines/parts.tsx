@@ -1,7 +1,8 @@
 import { type ReactNode, useState } from 'react'
 import { EditError } from '../../domain/routine-edits'
 import { formatClock } from '../../ui/format'
-import { button, danger, input, primary } from './styles'
+import { danger, primary, secondary } from '../../ui/button-styles'
+import { input } from './styles'
 
 /** Ejecuta una edición y, si falla, guarda el motivo para mostrarlo. */
 export function useAction() {
@@ -103,7 +104,7 @@ export function NameForm({ label, initial = '', save = 'Guardar', onSave, onCanc
       <Field label={label}><TextInput value={name} onChange={setName} /></Field>
       <ErrorText>{error}</ErrorText>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <button type="button" onClick={onCancel} className={button}>Cancelar</button>
+        <button type="button" onClick={onCancel} className={secondary}>Cancelar</button>
         <button className={primary}>{save}</button>
       </div>
     </form>
@@ -122,7 +123,7 @@ export function Confirm({ text, confirm, onConfirm, onCancel }: ConfirmProps) {
     <div role="group" aria-label="Confirmar" className="mt-3 rounded-xl border border-linea bg-panel p-4">
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" autoFocus onClick={onCancel} className={button}>Cancelar</button>
+        <button type="button" autoFocus onClick={onCancel} className={secondary}>Cancelar</button>
         <button type="button" onClick={onConfirm} className={danger}>{confirm}</button>
       </div>
     </div>

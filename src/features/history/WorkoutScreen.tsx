@@ -15,6 +15,7 @@ import { Switch } from '../../ui/Switch'
 import { Confirm } from './Confirm'
 import { Tags } from './Tags'
 import { Title } from '../../ui/Title'
+import { danger, dangerOutline, primary, secondary } from '../../ui/button-styles'
 
 const TYPE_LABEL = { warmup: 'Aprox.', working: 'Serie', drop: 'Drop' }
 const SCHEDULE_ERROR: Record<ScheduleError, string> = {
@@ -23,8 +24,6 @@ const SCHEDULE_ERROR: Record<ScheduleError, string> = {
   future: 'Con esos datos, el entrenamiento terminaría en el futuro.',
 }
 const longDate = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
-
-const secondary = 'h-12 w-full rounded-xl border border-linea font-semibold'
 
 export function WorkoutScreen({ id }: { id: string }) {
   // `null` distingue "no existe" de "todavía cargando".
@@ -54,7 +53,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       {isEmpty && !isDeleting && (
         <div className="mb-4 rounded-xl border border-acento p-4">
           <p className="mb-3">Este entrenamiento no tiene series. Agregalas abajo o borralo.</p>
-          <button onClick={() => void remove()} className="h-12 w-full rounded-xl bg-peligro font-semibold text-fondo">Borrar entrenamiento</button>
+          <button onClick={() => void remove()} className={`${danger} w-full`}>Borrar entrenamiento</button>
         </div>
       )}
 
@@ -72,7 +71,7 @@ export function WorkoutScreen({ id }: { id: string }) {
             onConfirm={() => void remove()}
           />
         ) : (
-          <button onClick={() => setIsDeleting(true)} className={`${secondary} text-peligro`}>Borrar entrenamiento</button>
+          <button onClick={() => setIsDeleting(true)} className={`${dangerOutline} w-full`}>Borrar entrenamiento</button>
         )}
       </div>
     </div>
@@ -128,8 +127,8 @@ function Schedule({ workout }: { workout: PastWorkout }) {
       </div>
       <p role="alert" className={error ? 'mt-3' : ''}>{error && SCHEDULE_ERROR[error]}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <button type="button" onClick={close} className="h-12 rounded-xl border border-linea font-semibold">Cancelar</button>
-        <button className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">Guardar</button>
+        <button type="button" onClick={close} className={secondary}>Cancelar</button>
+        <button className={primary}>Guardar</button>
       </div>
     </form>
   )
@@ -189,7 +188,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
 
       {isAdding
         ? <NewSet exerciseId={id} initial={nextSet} isAssisted={isAssisted} onClose={() => setIsAdding(false)} />
-        : <button onClick={() => setIsAdding(true)} aria-label={`Agregar serie a ${name}`} className={`${secondary} mt-2`}>Agregar serie</button>}
+        : <button onClick={() => setIsAdding(true)} aria-label={`Agregar serie a ${name}`} className={`${secondary} mt-2 w-full`}>Agregar serie</button>}
     </section>
   )
 }
@@ -241,7 +240,7 @@ function NewSet({ exerciseId, initial, isAssisted, onClose }: { exerciseId: stri
         <button
           disabled={!canConfirm({ type: 'working', ...values })}
           onClick={() => void add()}
-          className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento disabled:opacity-40"
+          className={primary}
         >
           Agregar
         </button>

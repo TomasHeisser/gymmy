@@ -1,8 +1,6 @@
 import { useState } from 'react'
+import { danger, secondary } from '../../ui/button-styles'
 
-export const primaryButton = 'h-12 rounded-xl bg-acento px-4 font-semibold text-sobre-acento'
-const dangerButton = 'h-12 rounded-xl bg-peligro px-4 font-semibold text-fondo'
-export const secondaryButton = 'h-12 rounded-xl border border-linea px-4 font-semibold'
 
 interface DateFieldProps {
   label: string
@@ -51,8 +49,8 @@ export function ConfirmDelete({ question, onCancel, onConfirm }: ConfirmProps) {
     <div role="group" aria-label={question}>
       <p className="mb-3">{question}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button autoFocus onClick={onCancel} className={secondaryButton}>Cancelar</button>
-        <button onClick={onConfirm} className={dangerButton}>Borrar</button>
+        <button autoFocus onClick={onCancel} className={secondary}>Cancelar</button>
+        <button onClick={onConfirm} className={danger}>Borrar</button>
       </div>
     </div>
   )

@@ -2,10 +2,8 @@ import { type FormEvent, useEffect, useState } from 'react'
 import type { Person } from '../../sync/cloud'
 import { loadCloud } from '../../sync/start'
 import { type SyncActivity, useCloudStatus } from '../../sync/status'
+import { danger, primary, secondary } from '../../ui/button-styles'
 
-const secondary = 'min-h-12 rounded-xl border border-linea px-4 font-semibold disabled:opacity-60'
-const primary = 'min-h-12 rounded-xl bg-acento px-4 font-semibold text-sobre-acento disabled:opacity-60'
-const danger = 'min-h-12 rounded-xl bg-peligro px-4 font-semibold text-fondo disabled:opacity-60'
 
 const HIDDEN_WHEN: SyncActivity[] = ['offline', 'not-allowed', 'other-account']
 

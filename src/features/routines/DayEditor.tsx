@@ -7,7 +7,7 @@ import { formatClock, formatPlan } from '../../ui/format'
 import { weekdayName } from './labels'
 import { leaveTo, links } from './nav'
 import { Confirm, ErrorText, Field, Select, TextInput, useAction } from './parts'
-import { button, dangerOutline, primary } from './styles'
+import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 
 interface Props {
   view: RoutineView
@@ -22,8 +22,8 @@ export function DayEditor({ view, day }: Props) {
   return (
     <>
       <div className="mb-3 grid grid-cols-2 gap-3">
-        <button aria-expanded={mode === 'day'} onClick={() => toggle('day')} className={button}>{mode === 'day' ? 'Cerrar' : 'Editar día'}</button>
-        <button aria-pressed={mode === 'order'} disabled={day.exercises.length < 2} onClick={() => toggle('order')} className={`${button} disabled:opacity-40`}>
+        <button aria-expanded={mode === 'day'} onClick={() => toggle('day')} className={secondary}>{mode === 'day' ? 'Cerrar' : 'Editar día'}</button>
+        <button aria-pressed={mode === 'order'} disabled={day.exercises.length < 2} onClick={() => toggle('order')} className={`${secondary} disabled:opacity-40`}>
           {mode === 'order' ? 'Listo' : 'Ordenar y agrupar'}
         </button>
       </div>
@@ -83,7 +83,7 @@ function OrderList({ exercises }: { exercises: PlannedExercise[] }) {
         setMoved(e.id)
         void run(() => movePlanned(db, e.id, step))
       }}
-      className={`${button} w-12 shrink-0 text-xl aria-disabled:opacity-40`}
+      className={`${secondary} w-12 shrink-0 text-xl aria-disabled:opacity-40`}
     >
       <span aria-hidden>{step === -1 ? '↑' : '↓'}</span>
     </button>
@@ -155,8 +155,8 @@ function DayForm({ view: { routine, days }, day, onClose }: Props & { onClose: (
       </form>
       <p aria-live="polite" className="mb-2 mt-5 text-suave">Es el {index + 1} de {days.length}</p>
       <div className="grid grid-cols-2 gap-3">
-        <button aria-disabled={index === 0} onClick={() => void run(() => moveDay(db, day.id, -1))} className={`${button} aria-disabled:opacity-40`}>Mover antes</button>
-        <button aria-disabled={index === days.length - 1} onClick={() => void run(() => moveDay(db, day.id, 1))} className={`${button} aria-disabled:opacity-40`}>Mover después</button>
+        <button aria-disabled={index === 0} onClick={() => void run(() => moveDay(db, day.id, -1))} className={`${secondary} aria-disabled:opacity-40`}>Mover antes</button>
+        <button aria-disabled={index === days.length - 1} onClick={() => void run(() => moveDay(db, day.id, 1))} className={`${secondary} aria-disabled:opacity-40`}>Mover después</button>
       </div>
       {deleting ? (
         <Confirm

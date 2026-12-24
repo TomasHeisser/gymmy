@@ -5,6 +5,7 @@ import { toCsv } from '../../domain/export'
 import { localDate } from '../../domain/week'
 import { PrintView } from './PrintView'
 import { saveFile } from '../../ui/save-file'
+import { secondary } from '../../ui/button-styles'
 
 /** Exportar el historial a otros formatos (RF-33). */
 export function ExportSection() {
@@ -26,14 +27,13 @@ export function ExportSection() {
     // En la planilla, del más viejo al más nuevo: sirve así para hacer gráficos.
     saveFile(new File([toCsv(workouts.toReversed())], `gymmy-${localDate(new Date())}.csv`, { type: 'text/csv' })))
 
-  const button = 'h-12 w-full rounded-xl border border-linea font-semibold active:bg-panel'
   return (
     <section className="mt-6">
       <h2 className="mb-2 text-xl font-bold">Exportar historial</h2>
       <p className="mb-4 text-suave">Para leerlo fuera de Gymmy. No reemplaza al backup: estos archivos no se pueden volver a importar.</p>
       <div className="space-y-3">
-        <button onClick={() => void saveCsv()} className={button}>Exportar a planilla (CSV)</button>
-        <button onClick={() => void withWorkouts(setPrinting)} className={button}>Imprimir o guardar PDF</button>
+        <button onClick={() => void saveCsv()} className={`${secondary} w-full`}>Exportar a planilla (CSV)</button>
+        <button onClick={() => void withWorkouts(setPrinting)} className={`${secondary} w-full`}>Imprimir o guardar PDF</button>
       </div>
       <p role="status" className="mt-4">{message}</p>
       {printing && <PrintView workouts={printing} onClose={() => setPrinting(null)} />}

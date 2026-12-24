@@ -15,6 +15,7 @@ import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, followWarmups
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
+import { secondary } from '../../ui/button-styles'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
@@ -189,7 +190,6 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
     const usual = s.completedAt !== null && s.type === 'working' ? unusualFrom(s.weightKg, previousKg) : null
     return usual === null ? [] : [{ name: `Serie ${nthOf(sets, i) + 1}`, weightKg: s.weightKg!, usual }]
   })[0]
-  const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
   return (
     <>
@@ -321,8 +321,8 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
         ? <Continue nextUp={nextUp} onFinish={onFinish} />
         : (
           <Group title="Peso de las que faltan">
-            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
-            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
+            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={secondary}>− {formatKg(step)}</button>
+            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={secondary}>+ {formatKg(step)}</button>
           </Group>
         )}
       <Group title="Última serie hecha">
@@ -330,15 +330,15 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           disabled={lastDone === -1}
           aria-pressed={sets[lastDone]?.toFailure ?? false}
           onClick={() => change((s) => setFailure(s, lastDone, !s[lastDone]?.toFailure))}
-          className={`${button} col-span-2 flex items-center justify-center gap-3`}
+          className={`${secondary} col-span-2 flex items-center justify-center gap-3`}
         >
           {lastDone === -1 ? 'Llegué al fallo' : `${TYPE_LABEL[sets[lastDone]!.type]} ${nthOf(sets, lastDone) + 1}: llegué al fallo`}
           <Check on={sets[lastDone]?.toFailure ?? false} />
         </button>
       </Group>
       <Group title="Agregar serie">
-        {!isFinished && <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={button}>Aproximación</button>}
-        <button onClick={() => change((s) => addDrop(s, step))} className={`${button} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
+        {!isFinished && <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={secondary}>Aproximación</button>}
+        <button onClick={() => change((s) => addDrop(s, step))} className={`${secondary} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
       </Group>
     </>
   )

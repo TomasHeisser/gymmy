@@ -4,7 +4,7 @@ import { type BodyWeight, db, type Goal, type Profile } from '../../db/schema'
 import { type Adjustment, type CaloriePlan, caloriePlan, expectedRate, isAdult, suggestAdjustment, weeklyAverages, weightTrend } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { formatKg } from '../../ui/format'
-import { primaryButton, secondaryButton } from './controls'
+import { primary, secondary } from '../../ui/button-styles'
 import { formatChange, round } from './format'
 import { ProfileForm } from './ProfileForm'
 
@@ -29,7 +29,7 @@ export function CaloriesSection({ weights, profile, now }: Props) {
       {profile && !editing ? (
         <>
           <Calories weights={weights} profile={profile} now={now} />
-          <button onClick={() => setEditing(true)} className={`mt-3 w-full ${secondaryButton}`}>Editar perfil y objetivo</button>
+          <button onClick={() => setEditing(true)} className={`mt-3 w-full ${secondary}`}>Editar perfil y objetivo</button>
         </>
       ) : (
         <>
@@ -147,7 +147,7 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
           {(suggestion?.status === 'add' || suggestion?.status === 'reduce') && (
             <button
               onClick={() => void adjustCalories(db, suggestion.status === 'add' ? suggestion.kcal : -suggestion.kcal)}
-              className={`mt-3 w-full ${primaryButton}`}
+              className={`mt-3 w-full ${primary}`}
             >
               {suggestion.status === 'add' ? 'Sumar' : 'Restar'} {suggestion.kcal} kcal al objetivo
             </button>

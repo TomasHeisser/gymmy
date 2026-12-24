@@ -5,7 +5,8 @@ import { inRange } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { formatKg } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
-import { ConfirmDelete, DateField, primaryButton, secondaryButton } from './controls'
+import { primary, secondary } from '../../ui/button-styles'
+import { ConfirmDelete, DateField } from './controls'
 import { formatChange, formatLongDate, formatShortDate } from './format'
 
 const INFO: Record<MeasurementType, { name: string; min: number; max: number }> = {
@@ -97,8 +98,8 @@ function MeasurementForm({ measurement: { type, latest }, today, onClose }: Form
       </div>
       {error && <p role="alert">{error}</p>}
       <div className="flex gap-3">
-        {latest && <button onClick={() => setDeleting(true)} className={`flex-1 ${secondaryButton} text-peligro`}>Borrar última</button>}
-        <button onClick={() => void save()} className={`flex-1 ${primaryButton}`}>Guardar</button>
+        {latest && <button onClick={() => setDeleting(true)} className={`flex-1 ${secondary} text-peligro`}>Borrar última</button>}
+        <button onClick={() => void save()} className={`flex-1 ${primary}`}>Guardar</button>
       </div>
     </div>
   )

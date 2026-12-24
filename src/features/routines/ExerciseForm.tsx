@@ -11,7 +11,8 @@ import { Switch } from '../../ui/Switch'
 import { MUSCLES } from '../../ui/muscles'
 import { entries, EQUIPMENT } from './labels'
 import { ErrorText, Field, RestSelect, Select, TextInput, useAction } from './parts'
-import { button, input, primary } from './styles'
+import { primary, secondary } from '../../ui/button-styles'
+import { input } from './styles'
 
 interface Props {
   /** Sin ejercicio, crea uno. */
@@ -123,7 +124,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
           </ul>
           <ErrorText>{error}</ErrorText>
           <div className="mt-3 grid grid-cols-2 gap-3">
-            <button type="button" onClick={() => void update(exercise.id)} className={button}>Cambiar igual</button>
+            <button type="button" onClick={() => void update(exercise.id)} className={secondary}>Cambiar igual</button>
             <button type="button" onClick={() => void create()} className={primary}>Crear otro</button>
           </div>
         </div>

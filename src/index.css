@@ -39,8 +39,41 @@ body {
   overscroll-behavior-y: none;
 }
 
+a,
 button,
-input {
+input,
+label,
+summary {
   /* Evita el zoom por doble toque entre serie y serie. */
   touch-action: manipulation;
+}
+
+/* En `base`, para que cualquier clase de una pantalla pueda más. */
+@layer base {
+  a[href^='#'],
+  button,
+  summary,
+  label:has(input[type='checkbox'], input[type='radio'], input[type='file']) {
+    /* Mantener apretado no selecciona el texto ni abre el menú del enlace. */
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    transition: opacity 150ms ease-out;
+  }
+
+  /* Responde al apoyar el dedo, sin demora ni cambio de tamaño; al soltar, vuelve suave. */
+  a[href]:active,
+  button:active:not(:disabled),
+  summary:active,
+  label:has(input[type='checkbox'], input[type='radio'], input[type='file']):active {
+    opacity: 0.55;
+    transition-duration: 0s;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--color-acento);
+    outline-offset: 2px;
+  }
 }

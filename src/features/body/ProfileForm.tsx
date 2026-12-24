@@ -4,7 +4,8 @@ import type { ActivityLevel, Goal, Profile, Sex } from '../../db/schema'
 import { ageOn, inRange, LIMITS } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { NumberField } from '../../ui/NumberField'
-import { DateField, primaryButton, secondaryButton } from './controls'
+import { primary, secondary } from '../../ui/button-styles'
+import { DateField } from './controls'
 
 interface Option<T> {
   value: T
@@ -73,8 +74,8 @@ export function ProfileForm({ profile, now, onCancel, onSave }: Props) {
       <Options name="goal" legend="Objetivo de peso" options={GOALS} value={goal} onChange={setGoal} />
       {error && <p role="alert">{error}</p>}
       <div className="flex gap-3">
-        {onCancel && <button type="button" onClick={onCancel} className={`flex-1 ${secondaryButton}`}>Cancelar</button>}
-        <button type="submit" className={`flex-1 ${primaryButton}`}>Guardar perfil</button>
+        {onCancel && <button type="button" onClick={onCancel} className={`flex-1 ${secondary}`}>Cancelar</button>}
+        <button type="submit" className={`flex-1 ${primary}`}>Guardar perfil</button>
       </div>
     </form>
   )
