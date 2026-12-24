@@ -39,8 +39,8 @@ it('un día sin empezar no figura como faltante, aunque se haga otro antes', asy
   await finishSession(db, after(25))
   const week = await getWeek(db, after(48))
   expect(week?.days.map((d) => d.status)).toEqual(['trained', 'upcoming', 'upcoming', 'trained', 'next'])
-  expect(new Set(week?.pending.map((p) => p.dayName))).toEqual(new Set(['Lower', 'Empuje']))
-  expect(new Set(week?.upcoming.map((p) => p.dayName))).toEqual(new Set(['Upper', 'Pierna', 'Tirón']))
+  expect(new Set(week?.pending.map((p) => p.dayName))).toEqual(new Set(['Lower', 'Push']))
+  expect(new Set(week?.upcoming.map((p) => p.dayName))).toEqual(new Set(['Upper', 'Leg', 'Pull']))
   // Se puede hacer cuando se quiera, desde su pestaña.
   expect(await getToday(db, 'seed-day-2', after(48))).toMatchObject({ day: { name: 'Upper' }, review: null, current: null })
 })
@@ -69,7 +69,7 @@ it('se puede sacar un pendiente sumado por error', async () => {
 it('cambiar de día antes de empezar conserva el pendiente sumado', async () => {
   await addPending(db, ADDUCTOR, null, after(24))
   await changeSessionDay(db, 'seed-day-4', after(24))
-  expect(await getToday(db, null, after(24))).toMatchObject({ day: { name: 'Empuje' }, recovered: [{ id: ADDUCTOR }] })
+  expect(await getToday(db, null, after(24))).toMatchObject({ day: { name: 'Push' }, recovered: [{ id: ADDUCTOR }] })
 })
 
 it('no cambia de día con series hechas', async () => {

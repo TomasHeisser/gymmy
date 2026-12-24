@@ -111,7 +111,7 @@ describe('días y ejercicios', () => {
     await updateDay(db, id, { name: 'Brazos y core', plannedWeekday: 7 })
     await moveDay(db, id, -1)
     const days = (await getRoutine(db, SEED))!.days
-    expect(days.map((d) => d.name)).toEqual(['Lower', 'Upper', 'Pierna', 'Empuje', 'Brazos y core', 'Tirón'])
+    expect(days.map((d) => d.name)).toEqual(['Lower', 'Upper', 'Leg', 'Push', 'Brazos y core', 'Pull'])
     expect(days.map((d) => d.position)).toEqual([0, 1, 2, 3, 4, 5])
     expect(days[4]?.plannedWeekday).toBe(7)
     await expect(updateDay(db, id, { name: '', plannedWeekday: null })).rejects.toThrow('Falta el nombre')
@@ -211,7 +211,7 @@ describe('RN-12 y el plan de la semana', () => {
     await updatePlanned(db, HACK, { sets: 5, repsMin: 4, repsMax: 6, restSeconds: null, initialWeightKg: null }, nextWeek)
     await deleteDay(db, 'seed-day-2', nextWeek)
     const current = await plan('2026-12-28')
-    expect(current.plan.map((d) => d.dayName)).toEqual(['Lower', 'Pierna', 'Empuje', 'Tirón'])
+    expect(current.plan.map((d) => d.dayName)).toEqual(['Lower', 'Leg', 'Push', 'Pull'])
     expect(current.plan[0]?.exercises[0]).toEqual({ routineExerciseId: HACK, exerciseId: 'seed-ex-hack', sets: 5, repsMin: 4, repsMax: 6 })
     expect(current.isDeload).toBe(true)
     expect(JSON.stringify(await plan('2026-12-21'))).toBe(past)
