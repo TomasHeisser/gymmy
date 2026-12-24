@@ -57,7 +57,7 @@ export function RestAlertSwitch() {
 
   async function turnOn() {
     if (cloud.phase !== 'signed-in') {
-      setMessage('El aviso lo manda la nube: primero iniciá sesión en «Cuenta y datos», arriba a la derecha.')
+      setMessage('El aviso lo manda la nube: primero iniciá sesión, más abajo en esta pantalla.')
       return
     }
     if (!(await askPermission())) {

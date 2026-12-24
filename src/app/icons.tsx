@@ -12,5 +12,5 @@ export const ICONS = {
   calendar: icon(<><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M8.5 14.5l2 2 4-4" /></>),
   list: icon(<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01" />),
   chart: icon(<path d="M4 19.5h16M5 15l4.5-4.5 3.5 3L20 6.5M15.5 6.5H20V11" />),
-  account: icon(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="10" r="2.8" /><path d="M6.5 18.2c1-2.4 3-3.7 5.5-3.7s4.5 1.3 5.5 3.7" /></>),
+  settings: icon(<><path d="M4 7.5h8M17 7.5h3M4 16.5h3M12 16.5h8" /><circle cx="14.5" cy="7.5" r="2.5" /><circle cx="9.5" cy="16.5" r="2.5" /></>),
 }

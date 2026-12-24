@@ -53,14 +53,14 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-15 | Agregar series de aproximación y drops en el momento, aunque la rutina no los tenga | 1 |
 | RF-16 | Iniciar un timer de descanso al confirmar una serie e indicar qué sigue; un toque lleva ahí. No hay descanso si ya no queda nada por hacer hoy, contando lo que se dejó antes y lo recuperado. **Solo visual, sin sonido** (el aviso con la app cerrada es RF-24) | 1 |
 | RF-17 | Retomar la sesión y el timer si la app se cierra o se pasa a otra | 1 |
-| RF-18 | Opción para mantener la pantalla encendida | 1 |
+| RF-18 | Opción para mantener la pantalla encendida, en Ajustes | 1 |
 | RF-19 | Finalizar la sesión con un botón y registrar su duración. Al completar un ejercicio, su pantalla ofrece seguir con el que toca o, si no falta ninguno, finalizar | 1 |
 | RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
 | RF-53 | Marcar que una serie se hizo hasta el fallo. Es opcional: si la rutina lo planea, queda marcada al confirmarla (salvo en una descarga) y se puede sacar. Se ve la próxima vez, en el historial y en Progreso, y no cambia sugerencias ni métricas | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
-| RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app o con el teléfono bloqueado; con Gymmy a la vista alcanza el timer. En iPhone funciona sin internet; en Android, no. Se activa en cada dispositivo y se elige si suena y vibra; por defecto, no | 2 |
+| RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app o con el teléfono bloqueado; con Gymmy a la vista alcanza el timer. En iPhone funciona sin internet; en Android, no. Se activa en Ajustes, en cada dispositivo, y se elige si suena y vibra; por defecto, no | 2 |
 | RF-25 | Proponer una reducción durante la semana de descarga | 5 |
 | RF-26 | Reemplazar un ejercicio solo por hoy | 5 |
 | RF-27 | Ver en la lista del día el peso de cada ejercicio y si toca subirlo | 6 |

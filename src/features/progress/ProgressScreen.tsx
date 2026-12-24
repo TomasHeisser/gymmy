@@ -13,12 +13,13 @@ import { tab, tabRow } from '../../ui/tab-styles'
 import { BodyView } from '../body/BodyView'
 import { DataTable } from './DataTable'
 import { ExerciseList } from './ExerciseList'
-import { formatChange, formatDecimal, formatShortDate, formatWhole, plural, trackName } from './labels'
+import { formatChange, formatShortDate, formatWhole, plural, trackName } from './labels'
 import { MuscleSets } from './MuscleSets'
 import { RoutineComparison } from './RoutineComparison'
 import { WeeksChart } from './WeeksChart'
 
 const SHOWN_WEEKS = 12
+const SHOWN_STALLS = 3
 
 const VIEWS = { resumen: 'Resumen', musculos: 'Músculos', ejercicios: 'Ejercicios', cuerpo: 'Cuerpo' }
 type View = keyof typeof VIEWS
@@ -214,24 +215,28 @@ interface ListProps {
 }
 
 function Stalls({ tracks, today, gymNames }: ListProps) {
+  const [showAll, setShowAll] = useState(false)
   const stalled = tracks.filter((t) => isActive(t, today)).map((track) => ({ track, stall: findStall(track.points) }))
     .filter(({ stall }) => stall.isStalled).sort((a, b) => b.stall.workoutsSinceBest - a.stall.workoutsSinceBest)
   if (stalled.length === 0) return null
   return (
     <Section title="Estancados">
       <ul className="border-t border-linea">
-        {stalled.map(({ track, stall }) => (
+        {(showAll ? stalled : stalled.slice(0, SHOWN_STALLS)).map(({ track, stall }) => (
           <li key={track.key}>
             <a href={paths.exerciseProgress(track.exercise.id)} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-2 active:bg-panel">
               <span>
                 <span className="block text-lg font-semibold leading-tight">{trackName(track, tracks, gymNames)}</span>
-                <span className="text-[0.9375rem] text-suave">{stall.workoutsSinceBest} entrenamientos sin superar {formatDecimal(stall.bestE1rm!)} kg de 1RM estimado</span>
+                <span className="text-[0.9375rem] text-suave">{stall.workoutsSinceBest} entrenamientos sin mejorar</span>
               </span>
               <span aria-hidden className="text-suave">›</span>
             </a>
           </li>
         ))}
       </ul>
+      {!showAll && stalled.length > SHOWN_STALLS && (
+        <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold text-acento">Ver los {stalled.length}</button>
+      )}
       <p className="mt-2 text-[0.9375rem] text-suave">Si hace poco subiste el peso y estás recuperando reps, es esperable.</p>
     </Section>
   )

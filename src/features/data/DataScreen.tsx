@@ -5,6 +5,8 @@ import { paths } from '../../app/route'
 import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
+import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
+import { RestAlertSwitch } from '../rest/RestAlert'
 import { isCloudConfigured } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
@@ -59,7 +61,12 @@ export function DataScreen() {
   return (
     <>
       <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
-      <Title className="mb-4">Cuenta y datos</Title>
+      <Title className="mb-4">Ajustes</Title>
+      <section className="mb-8">
+        <h2 className="mb-2 text-xl font-bold">Al entrenar</h2>
+        <KeepScreenOnSwitch />
+        <RestAlertSwitch />
+      </section>
       <AccountSection />
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>

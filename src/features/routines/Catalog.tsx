@@ -117,6 +117,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
         onChange={(e) => setQuery(e.target.value)}
         className={`${input} h-12`}
       />
+      <button onClick={() => setCreating(true)} className={`${button} mt-3 w-full`}>Crear ejercicio</button>
       <MuscleFilter value={group} onChange={setGroup} />
       {found.length === 0 && <p role="status" className="text-suave">No hay ejercicios que coincidan.</p>}
       <ul className="border-t border-linea">
@@ -135,8 +136,6 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
           </li>
         ))}
       </ul>
-      {/* Al final: se llega acá después de buscar y no encontrarlo. */}
-      <button onClick={() => setCreating(true)} className={`${button} mt-4 w-full`}>Crear ejercicio</button>
     </>
   )
 }
