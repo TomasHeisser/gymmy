@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findNextUp } from './next-up'
+import { countMissing, findNextUp } from './next-up'
 
 const exercise = (id: string, done = 0, more: { doneOn?: string; supersetId?: string } = {}) =>
   ({ id, sets: 3, done, doneOn: null, supersetId: null, ...more })
@@ -27,5 +27,12 @@ describe('findNextUp', () => {
   it('no propone nada si está todo hecho', () => {
     expect(findNextUp([exercise('a', 3)])).toBeNull()
     expect(findNextUp([])).toBeNull()
+  })
+})
+
+describe('countMissing', () => {
+  it('separa lo que quedó por la mitad de lo que no se empezó', () => {
+    const list = [exercise('a', 3), exercise('b', 1), exercise('c'), exercise('d'), exercise('e', 0, { doneOn: '2026-12-21' })]
+    expect(countMissing(list)).toEqual({ started: 1, untouched: 2 })
   })
 })
