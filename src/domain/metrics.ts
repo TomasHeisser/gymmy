@@ -125,18 +125,25 @@ export function setVolume(exercise: LoadTraits, set: SetValues, bodyWeightKg: nu
 
 export type WorkoutStatus = 'normal' | 'bad_day' | 'deload'
 
+/** `toFailure` solo se muestra: ningún cálculo la usa (RF-53). */
+export interface LiftedSet {
+  weightKg: number
+  reps: number
+  toFailure?: boolean
+}
+
 export interface TrackPoint {
   workoutId: string
   date: string
   weekStart: string
   status: WorkoutStatus
   /** Mejor serie efectiva: la de mayor 1RM estimado. */
-  best: { weightKg: number; reps: number } | null
+  best: LiftedSet | null
   /** `null` si no hubo series efectivas o falta el peso corporal. */
   e1rm: number | null
   volumeKg: number
   isPartial: boolean
-  working: { weightKg: number; reps: number }[]
+  working: LiftedSet[]
 }
 
 /** Historial comparable de un ejercicio: separado por gimnasio si el equipo lo exige (RN-02). */
@@ -176,8 +183,8 @@ export function buildTracks({ exercises, workouts, bodyWeights }: MetricsInput):
 }
 
 function toPoint(workout: DoneWorkout, exercise: MetricExercise, sets: Counted[], bodyWeightKg: number | null): TrackPoint {
-  const working = sets.filter((s) => s.type === 'working').map(({ weightKg, reps }) => ({ weightKg, reps }))
-  const estimate = (s: { weightKg: number; reps: number }) => {
+  const working = sets.filter((s) => s.type === 'working').map(({ weightKg, reps, toFailure }): LiftedSet => ({ weightKg, reps, ...(toFailure && { toFailure }) }))
+  const estimate = (s: LiftedSet) => {
     const load = loadOf(exercise, s.weightKg, bodyWeightKg)
     return load === null || load <= 0 ? null : epley(load, s.reps)
   }
@@ -238,9 +245,7 @@ export function findTrend(points: TrackPoint[]): Trend {
 
 const percentChange = (from: number, to: number) => ((to - from) / from) * 100
 
-export interface PersonalRecord {
-  weightKg: number
-  reps: number
+export interface PersonalRecord extends LiftedSet {
   date: string
 }
 
@@ -257,8 +262,8 @@ export function findRecords(points: TrackPoint[]): PersonalRecords {
   let e1rm: PersonalRecords['e1rm'] = null
   for (const point of points) {
     if (point.status !== 'normal') continue
-    for (const { weightKg, reps } of point.working) {
-      if (reps > (byWeight.get(weightKg)?.reps ?? 0)) byWeight.set(weightKg, { weightKg, reps, date: point.date })
+    for (const lifted of point.working) {
+      if (lifted.reps > (byWeight.get(lifted.weightKg)?.reps ?? 0)) byWeight.set(lifted.weightKg, { ...lifted, date: point.date })
     }
     if (point.best && point.e1rm !== null && point.e1rm > (e1rm?.e1rm ?? 0)) e1rm = { ...point.best, e1rm: point.e1rm, date: point.date }
   }

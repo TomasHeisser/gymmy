@@ -50,6 +50,14 @@ describe('1RM estimado', () => {
     expect(track?.points[0]).toMatchObject({ best: { weightKg: 90, reps: 10 }, e1rm: 120 })
   })
 
+  it('el fallo acompaña a la mejor serie y a los récords, sin cambiar ningún número', () => {
+    const track = (toFailure?: boolean) => buildTracks(input([workout(0, 0, { bench: [set(90, 8), { ...set(90, 10), toFailure }] })]))[0]!.points
+    expect(track(true)[0]?.best).toEqual({ weightKg: 90, reps: 10, toFailure: true })
+    expect(findRecords(track(true)).weight).toMatchObject({ reps: 10, toFailure: true })
+    expect(findRecords(track(true)).e1rm).toMatchObject({ e1rm: 120, toFailure: true })
+    expect({ ...track(true)[0], best: null, working: [] }).toEqual({ ...track()[0], best: null, working: [] })
+  })
+
   it('ignora las series confirmadas que quedaron sin peso o sin reps', () => {
     expect(points([[100, 0]])).toEqual([])
     expect(buildTracks(input([workout(0, 0, { bench: [set(null, 8), set(80, null)] })]))).toEqual([])
