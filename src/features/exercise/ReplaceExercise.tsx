@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { alive, db, type Exercise } from '../../db/schema'
 import { swapPlanned } from '../../db/routines'
 import { type ExerciseState, replaceExercise } from '../../db/workouts'
@@ -21,11 +22,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
   const [search, setSearch] = useState('')
   const [group, setGroup] = useState<MuscleGroup | null>(null)
   const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
-  // Se abre desde el final de la pantalla.
-  // Con llaves: en navegadores nuevos scrollTo devuelve una promesa, y React la tomaría como función de limpieza.
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [])
+  useScrollToTop()
   if (!catalog) return null
 
   const original = state.replaced ?? state.exercise

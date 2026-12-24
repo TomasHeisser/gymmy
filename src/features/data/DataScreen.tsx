@@ -2,6 +2,7 @@ import { type ChangeEvent, useState } from 'react'
 import { exportBackup, FileError, type GymmyFile, importInitialWeights, parseFile, restoreBackup } from '../../db/backup'
 import { db } from '../../db/schema'
 import { paths } from '../../app/route'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
 import { isCloudConfigured } from '../../sync/start'
@@ -11,6 +12,7 @@ import { saveFile } from '../../ui/save-file'
 import { Title } from '../../ui/Title'
 
 export function DataScreen() {
+  useScrollToTop()
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<Extract<GymmyFile, { type: 'backup' }> | null>(null)
   const cloud = useCloudStatus()

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { type FormEvent, useState } from 'react'
 import { paths } from '../../app/route'
+import { useScrollToTop } from '../../app/use-scroll-to-top'
 import {
   addDoneSet, correctSet, deleteWorkout, getWorkout, type PastSet, type PastWorkout, type PastWorkoutExercise,
   removeExercise, removeSet, reschedule, type ScheduleError, setPastBadDay, setPastFailure,
@@ -29,6 +30,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   // `null` distingue "no existe" de "todavía cargando".
   const workout = useLiveQuery(async () => (await getWorkout(db, id)) ?? null, [id])
   const [isDeleting, setIsDeleting] = useState(false)
+  useScrollToTop()
   if (workout === undefined) return null
 
   const history = workout ? paths.historyDay(workout.date) : paths.history
@@ -205,7 +207,8 @@ function SetRow({ set, label, exerciseName, isAssisted, onRemove }: { set: PastS
             className="min-h-12 text-left leading-tight text-suave"
           >
             {label}
-            <span className={`block text-[0.9375rem] ${set.toFailure ? 'font-semibold text-acento' : ''}`}>{set.toFailure ? '✓ Al fallo' : 'Al fallo'}</span>
+            {/* Con borde y otro texto: «Al fallo» a secas parecía un dato de la serie. */}
+            <span className={`mt-1 block w-fit whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[0.875rem] ${set.toFailure ? 'border-acento bg-acento font-semibold text-sobre-acento' : 'border-linea'}`}>{set.toFailure ? 'Al fallo' : 'Marcar fallo'}</span>
           </button>
         )}
         {/* Al vaciar un campo no se guarda nada: al salir vuelve el valor anterior. */}
