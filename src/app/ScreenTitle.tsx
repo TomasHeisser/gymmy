@@ -3,14 +3,14 @@ import { ICONS } from './icons'
 import { paths } from './route'
 import { Title } from '../ui/Title'
 
-/** Título de las cuatro pestañas, con la entrada a la cuenta y los datos. */
+/** Título de las cuatro pestañas, con la entrada a los ajustes. */
 export function ScreenTitle({ children }: { children: string }) {
   const hasProblem = needsAttention(useCloudStatus())
   return (
     <div className="flex items-start justify-between gap-3">
       <Title>{children}</Title>
-      <a href={paths.data} aria-label={hasProblem ? 'Cuenta y datos: hay algo para revisar' : 'Cuenta y datos'} className="relative -mr-2 grid size-11 shrink-0 place-items-center text-suave">
-        {ICONS.account}
+      <a href={paths.data} aria-label={hasProblem ? 'Ajustes: hay algo para revisar' : 'Ajustes'} className="relative -mr-2 grid size-11 shrink-0 place-items-center text-suave">
+        {ICONS.settings}
         {hasProblem && <span aria-hidden className="absolute right-2 top-2 size-2.5 rounded-full bg-acento" />}
       </a>
     </div>

@@ -31,7 +31,7 @@ insert into private.allowed_emails (email) values ('vos@gmail.com');
 
 El primero que cargues es quien administra, así que empezá por el tuyo y **recién después** ejecutá `supabase/migrations/20261224100000_invitar_personas.sql`. Para comprobarlo: `select email from private.allowed_emails where is_admin;`.
 
-A los demás los invitás desde la app, en **Cuenta y datos → Personas**. Quitar a alguien rige al instante y no borra sus datos. Estos mails no van en el repositorio.
+A los demás los invitás desde la app, en **Ajustes → Personas**. Quitar a alguien rige al instante y no borra sus datos. Estos mails no van en el repositorio.
 
 ## 3. Configurar Google
 1. En Supabase, **Authentication → Providers → Google**, copiá la **Callback URL** (`https://….supabase.co/auth/v1/callback`).
