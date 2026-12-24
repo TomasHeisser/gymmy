@@ -2,7 +2,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { getStreak } from '../../db/metrics'
 import { db } from '../../db/schema'
-import { getWeek } from '../../db/week'
 import { setPaused } from '../../db/workouts'
 import { parseLocalDate, weekStart } from '../../domain/week'
 import { formatDays, formatWeek } from '../../ui/format'
@@ -12,14 +11,13 @@ import { Switch } from '../../ui/Switch'
 export function WeekCard() {
   const data = useLiveQuery(async () => {
     const now = new Date()
-    const [week, streak] = await Promise.all([getWeek(db, now), getStreak(db, now)])
-    return { days: week?.days ?? [], streak, monday: weekStart(now) }
+    return { streak: await getStreak(db, now), monday: weekStart(now) }
   }, [])
   // Para poder deshacerlo: al pausarla, deja de ser la que cortó la racha.
   const [justPaused, setJustPaused] = useState<string | null>(null)
   if (!data?.streak) return null
-  const { days, monday, streak } = data
-  const done = days.filter((d) => d.status === 'trained' || d.status === 'recovered').length
+  const { monday, streak } = data
+  const { week } = streak
 
   function pausePast(week: string, isPaused: boolean) {
     setJustPaused(isPaused ? week : null)
@@ -29,11 +27,11 @@ export function WeekCard() {
   return (
     <section aria-label="Esta semana" className="mx-auto mb-6 max-w-xl">
       <p className="mb-2 flex justify-between gap-3 font-semibold">
-        <span>{done} de {days.length} días esta semana</span>
+        <span>{week && `${week.done} de ${week.planned} días esta semana`}</span>
         <span className={streak.days > 0 ? 'text-acento' : 'text-suave'}>Racha: {formatDays(streak.days)}</span>
       </p>
       <div aria-hidden className="flex gap-1.5">
-        {days.map((d, i) => <span key={d.id} className={`h-2 grow ${i < done ? 'bg-acento' : 'bg-linea'}`} />)}
+        {week && Array.from({ length: week.planned }, (_, i) => <span key={i} className={`h-2 grow ${i < week.done ? 'bg-acento' : 'bg-linea'}`} />)}
       </div>
       {!streak.isPaused && (
         <p className="mt-2 text-suave">

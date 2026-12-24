@@ -26,6 +26,15 @@ it('sin entrenamientos devuelve un historial vacío y el plan vigente', async ()
   expect(data.currentPlan).toHaveLength(5)
 })
 
+it('el día de hoy cuenta desde la primera serie, igual que para la racha', async () => {
+  await train(HACK, monday, 50, 0)
+  expect(await getStreak(db, monday)).toBeNull()
+  await train(HACK, monday, 50, 1)
+  expect(await getStreak(db, monday)).toMatchObject({ days: 1, week: { done: 1, planned: 5 }, missing: 3 })
+  await finishSession(db, after(1))
+  expect(await getStreak(db, after(1))).toMatchObject({ days: 1, week: { done: 1, planned: 5 }, missing: 3 })
+})
+
 it('trae solo series confirmadas y descarta los ejercicios sin ninguna', async () => {
   await train(HACK, monday, 50, 2)
   await train('seed-day-1-rdl', monday, 60, 0)

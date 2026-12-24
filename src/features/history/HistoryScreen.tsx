@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
-import { getGaps, getWorkouts } from '../../db/history'
+import { getGaps, getOngoingDate, getWorkouts } from '../../db/history'
 import { db } from '../../db/schema'
 import { localDate, parseLocalDate } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
@@ -18,7 +18,7 @@ const scrollToDay = (date: string) => document.getElementById(cardId(date))?.scr
 export function HistoryScreen({ view }: { view?: string }) {
   const data = useLiveQuery(async () => {
     const all = await getWorkouts(db)
-    return { workouts: all, gaps: await getGaps(db, all) }
+    return { workouts: all, gaps: await getGaps(db, all), ongoing: await getOngoingDate(db) }
   }, [])
   const workouts = data?.workouts
   const today = localDate(new Date())
@@ -51,7 +51,7 @@ export function HistoryScreen({ view }: { view?: string }) {
     <div className="lg:-mx-48">
       <div className="mb-4"><ScreenTitle>Historial</ScreenTitle></div>
       <WeekCard />
-      <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} workouts={shown} selected={day} onChange={setMonth} onPick={pick} />
+      <Calendar month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} ongoing={data.ongoing} workouts={shown} selected={day} onChange={setMonth} onPick={pick} />
       <section className="mx-auto mb-6 max-w-xl">
         {isMissing ? <AddPast key={day} date={day} /> : <p className="text-suave">¿Te faltó cargar un día? Tocalo en el calendario.</p>}
       </section>
