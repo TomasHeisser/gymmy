@@ -16,7 +16,7 @@ import { Title } from '../../ui/Title'
 export function Catalog() {
   return (
     <>
-      <BackLink href={paths.routines}>Rutina</BackLink>
+      <BackLink href={paths.routines}>Rutinas</BackLink>
       <ExercisePicker
         title="Ejercicios"
         onPick={(id) => { window.location.hash = links.catalogExercise(id) }}
