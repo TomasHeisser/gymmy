@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, type ReactNode, Suspense, useState } from 'react'
+import { lazy, type ReactNode, Suspense, useRef, useState } from 'react'
 import { paths, PLAN } from '../../app/route'
 import { useScrollToTop } from '../../app/use-scroll-to-top'
 import { setCompleted } from '../../db/complete-set'
@@ -10,8 +10,8 @@ import {
   type SetState, type Superset,
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
-import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
+import { improvement, pendingRaise, unusualFrom } from '../../domain/progression'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights, type Tap } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -163,7 +163,14 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
   const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
   const [choseAssisted, setChoseAssisted] = useState(() => hasAssistance(sets))
-  const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, (s) => followWarmups(s, edit(s), step))
+  const lastTap = useRef<Tap | null>(null)
+  /** El drop o la aproximación que se quitó recién. Cualquier otro cambio lo olvida: su lugar ya no sería el mismo. */
+  const [removed, setRemoved] = useState<{ set: SetState; index: number; name: string } | null>(null)
+  const save = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, (s) => followWarmups(s, edit(s), step))
+  function change(edit: (sets: SetState[]) => SetState[]) {
+    setRemoved(null)
+    save(edit)
+  }
 
   // En una descarga no tiene sentido proponer subir.
   const suggestion = isDeload ? null : pendingRaise(sets, prefill.previous, planned, step)
@@ -177,6 +184,11 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
   const canShift = open.some((s) => s.weightKg !== null)
   // En una superserie a medias, el paso siguiente ya lo da su propio botón.
   const isFinished = current === -1 && lastDone !== -1 && !superset?.turnId
+  const previousKg = prefill.previous.filter((s) => s.type === 'working').map((s) => s.weightKg)
+  const unusual = sets.flatMap((s, i) => {
+    const usual = s.completedAt !== null && s.type === 'working' ? unusualFrom(s.weightKg, previousKg) : null
+    return usual === null ? [] : [{ name: `Serie ${nthOf(sets, i) + 1}`, weightKg: s.weightKg!, usual }]
+  })[0]
   const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
   return (
@@ -227,7 +239,8 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           const aimsToFail = !done && !isDeload && (set.toFailure ?? isFailurePlanned(sets, i, planned.failureGoal))
           const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
           const look = isCurrent ? 'current' : 'set'
-          const better = done && set.type === 'working' ? improvement(last, set) : null
+          // Un peso que parece mal escrito no se festeja como mejora.
+          const better = done && set.type === 'working' && unusualFrom(set.weightKg, previousKg) === null ? improvement(last, set) : null
           const result = [
             better && ('kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`),
             done && set.toFailure && 'fallo',
@@ -243,7 +256,14 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
               <span aria-hidden className={`font-titulo text-[1.375rem] font-semibold ${soft}`}>{set.type === 'working' && nth + 1}</span>
               <div className={`min-w-0 text-[0.9375rem] leading-tight ${soft}`}>
                 {set.type !== 'working' && (
-                  <button onClick={() => change((s) => s.toSpliced(i, 1))} aria-label={`Quitar ${name}`} className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}>
+                  <button
+                    onClick={() => {
+                      save((s) => s.toSpliced(i, 1))
+                      setRemoved({ set, index: i, name })
+                    }}
+                    aria-label={`Quitar ${name}`}
+                    className={`-my-1 block min-h-11 text-left font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}
+                  >
                     {set.type === 'drop' ? 'Drop' : 'Aprox.'} <span className={soft}>✕</span>
                   </button>
                 )}
@@ -261,6 +281,10 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                 aria-pressed={done}
                 onClick={(e) => {
                   if (done || canConfirm(set)) {
+                    const tap = { index: i, at: e.timeStamp }
+                    if (isRepeatedTap(lastTap.current, tap)) return
+                    lastTap.current = tap
+                    setRemoved(null)
                     if (!done && getMode() !== 'off') stayAwake()
                     return void setCompleted(db, planned.id, i, !done)
                   }
@@ -276,6 +300,20 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           )
         })}
       </ol>
+      {/* Siempre presente: un lector de pantalla solo anuncia lo que cambia adentro. */}
+      <div role="status">
+        {unusual && (
+          <p className="mt-3 rounded-xl bg-panel px-4 py-3">
+            {unusual.name}: <strong className="font-semibold">{formatKg(unusual.weightKg)} kg</strong>. La última vez fueron {formatKg(unusual.usual)}. Si es un error, tocá el número y corregilo.
+          </p>
+        )}
+        {removed && (
+          <p className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2">
+            <span>Quitaste {removed.name}</span>
+            <button onClick={() => change((s) => s.toSpliced(removed.index, 0, removed.set))} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Deshacer</button>
+          </p>
+        )}
+      </div>
       {superset && <SupersetNav superset={superset} currentId={planned.id} />}
       {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: escribí el peso, corregí las reps y tocá el círculo. Las demás series se completan solas.</p>}
 
