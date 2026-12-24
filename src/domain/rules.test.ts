@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { autoClose } from './auto-close'
-import { improvement, pendingRaise, suggestWeight } from './progression'
+import { improvement, pendingRaise, suggestWeight, unusualFrom } from './progression'
 import type { SetValues } from './types'
 import { localDate, monthDays, nextDay, pendingExercises, weekStart } from './week'
 
@@ -98,4 +98,27 @@ it('la grilla del mes empieza en lunes', () => {
   expect(monthDays('2026-12').slice(0, 2)).toEqual([null, '2026-12-01'])
   expect(monthDays('2026-12').at(-1)).toBe('2026-12-31')
   expect(monthDays('2027-02')).toHaveLength(28)
+})
+
+describe('peso que parece mal escrito', () => {
+  it('avisa con una coma o un número de menos', () => {
+    expect(unusualFrom(1155, [115, 115, 112.5])).toBe(115)
+    expect(unusualFrom(11, [115, 115])).toBe(115)
+  })
+
+  it('no molesta con cambios posibles', () => {
+    expect(unusualFrom(140, [115, 115])).toBeNull()
+    // En mancuernas chicas, el doble es un escalón normal.
+    expect(unusualFrom(7.5, [2.5])).toBeNull()
+    // Pirámide: se compara con la serie más parecida.
+    expect(unusualFrom(60, [20, 40, 60])).toBeNull()
+  })
+
+  it('sin algo comparable no dice nada', () => {
+    expect(unusualFrom(1155, [])).toBeNull()
+    expect(unusualFrom(1155, [null, 0])).toBeNull()
+    expect(unusualFrom(20, [-20])).toBeNull()
+  })
+
+  it('compara la ayuda con la ayuda', () => expect(unusualFrom(-200, [-20])).toBe(-20))
 })

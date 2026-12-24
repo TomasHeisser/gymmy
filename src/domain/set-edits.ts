@@ -9,6 +9,17 @@ const isOpenWorking = (s: EditableSet) => s.type === 'working' && s.completedAt 
 
 export const canConfirm = (s: SetValues) => s.weightKg !== null && s.reps !== null && s.reps > 0
 
+/** Dos toques seguidos en el mismo círculo son uno: el segundo no puede deshacer al primero. */
+const REPEATED_TAP_MS = 500
+
+export interface Tap {
+  index: number
+  at: number
+}
+
+export const isRepeatedTap = (last: Tap | null, tap: Tap): boolean =>
+  last !== null && last.index === tap.index && tap.at - last.at < REPEATED_TAP_MS
+
 /** Hora de la primera serie ya hecha después de esta. Si hay una, volver a confirmar esta es corregirla. */
 export const laterDoneAt = (sets: Pick<EditableSet, 'completedAt'>[], index: number): string | null =>
   sets.slice(index + 1).find((s) => s.completedAt !== null)?.completedAt ?? null

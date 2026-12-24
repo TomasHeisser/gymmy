@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, followWarmups, hasAssistance, isFailurePlanned, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -150,4 +150,13 @@ it('la serie planeada al fallo queda marcada solo al confirmarla y si no se dijo
   expect(mark(set(60, 10, AT))).toBe(true)
   expect(mark(set(60, 10))).toBeUndefined()
   expect(mark({ ...set(60, 10, AT), toFailure: false })).toBe(false)
+})
+
+it('un segundo toque enseguida en el mismo círculo no cuenta', () => {
+  const first = { index: 1, at: 1000 }
+  expect(isRepeatedTap(null, first)).toBe(false)
+  expect(isRepeatedTap(first, { index: 1, at: 1200 })).toBe(true)
+  // Otra serie, o el mismo círculo un rato después, para corregir.
+  expect(isRepeatedTap(first, { index: 2, at: 1200 })).toBe(false)
+  expect(isRepeatedTap(first, { index: 1, at: 1600 })).toBe(false)
 })
