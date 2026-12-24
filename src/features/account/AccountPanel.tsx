@@ -6,11 +6,9 @@ import { loadCloud, startCloud } from '../../sync/start'
 import { getMeta, SyncDb } from '../../sync/state'
 import { useCloudStatus } from '../../sync/status'
 import { describeSync, formatPending } from './describe'
+import { danger, primary, secondary } from '../../ui/button-styles'
 
 const device = { db, state: new SyncDb() }
-const primary = 'min-h-12 rounded-xl bg-acento px-4 font-semibold text-sobre-acento disabled:opacity-60'
-const danger = 'min-h-12 rounded-xl bg-peligro px-4 font-semibold text-fondo disabled:opacity-60'
-const secondary = 'min-h-12 rounded-xl border border-linea px-4 font-semibold disabled:opacity-60'
 
 type Cloud = Awaited<ReturnType<typeof loadCloud>>
 

@@ -12,6 +12,7 @@ import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
 import { saveFile } from '../../ui/save-file'
 import { Title } from '../../ui/Title'
+import { primary, secondary } from '../../ui/button-styles'
 
 export function DataScreen() {
   useScrollToTop()
@@ -71,8 +72,8 @@ export function DataScreen() {
       <h2 className="mb-2 text-xl font-bold">Backup</h2>
       <p className="mb-5 text-suave">{isCloudConfigured ? 'Aunque uses la nube, exportá un backup cada tanto.' : 'Por ahora todo se guarda solo en este dispositivo. Si borrás la app, se pierde: exportá un backup cada tanto.'}</p>
 
-      <button onClick={() => void save()} className="h-12 w-full rounded-xl border border-linea font-semibold active:bg-panel">Exportar backup</button>
-      <label className="mt-3 grid h-12 w-full cursor-pointer place-items-center rounded-xl border border-linea font-semibold active:bg-panel focus-within:border-acento">
+      <button onClick={() => void save()} className={`${secondary} w-full`}>Exportar backup</button>
+      <label className={`${secondary} mt-3 grid w-full cursor-pointer place-items-center focus-within:border-acento`}>
         Importar archivo
         <input type="file" accept=".json,application/json" onChange={(e) => void open(e)} className="sr-only" />
       </label>
@@ -84,8 +85,8 @@ export function DataScreen() {
             {signedIn && ' Si la nube tiene algo más nuevo, después vas a poder elegir qué conservar.'}
           </p>
           <div className="grid grid-cols-2 gap-3">
-            <button onClick={() => setPending(null)} className="h-12 rounded-xl border border-linea font-semibold">Cancelar</button>
-            <button onClick={() => void restore()} className="h-12 rounded-xl bg-acento font-semibold text-sobre-acento">Reemplazar</button>
+            <button onClick={() => setPending(null)} className={secondary}>Cancelar</button>
+            <button onClick={() => void restore()} className={primary}>Reemplazar</button>
           </div>
         </div>
       )}

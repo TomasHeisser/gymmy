@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { db } from '../../db/schema'
 import { type AddableExercise, addPending, getWeek } from '../../db/week'
 import { formatPlan } from '../../ui/format'
+import { secondary } from '../../ui/button-styles'
 
 /** Si un día quedó casi sin hacer, la lista completa taparía lo que toca hoy. */
 const SHOWN = 3
@@ -60,7 +61,7 @@ function AddList({ exercises, dayId }: { exercises: AddableExercise[]; dayId: st
           <button
             onClick={() => void addPending(db, e.id, dayId)}
             aria-label={`Sumar a hoy: ${e.name}`}
-            className="h-11 shrink-0 rounded-xl border border-linea px-3 font-semibold"
+            className={`${secondary} shrink-0`}
           >
             Sumar a hoy
           </button>

@@ -5,7 +5,8 @@ import { inRange, LIMITS, weeklyAverages, weightTrend } from '../../domain/nutri
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatDay, formatKg, formatWeek } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
-import { ConfirmDelete, DateField, primaryButton, secondaryButton } from './controls'
+import { primary, secondary } from '../../ui/button-styles'
+import { ConfirmDelete, DateField } from './controls'
 import { formatChange, formatLongDate, round } from './format'
 import { WeightChart } from './WeightChart'
 
@@ -24,7 +25,7 @@ export function WeightSection({ weights, now }: { weights: BodyWeight[]; now: Da
         <WeightForm key={selected} weights={weights} date={selected} isToday={selected === today} />
         <div className="grid grid-cols-[1fr_auto] items-end gap-3">
           <DateField label="Fecha" value={selected} max={today} onChange={(d) => setDate(d === today ? null : d)} />
-          {selected !== today && <button onClick={() => setDate(null)} className={secondaryButton}>Hoy</button>}
+          {selected !== today && <button onClick={() => setDate(null)} className={secondary}>Hoy</button>}
         </div>
       </div>
       {weights.length > 0 && (
@@ -78,7 +79,7 @@ function WeightForm({ weights, date, isToday }: FormProps) {
   }
 
   const step = (amount: number) => change(Math.max(0, round((value ?? 0) + amount, 1)))
-  const stepButton = 'h-12 rounded-xl border border-linea text-2xl font-semibold disabled:opacity-40'
+  const stepButton = 'h-12 rounded-xl border border-linea text-2xl font-semibold disabled:opacity-50'
 
   return (
     <>
@@ -89,7 +90,7 @@ function WeightForm({ weights, date, isToday }: FormProps) {
         <NumberField label="Peso en kilos" value={value} onChange={change} />
         <button aria-label="Subir 100 gramos" disabled={value === null} onClick={() => step(0.1)} className={stepButton}>+</button>
       </div>
-      <button onClick={() => void save()} className={`mt-3 w-full ${primaryButton}`}>{saved === undefined ? 'Guardar' : 'Corregir'}</button>
+      <button onClick={() => void save()} className={`mt-3 w-full ${primary}`}>{saved === undefined ? 'Guardar' : 'Corregir'}</button>
       <p role="status" className="mt-2 min-h-6">{message}</p>
     </>
   )

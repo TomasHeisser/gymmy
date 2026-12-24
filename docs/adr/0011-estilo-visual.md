@@ -21,6 +21,7 @@ Se compararon siete maquetas con las mismas pantallas y los mismos datos.
 - **Barlow Condensed** para títulos y números; **Barlow** para el resto.
 - **Líneas en vez de tarjetas** en las listas. El fondo de panel queda para formularios y avisos.
 - **Nada cambia de lugar al marcar una serie:** todos los renglones miden lo mismo.
+- **Al tocar algo, se atenúa enseguida** (agregado el 2026-12-24): una sola regla para botones y enlaces, sin cambiar de tamaño. Los estilos de los botones viven en `src/ui/button-styles.ts`.
 - Los valores viven en `src/index.css`; las pantallas no escriben colores a mano.
 
 ## Consecuencias

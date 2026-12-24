@@ -12,7 +12,7 @@ import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { ActiveBadge, BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
-import { button, dangerOutline, primary } from './styles'
+import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { Title } from '../../ui/Title'
 
@@ -172,8 +172,8 @@ function GymEditor({ routineId, gymId, gyms }: { routineId: string; gymId: strin
       </Field>
       <ErrorText>{error}</ErrorText>
       <div className="mt-3 grid grid-cols-2 gap-3">
-        <button onClick={() => setNaming('rename')} className={button}>Renombrar</button>
-        <button onClick={() => setNaming('new')} className={button}>Crear otro</button>
+        <button onClick={() => setNaming('rename')} className={secondary}>Renombrar</button>
+        <button onClick={() => setNaming('new')} className={secondary}>Crear otro</button>
       </div>
     </div>
   )

@@ -11,7 +11,8 @@ import { isInGroup, type MuscleGroup, MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links } from './nav'
 import { BackLink, Confirm, ErrorText, useAction } from './parts'
-import { button, dangerOutline, input } from './styles'
+import { dangerOutline, secondary } from '../../ui/button-styles'
+import { input } from './styles'
 import { Title } from '../../ui/Title'
 
 export function Catalog() {
@@ -99,7 +100,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
             onCreated(id)
           }}
         />
-        <button onClick={() => setCreating(false)} className={`${button} mt-3 w-full`}>Cancelar</button>
+        <button onClick={() => setCreating(false)} className={`${secondary} mt-3 w-full`}>Cancelar</button>
       </>
     )
   }
@@ -117,7 +118,7 @@ export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
         onChange={(e) => setQuery(e.target.value)}
         className={`${input} h-12`}
       />
-      <button onClick={() => setCreating(true)} className={`${button} mt-3 w-full`}>Crear ejercicio</button>
+      <button onClick={() => setCreating(true)} className={`${secondary} mt-3 w-full`}>Crear ejercicio</button>
       <MuscleFilter value={group} onChange={setGroup} />
       {found.length === 0 && <p role="status" className="text-suave">No hay ejercicios que coincidan.</p>}
       <ul className="border-t border-linea">

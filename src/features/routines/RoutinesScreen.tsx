@@ -7,7 +7,7 @@ import { db } from '../../db/schema'
 import { Catalog, EditExercise } from './Catalog'
 import { CATALOG, links, useSubpath } from './nav'
 import { ActiveBadge, ErrorText, NameForm, useAction } from './parts'
-import { button, primary } from './styles'
+import { primary, secondary } from '../../ui/button-styles'
 
 export function RoutinesScreen() {
   const [section, exerciseId] = useSubpath(1)
@@ -62,9 +62,9 @@ function RoutineCard({ routine: r }: { routine: RoutineSummary }) {
       </a>
       <div className="mt-2 flex gap-2">
         {!r.isActive && (
-          <button aria-label={`Activar ${r.name}`} onClick={() => void run(() => activateRoutine(db, r.id))} className={`${button} flex-1`}>Activar</button>
+          <button aria-label={`Activar ${r.name}`} onClick={() => void run(() => activateRoutine(db, r.id))} className={`${secondary} flex-1`}>Activar</button>
         )}
-        <button aria-label={`Duplicar ${r.name}`} onClick={() => void run(() => duplicateRoutine(db, r.id))} className={`${button} flex-1`}>Duplicar</button>
+        <button aria-label={`Duplicar ${r.name}`} onClick={() => void run(() => duplicateRoutine(db, r.id))} className={`${secondary} flex-1`}>Duplicar</button>
       </div>
       <ErrorText>{error}</ErrorText>
     </li>

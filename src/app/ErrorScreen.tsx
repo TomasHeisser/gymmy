@@ -2,6 +2,7 @@ import { Component, type ReactNode } from 'react'
 import { paths } from './route'
 import { isReloading } from './update'
 import { Title } from '../ui/Title'
+import { primary } from '../ui/button-styles'
 
 /** Sin esto, un error al dibujar deja la pantalla vacía. React solo permite atraparlos con una clase. */
 export class ErrorScreen extends Component<{ children: ReactNode }, { error: unknown }> {
@@ -24,7 +25,7 @@ export class ErrorScreen extends Component<{ children: ReactNode }, { error: unk
             window.location.hash = paths.today
             window.location.reload()
           }}
-          className="h-12 w-full rounded-xl bg-acento font-semibold text-sobre-acento"
+          className={`${primary} w-full`}
         >
           Volver a Hoy
         </button>
