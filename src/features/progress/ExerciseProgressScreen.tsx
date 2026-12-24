@@ -4,10 +4,10 @@ import { paths } from '../../app/route'
 import { loadExerciseMetrics } from '../../db/metrics'
 import { db } from '../../db/schema'
 import {
-  addDays, buildTracks, findRecords, findStall, findTrend, type MetricExercise, RELIABLE_REPS, type Track, type TrackPoint, type WorkoutStatus,
+  addDays, buildTracks, findRecords, findStall, findTrend, type MetricExercise, type LiftedSet, RELIABLE_REPS, type Track, type TrackPoint, type WorkoutStatus,
 } from '../../domain/metrics'
 import { localDate } from '../../domain/week'
-import { formatKg } from '../../ui/format'
+import { formatKg, formatReps } from '../../ui/format'
 import { Choices } from './Choices'
 import { DataTable } from './DataTable'
 import { describeTrend, formatDecimal, formatFullDate, formatWhole, STATUS_LABEL } from './labels'
@@ -58,7 +58,7 @@ function describeWeight({ equipment, usesTwoDumbbells, isUnilateral }: MetricExe
   return isUnilateral ? `${base}, por lado` : base
 }
 
-const formatSet = (s: { weightKg: number; reps: number }) => `${formatKg(s.weightKg)} kg × ${s.reps}`
+const formatSet = (s: LiftedSet) => `${formatKg(s.weightKg)} kg × ${formatReps(s.reps, s.toFailure)}`
 
 function TrackDetail({ track }: { track: Track }) {
   const { points } = track
@@ -122,7 +122,8 @@ function Charts({ points, chosen, onChoose }: { points: TrackPoint[]; chosen: st
         </div>
         <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-3">
           <Fact label="1RM estimado" value={e1rm} />
-          <Fact label="Mejor serie" value={point.best ? formatSet(point.best) : 'Solo drops'} />
+          {/* El fallo va arriba: junto al número no entra en un renglón. */}
+          <Fact label={point.best?.toFailure ? 'Mejor serie, al fallo' : 'Mejor serie'} value={point.best ? formatSet({ ...point.best, toFailure: false }) : 'Solo drops'} />
           <Fact label="Volumen" value={volume} />
         </dl>
       </div>
@@ -137,7 +138,7 @@ function Charts({ points, chosen, onChoose }: { points: TrackPoint[]; chosen: st
           key: p.workoutId,
           cells: [
             <>{formatFullDate(p.date)}{p.status !== 'normal' && <span className="block text-suave">{STATUS_LABEL[p.status]}</span>}</>,
-            p.best ? `${formatKg(p.best.weightKg)} × ${p.best.reps}` : '—', p.e1rm === null ? '—' : formatDecimal(p.e1rm), formatWhole(p.volumeKg),
+            p.best ? `${formatKg(p.best.weightKg)} × ${formatReps(p.best.reps, p.best.toFailure)}` : '—', p.e1rm === null ? '—' : formatDecimal(p.e1rm), formatWhole(p.volumeKg),
           ],
         }))}
       />
@@ -188,7 +189,7 @@ function Records({ track }: { track: Track }) {
         {repsByWeight.slice(0, VISIBLE_WEIGHTS).map((r) => (
           <li key={r.weightKg} className="grid grid-cols-[1fr_1fr_auto] gap-2 border-t border-linea py-2">
             <span>{formatKg(r.weightKg)} kg</span>
-            <span className="font-semibold">{r.reps} {r.reps === 1 ? 'rep' : 'reps'}</span>
+            <span className="font-semibold">{r.reps} {r.reps === 1 ? 'rep' : 'reps'}{r.toFailure && ' (fallo)'}</span>
             <span className="text-suave">{formatFullDate(r.date)}</span>
           </li>
         ))}
@@ -197,7 +198,7 @@ function Records({ track }: { track: Track }) {
         <DataTable
           summary={`Ver los pesos más livianos (${hidden.length})`}
           head={['Peso', 'Reps', 'Fecha']}
-          rows={hidden.map((r) => ({ key: String(r.weightKg), cells: [`${formatKg(r.weightKg)} kg`, r.reps, formatFullDate(r.date)] }))}
+          rows={hidden.map((r) => ({ key: String(r.weightKg), cells: [`${formatKg(r.weightKg)} kg`, formatReps(r.reps, r.toFailure), formatFullDate(r.date)] }))}
         />
       )}
       <p className="mt-2 text-[0.9375rem] text-suave">Solo series efectivas, sin días malos ni descargas.</p>
