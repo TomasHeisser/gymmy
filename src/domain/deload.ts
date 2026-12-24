@@ -7,11 +7,14 @@ interface EditableSet extends SetValues {
   completedAt: string | null
 }
 
-/** Redondea al escalón más cercano; en un empate, al más liviano. Si quedaría en 0, no lo cambia. */
+/**
+ * Redondea al escalón más cercano; en un empate, al más liviano. Si quedaría en 0, no lo cambia.
+ * Con ayuda (peso negativo), más liviano es más ayuda.
+ */
 export function deloadWeight(weightKg: number, stepKg: number): number {
-  const target = (weightKg * (100 - DELOAD_PERCENT)) / 100
+  const target = weightKg - (Math.abs(weightKg) * DELOAD_PERCENT) / 100
   const rounded = Math.ceil(target / stepKg - 0.5) * stepKg
-  return rounded > 0 ? Math.min(weightKg, rounded) : weightKg
+  return rounded > 0 || weightKg < 0 ? Math.min(weightKg, rounded) : weightKg
 }
 
 /**

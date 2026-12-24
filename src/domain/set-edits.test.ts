@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applySuggestion, editSet, raiseEach, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applySuggestion, editSet, hasAssistance, raiseEach, setAssistance, shiftWeights, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -36,6 +36,12 @@ it('la primera vez copia los valores a las series vacías, sin pisar las cargada
   expect(r[2]).toMatchObject({ weightKg: 55, reps: 9 })
 })
 
+it('con peso corporal, el 0 cuenta como vacío solo la primera vez', () => {
+  const sets = [set(-20, 10), set(0, 10)]
+  expect(toggleSet(sets, 0, AT, true)[1]?.weightKg).toBe(-20)
+  expect(toggleSet(sets, 0, AT)[1]?.weightKg).toBe(0)
+})
+
 it('cambia solo las efectivas sin confirmar y no baja de 0', () => {
   const r = shiftWeights([set(60, 10, AT), set(60, 10), set(30, 10, null, 'drop'), set(1, 10)], -2.5)
   expect(r.map((s) => s.weightKg)).toEqual([60, 57.5, 30, 0])
@@ -62,6 +68,32 @@ describe('calentamiento en escalera', () => {
     const once = addWarmup([set(100, 10)], 2.5)
     expect(addWarmup(once, 2.5)).toBe(once)
   })
+})
+
+describe('ayuda, en negativo', () => {
+  const kilos = (sets: { weightKg: number | null }[]) => sets.map((s) => s.weightKg)
+
+  it('cambia el signo de lo que falta confirmar', () => {
+    const sets = [set(20, 8, AT), set(20, 8), set(0, 8), set(null, 8)]
+    expect(kilos(setAssistance(sets, true))).toEqual([20, -20, 0, null])
+    expect(kilos(setAssistance(setAssistance(sets, true), false))).toEqual([20, 20, 0, null])
+    expect(hasAssistance(setAssistance(sets, true))).toBe(true)
+    expect(hasAssistance(sets)).toBe(false)
+  })
+
+  it('sumar la reduce, pero no la convierte en lastre', () => {
+    expect(kilos(shiftWeights([set(-20, 8), set(-2, 8), set(0, 8), set(5, 8)], 2.5, true))).toEqual([-17.5, 0, 0, 7.5])
+    expect(kilos(shiftWeights([set(0, 8)], -2.5, true))).toEqual([-2.5])
+    expect(kilos(shiftWeights([set(0, 8)], -2.5))).toEqual([0])
+  })
+
+  it('más liviano es más ayuda: calentamiento y drop', () => {
+    expect(kilos(addWarmup([set(-20, 8)], 2.5))).toEqual([-30, -25, -20])
+    expect(kilos(addDrop([set(-20, 8, AT)], 2.5))).toEqual([-20, -30])
+  })
+
+  it('al cumplir todas las series sube en cada una, también al pasar por 0', () =>
+    expect(kilos(raiseEach([set(-2.5, 8), set(-20, 8)], 5, [8, 8]))).toEqual([2.5, -15]))
 })
 
 it('agrega el drop después de la última hecha', () => {

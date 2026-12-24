@@ -14,6 +14,8 @@ it('rechaza lo que no es un peso', () => {
 })
 
 it('muestra pesos y tiempos', () => {
+  expect(formatKg(-17.5)).toBe('−17,5')
+  expect(formatKg(-0)).toBe('0')
   expect(formatKg(22.5)).toBe('22,5')
   expect(formatClock(102)).toBe('1:42')
   expect(formatClock(-3)).toBe('0:00')

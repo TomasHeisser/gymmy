@@ -12,6 +12,7 @@ export interface PastWorkoutExercise {
   id: string
   name: string
   isUnilateral: boolean
+  isBodyweight: boolean
   sets: PastSet[]
   /** Valores propuestos al agregar una serie: los de la última efectiva o, si no se hizo ninguna, lo que quedó sin confirmar. */
   nextSet: { weightKg: number | null; reps: number | null }
@@ -78,6 +79,7 @@ async function assemble(db: GymmyDb, sessions: Session[], rows: SessionExercise[
         id: row.id,
         name: exercise?.name ?? 'Ejercicio',
         isUnilateral: exercise?.isUnilateral ?? false,
+        isBodyweight: exercise?.equipment === 'bodyweight',
         sets: done.map(({ id, type, weightKg, reps }) => ({ id, type, weightKg, reps })),
         nextSet: { weightKg: base?.weightKg ?? null, reps: base?.reps ?? null },
       }

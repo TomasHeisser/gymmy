@@ -5,6 +5,8 @@ interface Props {
   label: string
   value: number | null
   integer?: boolean
+  /** Lo que se escribe es un número negativo. El teclado numérico del iPhone no tiene el signo menos. */
+  negative?: boolean
   /** En la lista de series, el número va grande y sin recuadro; la que toca lleva fondo. */
   look?: keyof typeof LOOKS
   onChange: (value: number | null) => void
@@ -27,7 +29,7 @@ const LOOKS = {
  * En iPhone, tocar un botón no saca el foco del campo: si el valor cambia por otra
  * cosa que lo escrito, como "+ 2,5", el borrador se descarta.
  */
-export function NumberField({ label, value, integer = false, look = 'field', onChange }: Props) {
+export function NumberField({ label, value, integer = false, negative = false, look = 'field', onChange }: Props) {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [shown, setShown] = useState(value)
   if (value !== shown) {
@@ -48,9 +50,12 @@ export function NumberField({ label, value, integer = false, look = 'field', onC
         e.target.select()
       }}
       onChange={(e) => {
-        const text = e.target.value
-        const isEmpty = text.trim() === ''
-        const parsed = isEmpty ? null : parseNumber(text)
+        const digits = e.target.value.replace(/[-−]/g, '')
+        const isEmpty = digits.trim() === ''
+        const text = negative && !isEmpty ? `−${digits}` : digits
+        const size = isEmpty ? null : parseNumber(digits)
+        // `|| 0`: evita el cero negativo.
+        const parsed = size !== null && negative ? -size || 0 : size
         const isValid = isEmpty || (parsed !== null && (!integer || Number.isInteger(parsed)))
         setDraft({ text, sent: [...(draft?.sent ?? []), ...(isValid ? [parsed] : [])] })
         if (isValid) onChange(parsed)

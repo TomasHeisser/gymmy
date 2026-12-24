@@ -91,7 +91,7 @@ La rutina activa es un puntero y no un `is_active` en cada rutina: así es impos
 | `session_exercise_id` | UUID | |
 | `position` | entero | |
 | `type` | enum | `warmup`, `working`, `drop` |
-| `weight_kg` | decimal | Lastre si es peso corporal |
+| `weight_kg` | decimal | Con peso corporal: lastre, o ayuda en negativo |
 | `reps` | entero | |
 | `completed_at` | instante UTC | Vacío = prellenada, todavía no hecha |
 

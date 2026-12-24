@@ -54,7 +54,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
 }
 
 function describeWeight({ equipment, usesTwoDumbbells, isUnilateral }: MetricExercise): string {
-  const base = equipment === 'bodyweight' ? 'Peso: solo el lastre' : usesTwoDumbbells ? 'Peso de una mancuerna' : 'Peso total'
+  const base = equipment === 'bodyweight' ? 'Peso: el lastre, o la ayuda en negativo' : usesTwoDumbbells ? 'Peso de una mancuerna' : 'Peso total'
   return isUnilateral ? `${base}, por lado` : base
 }
 

@@ -5,7 +5,7 @@ import type { SetType } from './types'
 const set = (weightKg: number | null, type: SetType = 'working', completedAt: string | null = null) => ({ type, weightKg, reps: 10, completedAt })
 const kilos = (sets: { weightKg: number | null }[]) => sets.map((s) => s.weightKg)
 
-it.each([[100, 2.5, 90], [22.5, 2.5, 20], [12.5, 2.5, 10], [47, 5, 40], [10, 2.5, 10], [1, 2.5, 1], [0, 2.5, 0]])(
+it.each([[100, 2.5, 90], [22.5, 2.5, 20], [12.5, 2.5, 10], [47, 5, 40], [10, 2.5, 10], [1, 2.5, 1], [0, 2.5, 0], [-20, 2.5, -22.5], [-2.5, 2.5, -2.5]])(
   '%d kg con escalón de %d baja a %d', (weight, step, expected) => expect(deloadWeight(weight, step)).toBe(expected))
 
 it('baja efectivas y drops sin confirmar, y conserva las reps', () => {

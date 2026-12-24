@@ -13,7 +13,8 @@ export function formatWeek(monday: Date): string {
   return `${start} al ${dayMonth.format(sunday)}`
 }
 
-export const formatKg = (value: number) => kg.format(value)
+/** Con el signo menos tipográfico: la ayuda en dominadas y fondos va en negativo. `+ 0` evita «−0». */
+export const formatKg = (value: number) => kg.format(value + 0).replace('-', '−')
 
 export function formatDay(date: Date): string {
   const text = longDay.format(date).replace(',', '')
