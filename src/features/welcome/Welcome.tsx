@@ -69,7 +69,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         ) : (
           <Choice title="Crear mi rutina" hint="Elegís los días y los ejercicios" onClick={() => setIsNaming(true)} />
         )}
-        <Choice title="Usar una rutina de ejemplo" hint="Cinco días: Lower, Upper, Pierna, Empuje y Tirón. Se puede cambiar" onClick={onDone} />
+        <Choice title="Usar una rutina de ejemplo" hint="Cinco días: Lower, Upper, Leg, Push y Pull. Se puede cambiar" onClick={onDone} />
       </div>
       {failed && <p role="alert" className="mt-4">No se pudo abrir el inicio de sesión. Revisá la conexión y probá de nuevo.</p>}
       <a href={paths.data} className="mt-4 inline-flex min-h-11 items-center font-semibold text-acento">Tengo un backup</a>

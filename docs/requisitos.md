@@ -15,7 +15,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | Término | Significado |
 |---|---|
 | **Rutina** | Plantilla con días ordenados. Solo una está activa |
-| **Día** | Parte de una rutina, con nombre libre: Lower, Upper, Pierna… |
+| **Día** | Parte de una rutina, con nombre libre: Lower, Upper, Leg… |
 | **Prescripción** | Lo planeado para un ejercicio: `3x 6-10`, descanso 3:00 |
 | **Sesión** | Un entrenamiento realizado en una fecha. No es el inicio de sesión de la cuenta; en la interfaz siempre dice "entrenamiento" |
 | **Serie efectiva** | Serie de trabajo. Cuenta para las métricas |
@@ -36,7 +36,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10) y descanso | 1 |
 | RF-04 | Usar un catálogo de ejercicios compartido entre rutinas. Los que suma una versión nueva aparecen solos, sin repetir los creados a mano ni traer de vuelta los borrados. Si uno cambia de nombre, conserva su historial. Se puede borrar uno que no esté en ninguna rutina: lo entrenado queda, y crearlo de nuevo lo recupera | 1 |
 | RF-05 | Guardar por ejercicio: equipo, músculos, si es unilateral, si usa dos mancuernas, incremento de peso y nota fija | 1 |
-| RF-06 | Traer una rutina inicial (Lower, Upper, Pierna, Empuje, Tirón) e importar pesos iniciales desde un archivo privado | 1 |
+| RF-06 | Traer una rutina inicial (Lower, Upper, Leg, Push, Pull) e importar pesos iniciales desde un archivo privado | 1 |
 | RF-07 | Asociar cada rutina a un gimnasio | 1 |
 | RF-08 | Agrupar ejercicios en superseries | 5 |
 | RF-09 | La primera vez, elegir entre iniciar sesión, crear una rutina propia o usar la de ejemplo | 6 |

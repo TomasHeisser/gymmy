@@ -22,7 +22,7 @@ describe('rutina inicial', () => {
   it('carga los 5 días una sola vez y sin pesos', async () => {
     await seedIfEmpty(db)
     const active = await getActiveRoutine(db)
-    expect(active?.days.map((d) => [d.name, d.exercises.length])).toEqual([['Lower', 7], ['Upper', 7], ['Pierna', 8], ['Empuje', 7], ['Tirón', 9]])
+    expect(active?.days.map((d) => [d.name, d.exercises.length])).toEqual([['Lower', 7], ['Upper', 7], ['Leg', 8], ['Push', 7], ['Pull', 9]])
     expect(await db.routineExercises.filter((e) => e.initialWeightKg !== null).count()).toBe(0)
   })
 })

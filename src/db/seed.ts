@@ -96,9 +96,9 @@ type Planned = [key: Key, sets: number, repsMin: number, repsMax: number]
 const DAYS: [name: string, weekday: number, exercises: Planned[]][] = [
   ['Lower', 1, [['hack', 3, 6, 10], ['rdl', 3, 6, 10], ['legExt', 3, 10, 15], ['legCurl', 3, 10, 12], ['adductor', 2, 10, 15], ['calfHack', 4, 8, 12], ['crunch', 3, 10, 15]]],
   ['Upper', 2, [['inclineSmith', 3, 6, 10], ['neutralPull', 3, 8, 12], ['cableFly', 2, 10, 15], ['tRow', 3, 8, 12], ['lateral', 3, 12, 20], ['bayesian', 2, 10, 15], ['ohCable', 2, 10, 15]]],
-  ['Pierna', 4, [['legCurl', 3, 8, 12], ['legPress', 3, 8, 12], ['hipThrust', 3, 8, 12], ['bulgarian', 2, 8, 12], ['legExt', 2, 12, 15], ['calfPress', 4, 10, 15], ['crunch', 2, 10, 15], ['woodchop', 2, 10, 12]]],
-  ['Empuje', 5, [['dbPress', 3, 6, 10], ['shoulderPress', 3, 6, 10], ['inclineDb', 2, 8, 12], ['pecDeck', 3, 10, 15], ['lateral', 3, 12, 20], ['ohDb', 3, 10, 12], ['pushdown', 2, 10, 15]]],
-  ['Tirón', 6, [['widePull', 3, 6, 10], ['oneArmRow', 3, 8, 12], ['pullover', 2, 10, 15], ['kelso', 2, 10, 12], ['reverseDeck', 3, 12, 20], ['shrug', 2, 10, 15], ['preacher', 3, 8, 12], ['hammer', 2, 10, 12], ['crunch', 3, 10, 15]]],
+  ['Leg', 4, [['legCurl', 3, 8, 12], ['legPress', 3, 8, 12], ['hipThrust', 3, 8, 12], ['bulgarian', 2, 8, 12], ['legExt', 2, 12, 15], ['calfPress', 4, 10, 15], ['crunch', 2, 10, 15], ['woodchop', 2, 10, 12]]],
+  ['Push', 5, [['dbPress', 3, 6, 10], ['shoulderPress', 3, 6, 10], ['inclineDb', 2, 8, 12], ['pecDeck', 3, 10, 15], ['lateral', 3, 12, 20], ['ohDb', 3, 10, 12], ['pushdown', 2, 10, 15]]],
+  ['Pull', 6, [['widePull', 3, 6, 10], ['oneArmRow', 3, 8, 12], ['pullover', 2, 10, 15], ['kelso', 2, 10, 12], ['reverseDeck', 3, 12, 20], ['shrug', 2, 10, 15], ['preacher', 3, 8, 12], ['hammer', 2, 10, 12], ['crunch', 3, 10, 15]]],
 ]
 
 const catalogRows = (now: Date): Exercise[] => (Object.entries(CATALOG) as [Key, Entry][]).map(

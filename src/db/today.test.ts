@@ -19,7 +19,7 @@ beforeEach(async () => {
 
 it('arranca en Lower y permite elegir otro día', async () => {
   expect((await getToday(db, null, monday))?.day?.name).toBe('Lower')
-  expect((await getToday(db, 'seed-day-4', monday))?.day?.name).toBe('Empuje')
+  expect((await getToday(db, 'seed-day-4', monday))?.day?.name).toBe('Push')
 })
 
 it('con un entrenamiento en curso se queda en ese día', async () => {
@@ -35,14 +35,14 @@ describe('elegir otro día con uno en curso', () => {
 
   it('no lo cambia solo: informa qué hay en curso', async () => {
     await pickDay(db, 'seed-day-4', after(1))
-    expect(await getToday(db, 'seed-day-4', after(1))).toMatchObject({ day: { name: 'Empuje' }, current: { dayName: 'Lower', sets: 3 } })
+    expect(await getToday(db, 'seed-day-4', after(1))).toMatchObject({ day: { name: 'Push' }, current: { dayName: 'Lower', sets: 3 } })
     expect(await getOpenSession(db)).toMatchObject({ dayName: 'Lower' })
   })
 
   it('al borrar la prueba no queda nada hecho', async () => {
     await discardWorkout(db, after(1))
     const today = await getToday(db, 'seed-day-4', after(1))
-    expect(today).toMatchObject({ inProgress: false, current: null, day: { name: 'Empuje' } })
+    expect(today).toMatchObject({ inProgress: false, current: null, day: { name: 'Push' } })
     expect(today?.days.some((d) => d.trained)).toBe(false)
     expect((await getToday(db, 'seed-day-1', after(1)))?.day?.exercises[0]).toMatchObject({ done: 0, doneOn: null, weightKg: null })
   })
