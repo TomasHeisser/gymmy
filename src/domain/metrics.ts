@@ -1,3 +1,4 @@
+import { doneExercises } from './completion'
 import { isGymSpecific } from './prefill'
 import type { Equipment, Muscle, SetValues } from './types'
 import { localDate } from './week'
@@ -289,6 +290,8 @@ export interface WeekMetrics {
   trainedDays: number
   /** `null` si no hay un plan con el cual comparar. */
   adherence: { done: number; planned: number; isInferred: boolean } | null
+  /** Ejercicios hechos contra los del plan. `null` igual que `adherence`. */
+  exercises: { done: number; planned: number } | null
   volumeKg: number
   isPartial: boolean
   workingSets: number
@@ -324,6 +327,7 @@ export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan
       workouts: workouts.length,
       trainedDays: new Set(workouts.map((w) => w.date)).size,
       adherence: plan ? { ...countDays(plan, workouts), isInferred: !record && !isCurrent } : null,
+      exercises: plan ? countExercises(plan, workouts) : null,
       ...sumWeek(workouts, catalog, input.bodyWeights),
     })
   }
@@ -336,11 +340,16 @@ export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan
  */
 function countDays(plan: PlanDay[], workouts: DoneWorkout[]) {
   const trained = new Set(workouts.map((w) => w.routineDayId))
-  const exercises = new Set(workouts.flatMap((w) => w.exercises)
-    .filter((e) => e.sets.some((s) => s.type === 'working')).map((e) => e.routineExerciseId))
+  const exercises = doneExercises(workouts)
   const days = plan.filter((d) => d.exercises.length > 0)
   const done = days.filter((d) => trained.has(d.dayId) || d.exercises.every((e) => exercises.has(e.routineExerciseId)))
   return { done: done.length, planned: days.length }
+}
+
+function countExercises(plan: PlanDay[], workouts: DoneWorkout[]) {
+  const done = doneExercises(workouts)
+  const planned = plan.flatMap((d) => d.exercises)
+  return { done: planned.filter((e) => done.has(e.routineExerciseId)).length, planned: planned.length }
 }
 
 function sumWeek(workouts: DoneWorkout[], catalog: Map<string, MetricExercise>, bodyWeights: BodyWeightEntry[]) {

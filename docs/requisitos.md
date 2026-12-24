@@ -85,10 +85,10 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-40 | Progresión por ejercicio, con 1RM estimado y récords personales | 3 |
 | RF-41 | Volumen por sesión, semana y músculo | 3 |
 | RF-42 | Series semanales por músculo | 3 |
-| RF-43 | Adherencia: días entrenados contra planeados | 3 |
+| RF-43 | Adherencia: días entrenados contra planeados y, aparte, ejercicios completados. Un día a medias cuenta como hecho | 3 |
 | RF-44 | Aviso de estancamiento | 3 |
 | RF-45 | Comparación entre rutinas | 3 |
-| RF-46 | Calendario mensual con los días entrenados. Al tocar uno se ve lo que se hizo; corregirlo es un paso aparte | 6 |
+| RF-46 | Calendario mensual con los días entrenados. Al tocar uno se ve lo que se hizo y, si faltó algo, cuántos ejercicios (6 de 8); corregirlo es un paso aparte | 6 |
 | RF-47 | Racha de días entrenados, con pausa por semana | 6 |
 | RF-48 | Mapa del cuerpo con las series por músculo | 6 |
 | RF-49 | Cargar desde el calendario un entrenamiento de un día pasado, con los pesos de la vez anterior | 6 |
