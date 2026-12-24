@@ -57,7 +57,7 @@ Que el historial se separe por gimnasio **no es un campo**: se deduce de `equipm
 
 **`routine_days`** — `routine_id`, `name`, `position`, `planned_weekday` (1 a 7, opcional, solo para adherencia)
 
-**`routine_exercises`** — `routine_day_id`, `exercise_id`, `position`, `sets`, `reps_min`, `reps_max`, `reps_by_set` (opcional: el objetivo de cada serie; con él, `sets` y el rango se calculan), `rest_seconds` (opcional, reemplaza al del ejercicio), `initial_weight_kg` (opcional), `superset_group` (opcional, Fase 5)
+**`routine_exercises`** — `routine_day_id`, `exercise_id`, `position`, `sets`, `reps_min`, `reps_max`, `reps_by_set` (opcional: el objetivo de cada serie; con él, `sets` y el rango se calculan), `failure_goal` (opcional: `last` o `all`, qué series se planean hasta el fallo), `rest_seconds` (opcional, reemplaza al del ejercicio), `initial_weight_kg` (opcional), `superset_group` (opcional, Fase 5)
 
 **`settings`** (una fila) — `active_routine_id`, `keep_screen_on`
 

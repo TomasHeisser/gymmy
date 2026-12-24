@@ -1,4 +1,4 @@
-import type { SetValues } from './types'
+import type { FailureGoal, SetValues } from './types'
 
 interface EditableSet extends SetValues {
   id: string | null
@@ -38,6 +38,14 @@ export const lastDoneIndex = (sets: Pick<EditableSet, 'type' | 'completedAt'>[])
 
 export const setFailure = <T extends EditableSet>(sets: T[], index: number, toFailure: boolean): T[] =>
   sets.map((s, i) => (i === index ? { ...s, toFailure } : s))
+
+/** Si la rutina pide hacer esta serie hasta el fallo. «La última» cuenta solo las efectivas. */
+export const isFailurePlanned = (sets: Pick<SetValues, 'type'>[], index: number, goal: FailureGoal | null | undefined): boolean =>
+  sets[index]?.type === 'working' && (goal === 'all' || (goal === 'last' && index === sets.findLastIndex((s) => s.type === 'working')))
+
+/** Al confirmarla, la serie planeada queda marcada. Si ya se dijo que no llegó, se respeta. */
+export const applyFailureGoal = <T extends EditableSet>(sets: T[], index: number, goal: FailureGoal | null | undefined): T[] =>
+  sets[index]?.completedAt != null && sets[index].toFailure === undefined && isFailurePlanned(sets, index, goal) ? setFailure(sets, index, true) : sets
 
 /** Una serie confirmada no puede quedar sin peso o sin reps: ese cambio se ignora. */
 export function editSet<T extends EditableSet>(sets: T[], index: number, patch: Partial<Pick<SetValues, 'weightKg' | 'reps'>>): T[] {

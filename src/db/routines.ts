@@ -313,16 +313,19 @@ export function addExerciseToDay(db: GymmyDb, routineDayId: string, exerciseId: 
   })
 }
 
-export type PlannedValues = PrescriptionDraft & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg'>
+export type PlannedValues = PrescriptionDraft & Pick<RoutineExercise, 'restSeconds' | 'initialWeightKg' | 'failureGoal'>
 
 export function updatePlanned(db: GymmyDb, id: string, values: PlannedValues, now = new Date()): Promise<void> {
   return edit(db, now, async (updatedAt) => {
     const planned = await find(db.routineExercises.get(id))
     const { repsBySet, ...prescription } = checkPrescription(values)
-    const { restSeconds, initialWeightKg } = values
-    // Solo se guarda si se usa o se deja de usar: así las filas sin reps por serie no cambian de forma.
-    const targets = repsBySet || planned.repsBySet ? { repsBySet: repsBySet ?? null } : {}
-    await db.routineExercises.update(id, { ...prescription, ...targets, restSeconds, initialWeightKg, updatedAt })
+    const { restSeconds, initialWeightKg, failureGoal } = values
+    // Los opcionales solo se guardan si se usan o se dejan de usar: así las demás filas no cambian de forma.
+    const optional = {
+      ...((repsBySet || planned.repsBySet) && { repsBySet: repsBySet ?? null }),
+      ...((failureGoal || planned.failureGoal) && { failureGoal: failureGoal ?? null }),
+    }
+    await db.routineExercises.update(id, { ...prescription, ...optional, restSeconds, initialWeightKg, updatedAt })
 
     // Si está en el entrenamiento abierto, sus series tienen que coincidir o nunca figuraría completo.
     const open = await getOpenSession(db)

@@ -33,7 +33,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 |---|---|---|
 | RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa | 1 |
 | RF-02 | Agregar, renombrar y reordenar días y ejercicios | 1 |
-| RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10) y descanso | 1 |
+| RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10), descanso y si se hacen hasta el fallo la última serie o todas | 1 |
 | RF-04 | Usar un catálogo de ejercicios compartido entre rutinas. Los que suma una versión nueva aparecen solos, sin repetir los creados a mano ni traer de vuelta los borrados. Si uno cambia de nombre, conserva su historial. Se puede borrar uno que no esté en ninguna rutina: lo entrenado queda, y crearlo de nuevo lo recupera | 1 |
 | RF-05 | Guardar por ejercicio: equipo, músculos, si es unilateral, si usa dos mancuernas, incremento de peso y nota fija | 1 |
 | RF-06 | Traer una rutina inicial (Lower, Upper, Leg, Push, Pull) e importar pesos iniciales desde un archivo privado | 1 |
@@ -58,7 +58,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
 | RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
-| RF-53 | Marcar que una serie se hizo hasta el fallo. Es opcional: se ve la próxima vez y en el historial, y no cambia sugerencias ni métricas | 1 |
+| RF-53 | Marcar que una serie se hizo hasta el fallo. Es opcional: si la rutina lo planea, queda marcada al confirmarla (salvo en una descarga) y se puede sacar. Se ve la próxima vez y en el historial, y no cambia sugerencias ni métricas | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
 | RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app o con el teléfono bloqueado; con Gymmy a la vista alcanza el timer. En iPhone funciona sin internet; en Android, no. Se activa en cada dispositivo y se elige si suena y vibra; por defecto, no | 2 |
 | RF-25 | Proponer una reducción durante la semana de descarga | 5 |

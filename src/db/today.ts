@@ -1,5 +1,6 @@
 import { pendingRaise } from '../domain/progression'
 import { toBlocks } from '../domain/supersets'
+import type { FailureGoal } from '../domain/types'
 import { localDate } from '../domain/week'
 import { deleteWorkout, getWorkout, type PastWorkout } from './history'
 import type { GymmyDb } from './schema'
@@ -13,6 +14,7 @@ export interface TodayExercise {
   repsMin: number
   repsMax: number
   repsBySet?: number[] | null
+  failureGoal?: FailureGoal | null
   /** Series efectivas hechas en el entrenamiento abierto. */
   done: number
   /** Fecha, si ya se hizo esta semana en un entrenamiento terminado. */
@@ -92,8 +94,8 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
       ? {
           id: day.id,
           name: day.name,
-          exercises: day.exercises.map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet }) => ({
-            id, sets, repsMin, repsMax, repsBySet, ...describe(id, exerciseId, openRows.find((r) => r.routineExerciseId === id)?.exerciseId),
+          exercises: day.exercises.map(({ id, exerciseId, sets, repsMin, repsMax, repsBySet, failureGoal }) => ({
+            id, sets, repsMin, repsMax, repsBySet, failureGoal, ...describe(id, exerciseId, openRows.find((r) => r.routineExerciseId === id)?.exerciseId),
           })),
         }
       : null,
@@ -101,7 +103,7 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
       const from = active.days.find((d) => d.exercises.some((e) => e.id === id))
       const planned = from?.exercises.find((e) => e.id === id)
       if (!id || !from || !planned || from.id === day?.id) return []
-      return [{ id, sets, repsMin, repsMax, repsBySet: planned.repsBySet, ...describe(id, planned.exerciseId, exerciseId), dayName: from.name }]
+      return [{ id, sets, repsMin, repsMax, repsBySet: planned.repsBySet, failureGoal: planned.failureGoal, ...describe(id, planned.exerciseId, exerciseId), dayName: from.name }]
     }),
     inProgress,
     current: open && inProgress && day?.id !== open.routineDayId

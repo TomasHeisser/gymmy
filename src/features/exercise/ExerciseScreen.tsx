@@ -8,7 +8,7 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, lastDoneIndex, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, isFailurePlanned, lastDoneIndex, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -203,6 +203,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
           const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
           const done = set.completedAt !== null
           const isCurrent = i === current
+          const aimsToFail = !done && !isDeload && (set.toFailure ?? isFailurePlanned(sets, i, planned.failureGoal))
           const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
           const look = isCurrent ? 'current' : 'set'
           const better = done && set.type === 'working' ? improvement(last, set) : null
@@ -229,6 +230,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                 {!last && set.type === 'working' && '—'}
                 {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
                 {!done && last?.toFailure && <span className="block">al fallo</span>}
+                {aimsToFail && <span className={`block whitespace-nowrap font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-acento'}`}>Hoy al fallo</span>}
                 {result && <span className="block whitespace-nowrap font-semibold text-acento">{result}</span>}
               </div>
               <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />

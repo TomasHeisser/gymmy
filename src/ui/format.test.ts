@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseRoute, paths } from '../app/route'
 import { parseLocalDate } from '../domain/week'
-import { formatClock, formatKg, formatWeek, formatWeekday, parseNumber, formatSets } from './format'
+import { formatClock, formatKg, formatPlan, formatWeek, formatWeekday, parseNumber, formatSets } from './format'
 
 it('acepta coma y punto decimal', () => {
   expect(parseNumber('17,5')).toBe(17.5)
@@ -41,4 +41,11 @@ describe('formatSets', () => {
     expect(formatSets([set(-17.5, 8), { ...set(-17.5, 6), toFailure: true }])).toBe('−17,5 kg × 8, 6 (fallo)')
   })
   it('sin lastre muestra solo las reps', () => expect(formatSets([set(0, 10), set(0, 8)])).toBe('10, 8 reps'))
+})
+
+it('el plan dice qué se hace hasta el fallo', () => {
+  const plan = { sets: 3, repsMin: 8, repsMax: 12 }
+  expect(formatPlan(plan)).toBe('3x 8-12')
+  expect(formatPlan({ ...plan, failureGoal: 'last' })).toBe('3x 8-12 · última al fallo')
+  expect(formatPlan({ ...plan, repsBySet: [12, 10, 8], failureGoal: 'all' })).toBe('3x 12, 10, 8 · al fallo')
 })
