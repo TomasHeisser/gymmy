@@ -4,7 +4,7 @@ import { paths, type Route } from './route'
 const TABS: { label: string; icon: keyof typeof ICONS; href: string; routes: Route['name'][] }[] = [
   { label: 'Hoy', icon: 'dumbbell', href: paths.today, routes: ['today', 'summary'] },
   { label: 'Historial', icon: 'calendar', href: paths.history, routes: ['history', 'workout'] },
-  { label: 'Rutina', icon: 'list', href: paths.routines, routes: ['routines', 'routine'] },
+  { label: 'Rutinas', icon: 'list', href: paths.routines, routes: ['routines', 'routine'] },
   { label: 'Progreso', icon: 'chart', href: paths.progress, routes: ['progress', 'exerciseProgress'] },
 ]
 

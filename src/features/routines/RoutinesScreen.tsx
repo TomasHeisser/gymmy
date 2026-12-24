@@ -1,29 +1,21 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
+import { ScreenTitle } from '../../app/ScreenTitle'
 import { activateRoutine, createRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
 import { db } from '../../db/schema'
 import { Catalog, EditExercise } from './Catalog'
-import { ALL, CATALOG, useSubpath } from './nav'
-import { ActiveBadge, BackLink, ErrorText, NameForm, useAction } from './parts'
-import { RoutineScreen } from './RoutineScreen'
+import { CATALOG, links, useSubpath } from './nav'
+import { ActiveBadge, ErrorText, NameForm, useAction } from './parts'
 import { button, primary } from './styles'
-import { Title } from '../../ui/Title'
 
 export function RoutinesScreen() {
   const [section, exerciseId] = useSubpath(1)
   if (section === CATALOG) return exerciseId ? <EditExercise key={exerciseId} id={exerciseId} /> : <Catalog />
-  return section === ALL ? <RoutineList /> : <ActiveRoutine />
+  return <RoutineList />
 }
 
-/** La pestaña abre la rutina que se está haciendo. La lista solo hace falta para cambiarla. */
-function ActiveRoutine() {
-  const routines = useLiveQuery(() => getRoutines(db))
-  if (!routines) return null
-  const active = routines.find((r) => r.isActive)
-  return active ? <RoutineScreen key={active.id} id={active.id} /> : <RoutineList />
-}
-
+/** Entrada de la pestaña: las rutinas, con la activa primero, y el catálogo. */
 function RoutineList() {
   const routines = useLiveQuery(() => getRoutines(db))
   const [creating, setCreating] = useState(false)
@@ -31,8 +23,7 @@ function RoutineList() {
 
   return (
     <>
-      <BackLink href={paths.routines}>Rutina</BackLink>
-      <Title className="mb-4">Rutinas</Title>
+      <ScreenTitle>Rutinas</ScreenTitle>
       {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
       <ul className="mb-5">
         {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
@@ -47,6 +38,9 @@ function RoutineList() {
       ) : (
         <button onClick={() => setCreating(true)} className={`${primary} w-full`}>Crear rutina</button>
       )}
+      <a href={links.catalog} className="mt-6 flex min-h-14 items-center justify-between border-y border-linea font-semibold active:bg-panel">
+        Catálogo de ejercicios <span aria-hidden className="text-suave">›</span>
+      </a>
     </>
   )
 }

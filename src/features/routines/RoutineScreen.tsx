@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { type ReactNode, useState } from 'react'
-import { ScreenTitle } from '../../app/ScreenTitle'
+import { useState } from 'react'
+import { paths } from '../../app/route'
 import {
   activateRoutine, addDay, addExerciseToDay, createGym, deleteRoutine, getRoutine, renameGym, renameRoutine, type RoutineView, setRoutineGym,
 } from '../../db/routines'
@@ -9,7 +9,7 @@ import { ExercisePicker } from './Catalog'
 import { DayEditor } from './DayEditor'
 import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
-import { BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
+import { ActiveBadge, BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
 import { button, primary } from './styles'
 import { tab, tabRow } from '../../ui/tab-styles'
@@ -23,7 +23,7 @@ export function RoutineScreen({ id }: { id: string }) {
   if (view === null) {
     return (
       <>
-        <BackLink href={links.all}>Rutinas</BackLink>
+        <BackLink href={paths.routines}>Rutinas</BackLink>
         <p>Esta rutina ya no existe.</p>
       </>
     )
@@ -66,21 +66,7 @@ export function RoutineScreen({ id }: { id: string }) {
       {day
         ? <DayEditor key={day.id} view={view} day={day} />
         : <p className="text-suave">Agregá un día para empezar.</p>}
-      {view.isActive && (
-        <nav aria-label="Más de rutinas" className="mt-8 border-t border-linea">
-          <MoreLink href={links.all}>Cambiar o crear rutina</MoreLink>
-          <MoreLink href={links.catalog}>Catálogo de ejercicios</MoreLink>
-        </nav>
-      )}
     </>
-  )
-}
-
-function MoreLink({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <a href={href} className="flex min-h-14 items-center justify-between border-b border-linea font-semibold active:bg-panel">
-      {children} <span aria-hidden className="text-suave">›</span>
-    </a>
   )
 }
 
@@ -90,37 +76,27 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
   const [deleting, setDeleting] = useState(false)
   const gym = gyms.find((g) => g.id === routine.gymId)
   const hasExercises = days.some((d) => d.exercises.length > 0)
-  const edit = (
-    <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold text-acento">
-      {editing ? 'Listo' : 'Editar'}
-    </button>
-  )
 
   return (
     <header className="mb-4">
-      {isActive ? (
-        <>
-          <ScreenTitle>{routine.name}</ScreenTitle>
-          <div className="flex items-center justify-between gap-3">
-            <p className="min-w-0 text-suave wrap-anywhere">{gym?.name}</p>
-            {edit}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="flex justify-between">
-            <BackLink href={links.all}>Rutinas</BackLink>
-            {edit}
-          </div>
-          <Title className="mb-1">{routine.name}</Title>
-          <p className="text-suave">{gym?.name}</p>
-          <div className="mt-3 rounded-xl bg-panel p-4">
-            <p>{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>
-            {hasExercises && (
-              <button onClick={() => void run(() => activateRoutine(db, routine.id))} className={`${primary} mt-3 w-full`}>Usar esta rutina</button>
-            )}
-          </div>
-        </>
+      <div className="flex justify-between">
+        <BackLink href={paths.routines}>Rutinas</BackLink>
+        <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold text-acento">
+          {editing ? 'Listo' : 'Editar'}
+        </button>
+      </div>
+      <Title className="mb-1">{routine.name}</Title>
+      <div className="flex items-center justify-between gap-3">
+        <p className="min-w-0 text-suave wrap-anywhere">{gym?.name}</p>
+        {isActive && <ActiveBadge />}
+      </div>
+      {!isActive && (
+        <div className="mt-3 rounded-xl bg-panel p-4">
+          <p>{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>
+          {hasExercises && (
+            <button onClick={() => void run(() => activateRoutine(db, routine.id))} className={`${primary} mt-3 w-full`}>Usar esta rutina</button>
+          )}
+        </div>
       )}
       <ErrorText>{error}</ErrorText>
       {editing && (
@@ -143,7 +119,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
               onCancel={() => setDeleting(false)}
               onConfirm={() => void run(async () => {
                 await deleteRoutine(db, routine.id)
-                leaveTo(links.all)
+                leaveTo(paths.routines)
               })}
             />
           ) : (

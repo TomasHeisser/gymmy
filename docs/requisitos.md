@@ -31,7 +31,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa | 1 |
+| RF-01 | Crear, editar, duplicar y borrar rutinas, y elegir cuál está activa. La pestaña Rutinas abre la lista, con la activa primero, y desde ahí se entra a cada una y al catálogo | 1 |
 | RF-02 | Agregar, renombrar y reordenar días y ejercicios | 1 |
 | RF-03 | Definir por ejercicio: series, rango de reps (o un objetivo por serie, como 12-11-11-10), descanso, aproximaciones (ninguna, 1 o 2) y si se hacen hasta el fallo la última serie o todas | 1 |
 | RF-04 | Usar un catálogo de ejercicios compartido entre rutinas. Los que suma una versión nueva aparecen solos, sin repetir los creados a mano ni traer de vuelta los borrados. Si uno cambia de nombre, conserva su historial. Se puede borrar uno que no esté en ninguna rutina: lo entrenado queda, y crearlo de nuevo lo recupera | 1 |
