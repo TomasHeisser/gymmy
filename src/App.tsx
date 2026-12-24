@@ -10,7 +10,7 @@ import { ExerciseScreen } from './features/exercise/ExerciseScreen'
 import { useKeepScreenOn } from './features/rest/KeepScreenOn'
 import { useRestAlert } from './features/rest/RestAlert'
 import { RestBar } from './features/rest/RestBar'
-import { TodayScreen } from './features/today/TodayScreen'
+import { type SelectedDay, TodayScreen } from './features/today/TodayScreen'
 import { useWelcome } from './features/welcome/use-welcome'
 import { Welcome } from './features/welcome/Welcome'
 import { startCloud } from './sync/start'
@@ -30,7 +30,7 @@ export function App() {
   useRestAlert()
   const [ready, setReady] = useState(false)
   const [now, setNow] = useState(() => new Date())
-  const [selectedDayId, setSelectedDayId] = useState<string | null>(null)
+  const [selectedDay, setSelectedDay] = useState<SelectedDay | null>(null)
   const { isNew, finish } = useWelcome(ready)
 
   useEffect(() => {
@@ -41,7 +41,7 @@ export function App() {
       setNow((before) => {
         const today = new Date()
         // Un día elegido ayer no puede tapar el que toca hoy.
-        if (localDate(before) !== localDate(today)) setSelectedDayId(null)
+        if (localDate(before) !== localDate(today)) setSelectedDay(null)
         return today
       })
       setReady(true)
@@ -65,8 +65,8 @@ export function App() {
   return (
     <main className="mx-auto max-w-xl px-4 pb-60 pt-[calc(env(safe-area-inset-top)+1rem)]">
       {isWelcome && <Welcome onDone={finish} />}
-      {route.name === 'today' && !isWelcome && <TodayScreen selectedDayId={selectedDayId} onSelectDay={setSelectedDayId} now={now} />}
-      {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} onFinish={() => setSelectedDayId(null)} />}
+      {route.name === 'today' && !isWelcome && <TodayScreen selected={selectedDay} onSelect={setSelectedDay} now={now} />}
+      {route.name === 'exercise' && <ExerciseScreen key={route.id} id={route.id} onFinish={() => setSelectedDay(null)} />}
       {route.name === 'data' && <DataScreen />}
       <Suspense fallback={null}>
         {route.name === 'history' && <HistoryScreen view={route.view} />}
@@ -79,7 +79,7 @@ export function App() {
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">
         <RestBar currentId={route.name === 'exercise' ? route.id : null} />
-        {route.name !== 'exercise' && !isWelcome && <Tabs current={route.name} />}
+        {route.name !== 'exercise' && !isWelcome && <Tabs current={route.name} onNavigate={() => { if (selectedDay?.isLooking) setSelectedDay(null) }} />}
       </div>
     </main>
   )

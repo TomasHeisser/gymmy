@@ -45,7 +45,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 | ID | Requisito | Fase |
 |---|---|---|
-| RF-10 | Abrir en el día que toca, con la opción de elegir otro. Un día ya hecho esta semana muestra las series que se hicieron. Si hay otro entrenamiento en curso, preguntar si se sigue, se termina o se borra | 1 |
+| RF-10 | Abrir en el día que toca, con la opción de elegir otro. Un día ya hecho esta semana muestra las series que se hicieron, con la fecha de lo recuperado en otro. Si quedó incompleto, se ve cuánto se hizo (6/8). Al terminar, muestra lo próximo sin marcarlo como algo que falta. Si hay otro entrenamiento en curso, preguntar si se sigue, se termina o se borra | 1 |
 | RF-11 | Ver la lista del día con series y reps; al entrar a un ejercicio, el detalle de cada serie | 1 |
 | RF-12 | Prellenar peso y reps con la última vez (reglas abajo) | 1 |
 | RF-13 | Confirmar una serie sin cambios con un solo toque | 1 |
@@ -129,7 +129,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-08 · Día que toca.** El siguiente al último entrenado esta semana. Si no queda ninguno, el primero sin hacer. El orden es libre: faltar no saltea el día, y elegir otro no da por perdido el que tocaba. El lunes vuelve a empezar.
 
-**RN-09 · Pendientes.** Solo son pendientes los ejercicios que faltaron en un día ya empezado. Los de un día sin empezar se pueden adelantar, pero no figuran como faltantes. Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía. Al terminar la semana, lo que falta pasa a omitido.
+**RN-09 · Pendientes.** Solo son pendientes los ejercicios que faltaron en un día ya empezado. Los de un día sin empezar se pueden adelantar, pero no figuran como faltantes. Un ejercicio recuperado se guarda con la fecha real y completa el día al que pertenecía: 6/8 pasa a 7/8 y, con el último, a hecho. Al terminar la semana, lo que falta pasa a omitido.
 
 **RN-10 · Cierre automático.** Si te olvidás de tocar "Finalizar", un entrenamiento sin actividad por 3 horas se da por terminado con la hora de la última serie, para no falsear su duración. No necesita internet, no cierra la cuenta y se puede editar después. Si no tiene series, se descarta.
 
