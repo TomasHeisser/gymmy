@@ -18,7 +18,7 @@ function describeNextSet(sets: SetState[]): string | null {
   const index = sets.findIndex((s) => s.completedAt === null)
   const next = sets[index]
   if (!next) return null
-  if (next.type === 'warmup') return 'el calentamiento'
+  if (next.type === 'warmup') return 'la aproximación'
   if (next.type === 'drop') return 'el drop'
   return `la serie ${sets.slice(0, index + 1).filter((s) => s.type === 'working').length}`
 }

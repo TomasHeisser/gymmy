@@ -15,7 +15,7 @@ import { Confirm } from './Confirm'
 import { Tags } from './Tags'
 import { Title } from '../../ui/Title'
 
-const TYPE_LABEL = { warmup: 'Calent.', working: 'Serie', drop: 'Drop' }
+const TYPE_LABEL = { warmup: 'Aprox.', working: 'Serie', drop: 'Drop' }
 const SCHEDULE_ERROR: Record<ScheduleError, string> = {
   invalid_date: 'Esa fecha no es válida.',
   invalid_minutes: 'La duración tiene que ser de 1 a 1440 minutos.',

@@ -35,8 +35,8 @@ it('la ruta de un ejercicio va y vuelve', () => {
 describe('formatSets', () => {
   const set = (weightKg: number | null, reps: number, type: 'warmup' | 'working' | 'drop' = 'working') => ({ type, weightKg, reps })
   it('junta las series con el mismo peso', () => expect(formatSets([set(110, 10), set(110, 9), set(110, 8)])).toBe('110 kg × 10, 9, 8'))
-  it('separa pesos distintos y nombra calentamientos y drops', () =>
-    expect(formatSets([set(20, 8, 'warmup'), set(40, 12), set(42.5, 10), set(20, 15, 'drop')])).toBe('calent. 20 kg × 8 · 40 kg × 12 · 42,5 kg × 10 · drop 20 kg × 15'))
+  it('separa pesos distintos y nombra aproximaciones y drops', () =>
+    expect(formatSets([set(20, 8, 'warmup'), set(40, 12), set(42.5, 10), set(20, 15, 'drop')])).toBe('aprox. 20 kg × 8 · 40 kg × 12 · 42,5 kg × 10 · drop 20 kg × 15'))
   it('muestra la ayuda y el fallo', () => {
     expect(formatSets([set(-17.5, 8), { ...set(-17.5, 6), toFailure: true }])).toBe('−17,5 kg × 8, 6 (fallo)')
   })

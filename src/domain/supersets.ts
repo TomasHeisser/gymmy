@@ -1,4 +1,4 @@
-import { needsRest } from './set-edits'
+import { needsRest, restAfter } from './set-edits'
 import type { SetValues } from './types'
 
 export interface SupersetMember {
@@ -45,7 +45,7 @@ export function supersetTurn(members: SupersetMember[]): string | null {
 export function supersetRest(members: SupersetMember[], id: string, index: number): number {
   const current = members.find((m) => m.id === id)
   if (!current || !needsRest(current.sets, index)) return 0
-  if (current.sets[index]?.type === 'warmup') return current.restSeconds
+  if (current.sets[index]?.type === 'warmup') return restAfter(current.sets, index, current.restSeconds)
   // Solo espera a quien está una serie atrás: si está más lejos, se lo salteó y no hay vuelta que completar.
   const roundIsOpen = members.some((m) => m.id !== id && hasOpen(m) && countDone(m) === countDone(current) - 1)
   return roundIsOpen ? 0 : Math.max(...members.map((m) => m.restSeconds))

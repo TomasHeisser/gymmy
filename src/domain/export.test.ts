@@ -23,7 +23,7 @@ it('escribe una fila por serie, con BOM, punto y coma y coma decimal', () => {
   expect(csv.startsWith('\uFEFFFecha;')).toBe(true)
   expect(lines(csv)).toEqual([
     'Fecha;Día;Ejercicio;Tipo;Serie;Kg;Reps;Etiquetas;Al fallo',
-    '2026-12-21;Lower;Hack;Calentamiento;1;25;8;;',
+    '2026-12-21;Lower;Hack;Aproximación;1;25;8;;',
     '2026-12-21;Lower;Hack;Efectiva;1;"52,5";10;;',
     '2026-12-21;Lower;Hack;Efectiva;2;"52,5";9;;Sí',
     '2026-12-21;Lower;Hack;Drop;1;0;12;;',

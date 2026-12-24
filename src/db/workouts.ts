@@ -1,7 +1,7 @@
 import { autoClose } from '../domain/auto-close'
 import { prefill, type Prefill } from '../domain/prefill'
 import { toPlan } from '../domain/routine-edits'
-import { applyFailureGoal, laterDoneAt, needsRest, toggleSet } from '../domain/set-edits'
+import { applyFailureGoal, laterDoneAt, restAfter, toggleSet } from '../domain/set-edits'
 import { supersetRest, type SupersetMember, supersetTurn, toBlocks } from '../domain/supersets'
 import type { PastExercise, SetValues } from '../domain/types'
 import { localDate, weekStart } from '../domain/week'
@@ -231,7 +231,7 @@ export async function setCompleted(
     if (state && laterDoneAt(state.sets, index) !== null) return
     const superset = await getSuperset(db, routineExerciseId, now)
     const seconds = superset ? supersetRest(superset.members, routineExerciseId, index)
-      : state && needsRest(state.sets, index) ? state.restSeconds : 0
+      : state ? restAfter(state.sets, index, state.restSeconds) : 0
     if (seconds > 0) await startRest(db, seconds, now)
     else await clearRest(db, now)
   })

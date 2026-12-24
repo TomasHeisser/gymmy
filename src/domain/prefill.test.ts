@@ -66,7 +66,7 @@ describe('RN-01 · prellenado', () => {
     expect(prefill(input({ sets: 2, history: [past({})] })).sets).toHaveLength(2)
   })
 
-  it('conserva drops y calentamientos sin contarlos como efectivas', () => {
+  it('conserva drops y aproximaciones sin contarlos como efectivas', () => {
     const sets = [s(5, 10, 'warmup'), s(10, 15), s(5, 20, 'drop'), s(10, 14)]
     expect(prefill(input({ sets: 2, history: [past({ sets })] })).sets).toEqual(sets)
   })

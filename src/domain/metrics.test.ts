@@ -42,7 +42,7 @@ describe('1RM estimado', () => {
     expect(epley(62.5, 9)).toBe(81.25) // 62,5 × 1,3
   })
 
-  it('toma la mejor serie efectiva; ni drops ni calentamientos compiten', () => {
+  it('toma la mejor serie efectiva; ni drops ni aproximaciones compiten', () => {
     const [track] = buildTracks(input([workout(0, 0, {
       bench: [set(200, 5, 'warmup'), set(80, 12), set(90, 10), set(85, 11), set(150, 10, 'drop')],
     })]))
@@ -100,7 +100,7 @@ describe('RN-06 · volumen', () => {
     expect(setVolume({ ...base, usesTwoDumbbells: true, isUnilateral: true }, set(20, 10), null)).toBe(800)
   })
 
-  it('suma drops, no calentamientos', () => {
+  it('suma drops, no aproximaciones', () => {
     const [track] = buildTracks(input([workout(0, 0, { bench: [set(40, 10, 'warmup'), set(80, 10), set(40, 12, 'drop')] })]))
     expect(track?.points[0]?.volumeKg).toBe(1280) // 800 + 480
   })

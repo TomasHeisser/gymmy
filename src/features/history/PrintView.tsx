@@ -9,7 +9,7 @@ import './print.css'
 
 const longDate = new Intl.DateTimeFormat('es-AR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const shortDate = new Intl.DateTimeFormat('es-AR', { dateStyle: 'short' })
-const PREFIX = { warmup: 'Calent. ', working: '', drop: 'Drop ' }
+const PREFIX = { warmup: 'Aprox. ', working: '', drop: 'Drop ' }
 
 const isInstalledOnPhone = () => navigator.maxTouchPoints > 0 && window.matchMedia('(display-mode: standalone)').matches
 
