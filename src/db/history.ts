@@ -3,7 +3,7 @@ import { canConfirm } from '../domain/set-edits'
 import type { SetValues } from '../domain/types'
 import { localDate, parseLocalDate, weekStart } from '../domain/week'
 import { alive, byPosition, type GymmyDb, newRow, type Session, type SessionExercise, type WorkoutSet } from './schema'
-import { ensurePastWeek } from './workouts'
+import { ensurePastWeek, getOpenSession } from './workouts'
 
 export interface PastSet extends SetValues {
   id: string
@@ -44,6 +44,14 @@ export async function getWorkouts(db: GymmyDb): Promise<PastWorkout[]> {
   // Se usa casi todo: leer las tablas enteras es más rápido que buscar miles de claves.
   const [rows, sets] = await Promise.all([db.sessionExercises.toArray(), db.sets.toArray()])
   return assemble(db, sessions, rows, sets)
+}
+
+/** Fecha del entrenamiento en curso, si ya tiene alguna serie hecha. */
+export async function getOngoingDate(db: GymmyDb): Promise<string | null> {
+  const open = await getOpenSession(db)
+  if (!open) return null
+  const { sets } = await getContents(db, open.id)
+  return sets.some((s) => s.completedAt !== null) ? open.date : null
 }
 
 /** Los entrenamientos en los que faltó algo de lo planeado, por id. */

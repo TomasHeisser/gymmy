@@ -383,6 +383,8 @@ export interface Streak {
   days: number
   /** Días que faltan para que la semana en curso no la corte al terminar. */
   missing: number
+  /** Días hechos y planeados de la semana en curso. Cuenta el de hoy desde la primera serie, igual que `missing`. */
+  week: { done: number; planned: number } | null
   /** Semana en curso en pausa. */
   isPaused: boolean
   /** Lunes de la semana que la cortó, mientras pausarla alcance para recuperarla. */
@@ -407,6 +409,7 @@ export function countStreak(weeks: WeekMetrics[]): Streak {
   const isRecoverable = since.every((w) => w.isPaused) && past.slice(0, broken + 1).some((w) => w.trainedDays > 0)
   return {
     days: sum(counted.map((w) => w.trainedDays)), missing,
+    week: current?.isCurrent && current.adherence ? { done: current.adherence.done, planned: current.adherence.planned } : null,
     isPaused: current?.isCurrent === true && current.isPaused,
     cutBy: isRecoverable ? past[broken]?.weekStart ?? null : null,
   }

@@ -1,3 +1,4 @@
+import { paths } from '../../app/route'
 import type { PastWorkout } from '../../db/history'
 import { monthDays, parseLocalDate } from '../../domain/week'
 
@@ -10,6 +11,8 @@ interface Props {
   first: string
   last: string
   today: string
+  /** Día con un entrenamiento sin finalizar. */
+  ongoing: string | null
   workouts: PastWorkout[]
   /** Día abierto: el único en ámbar pleno, o con borde si no tiene entrenamiento. */
   selected: string | null
@@ -23,8 +26,9 @@ export function shiftMonth(month: string, by: number): string {
   return `${moved.getFullYear()}-${String(moved.getMonth() + 1).padStart(2, '0')}`
 }
 
-export function Calendar({ month, first, last, today, workouts, selected, onChange, onPick }: Props) {
+export function Calendar({ month, first, last, today, ongoing, workouts, selected, onChange, onPick }: Props) {
   const byDate = Map.groupBy(workouts, (w) => w.date)
+  const trained = byDate.size + (ongoing?.startsWith(month) && !byDate.has(ongoing) ? 1 : 0)
   const title = monthName.format(parseLocalDate(`${month}-01`)).replace(' de ', ' ')
   const step = 'grid size-11 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
   return (
@@ -33,7 +37,7 @@ export function Calendar({ month, first, last, today, workouts, selected, onChan
         <button aria-label="Mes anterior" disabled={month <= first} onClick={() => onChange(shiftMonth(month, -1))} className={step}>‹</button>
         <h2 className="text-center text-xl font-bold leading-tight first-letter:uppercase">
           {title}
-          <span className="block text-base font-normal text-suave">{byDate.size === 1 ? '1 día entrenado' : `${byDate.size} días entrenados`}</span>
+          <span className="block text-base font-normal text-suave">{trained === 1 ? '1 día entrenado' : `${trained} días entrenados`}</span>
         </h2>
         <button aria-label="Mes siguiente" disabled={month >= last} onClick={() => onChange(shiftMonth(month, 1))} className={step}>›</button>
       </div>
@@ -44,6 +48,9 @@ export function Calendar({ month, first, last, today, workouts, selected, onChan
           const day = Number(date.slice(8))
           const done = byDate.get(date)
           const isToday = date === today
+          if (!done && date === ongoing) {
+            return <a key={i} href={paths.today} aria-label={`${day}: entrenamiento en curso`} className="grid h-11 place-items-center rounded-xl border border-acento bg-acento/20 font-titulo text-xl font-bold text-acento">{day}</a>
+          }
           if (!done && date >= today) {
             return <span key={i} className={`grid h-11 place-items-center font-titulo text-xl ${isToday ? 'rounded-xl border border-suave' : 'text-suave/50'}`}>{day}</span>
           }
