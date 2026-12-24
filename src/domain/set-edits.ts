@@ -15,9 +15,10 @@ export const laterDoneAt = (sets: Pick<EditableSet, 'completedAt'>[], index: num
 
 /**
  * Confirma o desmarca. Al confirmar, completa las series vacías que siguen: la primera vez se escribe una sola.
+ * También las que están en 0, que es como arrancan los ejercicios con peso corporal.
  * Una corrección no puede quedar con una hora posterior a la serie que sigue.
  */
-export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: string): T[] {
+export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: string, isFirstTime = false): T[] {
   const target = sets[index]
   if (!target) return sets
   if (target.completedAt !== null) return sets.map((s, i) => (i === index ? { ...s, completedAt: null } : s))
@@ -25,7 +26,7 @@ export function toggleSet<T extends EditableSet>(sets: T[], index: number, at: s
   return sets.map((s, i) => {
     if (i === index) return { ...s, completedAt: laterDoneAt(sets, index) ?? at }
     if (i > index && target.type === 'working' && isOpenWorking(s)) {
-      return { ...s, weightKg: s.weightKg ?? target.weightKg, reps: s.reps ?? target.reps }
+      return { ...s, weightKg: (isFirstTime && s.weightKg === 0 ? null : s.weightKg) ?? target.weightKg, reps: s.reps ?? target.reps }
     }
     return s
   })
@@ -43,16 +44,33 @@ export function editSet<T extends EditableSet>(sets: T[], index: number, patch: 
 /** RN-04 con reps por serie: sube lo mismo en todas y conserva la diferencia de peso entre ellas. */
 export function raiseEach<T extends EditableSet>(sets: T[], stepKg: number, targets: number[]): T[] {
   let nth = 0
-  return shiftWeights(sets, stepKg).map((s) => {
+  return sets.map((s) => {
     if (s.type !== 'working') return s
     const reps = targets[nth++] ?? s.reps
-    return s.completedAt === null ? { ...s, reps } : s
+    return s.completedAt === null ? { ...s, weightKg: s.weightKg === null ? null : s.weightKg + stepKg, reps } : s
   })
 }
 
-/** Suma o resta a las efectivas sin confirmar. Nunca baja de 0. */
-export function shiftWeights<T extends EditableSet>(sets: T[], deltaKg: number): T[] {
-  return sets.map((s) => (isOpenWorking(s) && s.weightKg !== null ? { ...s, weightKg: Math.max(0, s.weightKg + deltaKg) } : s))
+/** Suma o resta a las efectivas sin confirmar. Nunca cruza el 0: el lastre no pasa a ser ayuda, ni al revés. */
+export function shiftWeights<T extends EditableSet>(sets: T[], deltaKg: number, isAssisted = false): T[] {
+  return sets.map((s) => {
+    if (!isOpenWorking(s) || s.weightKg === null) return s
+    // En una serie sin peso no hay signo: decide lo que esté elegido.
+    const limit = s.weightKg < 0 || (s.weightKg === 0 && isAssisted) ? Math.min : Math.max
+    return { ...s, weightKg: limit(0, s.weightKg + deltaKg) }
+  })
+}
+
+/** Hay ayuda si alguna serie la tiene: puede haber otras sin nada. */
+export const hasAssistance = (sets: Pick<SetValues, 'weightKg'>[]) => sets.some((s) => s.weightKg !== null && s.weightKg < 0)
+
+/** Pasa de lastre a ayuda, o al revés, lo que falta confirmar. */
+export function setAssistance<T extends EditableSet>(sets: T[], isAssisted: boolean): T[] {
+  return sets.map((s) => {
+    if (s.completedAt !== null || !s.weightKg) return s
+    const size = Math.abs(s.weightKg)
+    return { ...s, weightKg: isAssisted ? -size : size }
+  })
 }
 
 /** RN-04: aplica la sugerencia; las reps vuelven al mínimo del rango. */
@@ -60,8 +78,9 @@ export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: numb
   return sets.map((s) => (isOpenWorking(s) ? { ...s, weightKg, reps: repsMin } : s))
 }
 
+/** Una parte del peso. Con ayuda, más liviano es más ayuda: el 80 % de −20 es −24, no −16. */
 const share = (weightKg: number | null, part: number, stepKg: number) =>
-  weightKg === null ? null : Math.round((weightKg * part) / stepKg) * stepKg
+  weightKg === null ? null : Math.round((weightKg - Math.abs(weightKg) * (1 - part)) / stepKg) * stepKg || 0
 
 const extra = (type: 'warmup' | 'drop', weightKg: number | null, reps: number | null) =>
   ({ id: null, type, weightKg, reps, completedAt: null })

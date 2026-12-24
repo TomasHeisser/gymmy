@@ -8,9 +8,10 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, raiseEach, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, raiseEach, setAssistance, shiftWeights } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
+import { AssistToggle } from '../../ui/AssistToggle'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
@@ -77,7 +78,7 @@ function Workout({ id }: { id: string }) {
         onHideNotes={() => setShowNotes(false)}
         onOptions={() => setShowOptions(true)}
       />
-      <Sets state={state} superset={superset} isDeload={isDeload} />
+      <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
@@ -139,6 +140,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
 function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: Superset | null; isDeload: boolean }) {
   const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
+  const [choseAssisted, setChoseAssisted] = useState(() => hasAssistance(sets))
   const change = (edit: (sets: SetState[]) => SetState[]) => void changeSets(db, planned.id, edit)
 
   // En una descarga no tiene sentido proponer subir.
@@ -147,6 +149,8 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const untouched = open.length > 0 && open.length === sets.filter((s) => s.type === 'working').length
   const deloadTo = isDeload && untouched ? suggestDeload(sets, prefill.sets, step) : null
   const current = sets.findIndex((s) => s.completedAt === null)
+  // Mandan los kilos sin confirmar: subir de −2,5 puede terminar en lastre. Si no hay, lo elegido.
+  const isAssisted = hasAssistance(open) || (choseAssisted && !open.some((s) => s.weightKg !== null && s.weightKg > 0))
   const canShift = open.some((s) => s.weightKg !== null)
   const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
@@ -172,6 +176,17 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       )}
       {prefill.otherGymWeightKg !== null && (
         <p className="mb-4 rounded-xl bg-panel px-4 py-3 text-suave">En otro gimnasio usaste {formatKg(prefill.otherGymWeightKg)} kg.</p>
+      )}
+
+      {exercise.equipment === 'bodyweight' && (
+        <AssistToggle
+          isAssisted={isAssisted}
+          onChange={(on) => {
+            setChoseAssisted(on)
+            // Sin kilos no hay nada que cambiar, y guardar empezaría el entrenamiento.
+            if (sets.some((s) => s.completedAt === null && s.weightKg)) change((s) => setAssistance(s, on))
+          }}
+        />
       )}
 
       <div aria-hidden className={`${ROW} -mx-2 mb-1.5 text-center text-[0.9375rem] text-suave`}>
@@ -210,7 +225,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                   </span>
                 )}
               </div>
-              <NumberField label={`${name}, kilos`} look={look} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
+              <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
               <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
               <button
                 aria-label={`${done ? 'Desmarcar' : 'Confirmar'} ${name}`}
@@ -237,8 +252,8 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
 
       <p className="mb-2 mt-5 text-[0.9375rem] text-suave">Series sin confirmar</p>
       <div className="grid grid-cols-2 gap-2">
-        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step))} className={button}>− {formatKg(step)}</button>
-        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step))} className={button}>+ {formatKg(step)}</button>
+        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={button}>− {formatKg(step)}</button>
+        <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
         <button disabled={sets.some((s) => s.type === 'warmup')} onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
         <button onClick={() => change((s) => addDrop(s, step))} className={button}>Drop</button>
       </div>

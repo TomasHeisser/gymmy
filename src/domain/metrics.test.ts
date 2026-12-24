@@ -113,6 +113,13 @@ describe('peso corporal', () => {
     expect(track?.points[0]).toMatchObject({ volumeKg: 900, e1rm: 120, isPartial: false })
   })
 
+  it('la ayuda se resta; sin registro no resta volumen', () => {
+    const dips = { equipment: 'bodyweight' as const, isUnilateral: false, usesTwoDumbbells: false }
+    const set = { type: 'working' as const, weightKg: -20, reps: 10 }
+    expect(setVolume(dips, set, 80)).toBe(600)
+    expect(setVolume(dips, set, null)).toBe(0)
+  })
+
   it('sin registro, cuenta solo el lastre, avisa y no estima 1RM', () => {
     const own = input([workout(0, 0, { 'pull-up': [set(0, 12), set(10, 8)] })])
     expect(buildTracks(own)[0]?.points[0]).toMatchObject({ volumeKg: 80, e1rm: null, isPartial: true, best: { weightKg: 10, reps: 8 } })

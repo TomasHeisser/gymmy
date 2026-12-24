@@ -210,16 +210,18 @@ export async function setCompleted(
   db: GymmyDb, routineExerciseId: string, index: number, completed: boolean, now = new Date(),
 ): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
-    const isCompleted = async () => {
-      const set = (await getExercise(db, routineExerciseId))?.sets[index]
+    const isCompleted = (state: ExerciseState | null | undefined) => {
+      const set = state?.sets[index]
       return set ? set.completedAt !== null : completed
     }
-    if ((await isCompleted()) === completed) return
-    await changeSets(db, routineExerciseId, (sets) => toggleSet(sets, index, now.toISOString()), now)
-    // Sin peso o sin reps, la serie no se confirma.
-    if (!completed || !(await isCompleted())) return
-
+    const before = await getExercise(db, routineExerciseId)
+    if (isCompleted(before) === completed) return
+    const isFirstTime = before?.prefill.previous.length === 0
+    await changeSets(db, routineExerciseId, (sets) => toggleSet(sets, index, now.toISOString(), isFirstTime), now)
     const state = await getExercise(db, routineExerciseId)
+    // Sin peso o sin reps, la serie no se confirma.
+    if (!completed || !isCompleted(state)) return
+
     // Corregir una serie anterior no reinicia el descanso de la última.
     if (state && laterDoneAt(state.sets, index) !== null) return
     const superset = await getSuperset(db, routineExerciseId, now)

@@ -119,9 +119,9 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 | Barra | El total, con la barra incluida |
 | Máquina con discos | El total de discos |
 | Unilateral | Peso y reps **por lado** |
-| Peso corporal | Solo el lastre; 0 si no hay |
+| Peso corporal | El lastre; 0 si no hay. La ayuda, de una máquina o una banda, va en negativo: 20 kg de ayuda es −20 |
 
-**RN-06 · Volumen.** `peso × reps`, por 2 si usa dos mancuernas y por 2 si es unilateral. Solo cuentan series efectivas y drops confirmados.
+**RN-06 · Volumen.** `peso × reps`, por 2 si usa dos mancuernas y por 2 si es unilateral. Solo cuentan series efectivas y drops confirmados. Con peso corporal, el lastre se suma al peso registrado y la ayuda se resta.
 
 **RN-07 · Series por músculo.** El primario suma 1 y cada secundario 0,5. Un drop no suma otra serie.
 
@@ -145,7 +145,7 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-17 · Corregir una serie.** Volver a confirmar una serie anterior a otra ya hecha no reinicia el descanso.
 
-**RN-18 · Calentamiento.** Con un toque se agregan dos series antes de las efectivas: 8 reps al 50 % del peso y 4 al 80 %. Con poco peso, si el redondeo las iguala, va una sola. No suman volumen ni series.
+**RN-18 · Calentamiento.** Con un toque se agregan dos series antes de las efectivas: 8 reps al 50 % del peso y 4 al 80 %. Con poco peso, si el redondeo las iguala, va una sola. No suman volumen ni series. Con ayuda, más liviano es más ayuda: 150 % y 120 %.
 
 ## Requisitos no funcionales
 

@@ -107,10 +107,10 @@ export function bodyWeightOn(entries: BodyWeightEntry[], date: string): number |
 
 type LoadTraits = Pick<MetricExercise, 'equipment' | 'isUnilateral' | 'usesTwoDumbbells'>
 
-/** Peso que se mueve. `null` si depende de un peso corporal que no se conoce. */
+/** Peso que se mueve: la ayuda resta. `null` si depende de un peso corporal que no se conoce. */
 function loadOf(exercise: LoadTraits, weightKg: number, bodyWeightKg: number | null): number | null {
   if (exercise.equipment !== 'bodyweight') return weightKg
-  return bodyWeightKg === null ? null : bodyWeightKg + weightKg
+  return bodyWeightKg === null ? null : Math.max(0, bodyWeightKg + weightKg)
 }
 
 /**
@@ -119,7 +119,7 @@ function loadOf(exercise: LoadTraits, weightKg: number, bodyWeightKg: number | n
  */
 export function setVolume(exercise: LoadTraits, set: SetValues, bodyWeightKg: number | null): number {
   if (set.type === 'warmup' || !isCounted(set)) return 0
-  const load = loadOf(exercise, set.weightKg, bodyWeightKg) ?? set.weightKg
+  const load = loadOf(exercise, set.weightKg, bodyWeightKg) ?? Math.max(0, set.weightKg)
   return load * set.reps * (exercise.usesTwoDumbbells ? 2 : 1) * (exercise.isUnilateral ? 2 : 1)
 }
 

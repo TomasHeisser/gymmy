@@ -6,8 +6,9 @@ import {
   removeExercise, removeSet, reschedule, type ScheduleError, setPastBadDay,
 } from '../../db/history'
 import { db } from '../../db/schema'
-import { canConfirm } from '../../domain/set-edits'
+import { canConfirm, hasAssistance } from '../../domain/set-edits'
 import { localDate, parseLocalDate } from '../../domain/week'
+import { AssistToggle } from '../../ui/AssistToggle'
 import { NumberField } from '../../ui/NumberField'
 import { Switch } from '../../ui/Switch'
 import { Confirm } from './Confirm'
@@ -135,10 +136,12 @@ function Schedule({ workout }: { workout: PastWorkout }) {
 const ROW = 'grid grid-cols-[1fr_5.5rem_4.5rem_2.75rem] items-center gap-2'
 
 function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
-  const { id, name, isUnilateral, sets, nextSet } = exercise
+  const { id, name, isUnilateral, isBodyweight, sets, nextSet } = exercise
   /** Id de lo que se está por quitar: el ejercicio o una de sus series. */
   const [removing, setRemoving] = useState<string | null>(null)
   const [isAdding, setIsAdding] = useState(false)
+  /** Solo afecta lo que se escriba: cambiarlo no toca las series ya hechas. */
+  const [isAssisted, setIsAssisted] = useState(() => hasAssistance(sets))
 
   return (
     <section>
@@ -154,6 +157,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
         </div>
       )}
 
+      {isBodyweight && <AssistToggle isAssisted={isAssisted} onChange={setIsAssisted} />}
       {sets.length > 0 && (
         <div aria-hidden className={`${ROW} mb-1 text-center text-[0.9375rem] text-suave`}><span /><span>kg</span><span>reps</span></div>
       )}
@@ -173,7 +177,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
                   }}
                 />
               ) : (
-                <SetRow set={set} label={label} exerciseName={name} onRemove={() => setRemoving(set.id)} />
+                <SetRow set={set} label={label} exerciseName={name} isAssisted={isAssisted} onRemove={() => setRemoving(set.id)} />
               )}
             </li>
           )
@@ -182,20 +186,20 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
       {sets.length === 0 && !isAdding && <p className="mb-2 text-suave">Sin series hechas.</p>}
 
       {isAdding
-        ? <NewSet exerciseId={id} initial={nextSet} onClose={() => setIsAdding(false)} />
+        ? <NewSet exerciseId={id} initial={nextSet} isAssisted={isAssisted} onClose={() => setIsAdding(false)} />
         : <button onClick={() => setIsAdding(true)} aria-label={`Agregar serie a ${name}`} className={`${secondary} mt-2`}>Agregar serie</button>}
     </section>
   )
 }
 
-function SetRow({ set, label, exerciseName, onRemove }: { set: PastSet; label: string; exerciseName: string; onRemove: () => void }) {
+function SetRow({ set, label, exerciseName, isAssisted, onRemove }: { set: PastSet; label: string; exerciseName: string; isAssisted: boolean; onRemove: () => void }) {
   const field = `${exerciseName}, ${label}`
   return (
     <div className={`py-1 ${canConfirm(set) ? '' : 'rounded-xl border border-acento'}`}>
       <div className={ROW}>
         <span className="text-suave">{label}</span>
         {/* Al vaciar un campo no se guarda nada: al salir vuelve el valor anterior. */}
-        <NumberField label={`${field}, kilos`} value={set.weightKg} onChange={(weightKg) => { if (weightKg !== null) void correctSet(db, set.id, { weightKg }) }} />
+        <NumberField label={`${field}, kilos`} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => { if (weightKg !== null) void correctSet(db, set.id, { weightKg }) }} />
         <NumberField label={`${field}, repeticiones`} integer value={set.reps} onChange={(reps) => { if (reps !== null) void correctSet(db, set.id, { reps }) }} />
         <button onClick={onRemove} aria-label={`Quitar ${field}`} className="grid size-11 place-items-center text-suave">✕</button>
       </div>
@@ -204,7 +208,7 @@ function SetRow({ set, label, exerciseName, onRemove }: { set: PastSet; label: s
   )
 }
 
-function NewSet({ exerciseId, initial, onClose }: { exerciseId: string; initial: PastWorkoutExercise['nextSet']; onClose: () => void }) {
+function NewSet({ exerciseId, initial, isAssisted, onClose }: { exerciseId: string; initial: PastWorkoutExercise['nextSet']; isAssisted: boolean; onClose: () => void }) {
   const [values, setValues] = useState(initial)
 
   async function add() {
@@ -216,7 +220,7 @@ function NewSet({ exerciseId, initial, onClose }: { exerciseId: string; initial:
     <div className="mt-2 rounded-xl border border-acento px-3 py-2">
       <div className={ROW}>
         <span className="text-suave">Nueva</span>
-        <NumberField label="Serie nueva, kilos" value={values.weightKg} onChange={(weightKg) => setValues({ ...values, weightKg })} />
+        <NumberField label="Serie nueva, kilos" negative={isAssisted} value={values.weightKg} onChange={(weightKg) => setValues({ ...values, weightKg })} />
         <NumberField label="Serie nueva, repeticiones" integer value={values.reps} onChange={(reps) => setValues({ ...values, reps })} />
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3">
