@@ -92,6 +92,7 @@ La rutina activa es un puntero y no un `is_active` en cada rutina: así es impos
 | `position` | entero | |
 | `type` | enum | `warmup`, `working`, `drop` |
 | `weight_kg` | decimal | Con peso corporal: lastre, o ayuda en negativo |
+| `to_failure` | booleano, opcional | Se hizo hasta el fallo |
 | `reps` | entero | |
 | `completed_at` | instante UTC | Vacío = prellenada, todavía no hecha |
 

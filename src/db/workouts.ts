@@ -61,7 +61,7 @@ export async function getHistory(db: GymmyDb, exerciseId: string): Promise<PastE
       startedAt: session.startedAt,
       isNormal: !session.isBadDay && !deloads.has(session.weekStart),
       sets: sets.filter((s) => s.sessionExerciseId === row.id).sort(byPosition)
-        .map(({ type, weightKg, reps }) => ({ type, weightKg, reps })),
+        .map(({ type, weightKg, reps, toFailure }) => ({ type, weightKg, reps, toFailure })),
     }]
   })
 }
@@ -101,7 +101,7 @@ export async function getExercise(db: GymmyDb, routineExerciseId: string): Promi
     history: await getHistory(db, exercise.id),
   })
   const sets: SetState[] = current
-    ? (await getSets(db, current.id)).map(({ id, type, weightKg, reps, completedAt }) => ({ id, type, weightKg, reps, completedAt }))
+    ? (await getSets(db, current.id)).map(({ id, type, weightKg, reps, toFailure, completedAt }) => ({ id, type, weightKg, reps, toFailure, completedAt }))
     : filled.sets.map((s) => ({ ...s, id: null, completedAt: null }))
 
   return {
@@ -149,8 +149,11 @@ export async function changeSets(
     const removed = before.filter((s) => !kept.has(s.id)).map((s) => ({ ...s, deletedAt: at, updatedAt: at }))
     const saved = after.map((set, position): WorkoutSet => {
       const old = before.find((s) => s.id === set.id)
-      const { type, weightKg, reps, completedAt } = set
-      return { ...(old ?? newRow(now)), sessionExerciseId: row.id, position, type, weightKg, reps, completedAt, updatedAt: at }
+      const { type, weightKg, reps, toFailure, completedAt } = set
+      return {
+        ...(old ?? newRow(now)), sessionExerciseId: row.id, position, type, weightKg, reps, completedAt, updatedAt: at,
+        ...(toFailure !== undefined && { toFailure }),
+      }
     })
     await db.sets.bulkPut([...removed, ...saved])
   })

@@ -42,7 +42,7 @@ const SAMPLES: { [T in SyncTable]: Required<Rows[T]> } = {
   sessionExercises: {
     ...base('se'), sessionId: 's', exerciseId: 'e', routineExerciseId: null, position: 0, sets: 3, repsMin: 8, repsMax: 12, restSeconds: 180,
   },
-  sets: { ...base('x'), deletedAt: at, sessionExerciseId: 'se', position: 0, type: 'working', weightKg: 101.25, reps: 8, completedAt: at },
+  sets: { ...base('x'), deletedAt: at, sessionExerciseId: 'se', position: 0, type: 'working', weightKg: 101.25, reps: 8, toFailure: true, completedAt: at },
   profile: { ...base('profile'), heightCm: 170, birthDate: '2000-01-31', sex: 'female', activityLevel: 'light', goal: 'maintain', calorieAdjustment: -150 },
   bodyWeights: { ...base('bw'), date: '2026-12-21', weightKg: 70.4 },
   bodyMeasurements: { ...base('bm'), date: '2026-12-21', type: 'waist', valueCm: 80.5 },

@@ -80,7 +80,7 @@ async function assemble(db: GymmyDb, sessions: Session[], rows: SessionExercise[
         name: exercise?.name ?? 'Ejercicio',
         isUnilateral: exercise?.isUnilateral ?? false,
         isBodyweight: exercise?.equipment === 'bodyweight',
-        sets: done.map(({ id, type, weightKg, reps }) => ({ id, type, weightKg, reps })),
+        sets: done.map(({ id, type, weightKg, reps, toFailure }) => ({ id, type, weightKg, reps, toFailure })),
         nextSet: { weightKg: base?.weightKg ?? null, reps: base?.reps ?? null },
       }
     }),
@@ -93,6 +93,10 @@ export async function correctSet(
 ): Promise<void> {
   if (!canConfirm({ type: 'working', weightKg: 0, reps: 1, ...patch })) return
   await db.sets.update(id, { ...patch, updatedAt: now.toISOString() })
+}
+
+export const setPastFailure = async (db: GymmyDb, id: string, toFailure: boolean, now = new Date()): Promise<void> => {
+  await db.sets.update(id, { toFailure, updatedAt: now.toISOString() })
 }
 
 /** Agrega una serie efectiva ya hecha al final del ejercicio. */

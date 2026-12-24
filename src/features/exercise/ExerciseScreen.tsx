@@ -8,7 +8,7 @@ import {
 } from '../../db/workouts'
 import { applyDeload, suggestDeload } from '../../domain/deload'
 import { improvement, pendingRaise } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, raiseEach, setAssistance, shiftWeights } from '../../domain/set-edits'
+import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, hasAssistance, lastDoneIndex, raiseEach, setAssistance, setFailure, shiftWeights } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -137,6 +137,9 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
   )
 }
 
+/** Cuántas del mismo tipo hay antes. */
+const nthOf = (sets: SetState[], index: number) => sets.slice(0, index).filter((s) => s.type === sets[index]?.type).length
+
 function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: Superset | null; isDeload: boolean }) {
   const { planned, exercise, prefill, sets } = state
   const step = exercise.weightStepKg
@@ -151,6 +154,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
   const current = sets.findIndex((s) => s.completedAt === null)
   // Mandan los kilos sin confirmar: subir de −2,5 puede terminar en lastre. Si no hay, lo elegido.
   const isAssisted = hasAssistance(open) || (choseAssisted && !open.some((s) => s.weightKg !== null && s.weightKg > 0))
+  const lastDone = lastDoneIndex(sets)
   const canShift = open.some((s) => s.weightKg !== null)
   const button = 'h-12 rounded-xl border border-linea font-semibold active:bg-panel disabled:opacity-40'
 
@@ -194,7 +198,7 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
       </div>
       <ol className="-mx-2 space-y-1">
         {sets.map((set, i) => {
-          const nth = sets.slice(0, i).filter((s) => s.type === set.type).length
+          const nth = nthOf(sets, i)
           const last = prefill.previous.filter((s) => s.type === set.type)[nth]
           const name = `${TYPE_LABEL[set.type]} ${nth + 1}`
           const done = set.completedAt !== null
@@ -202,6 +206,10 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
           const soft = isCurrent ? 'text-sobre-acento-suave' : 'text-suave'
           const look = isCurrent ? 'current' : 'set'
           const better = done && set.type === 'working' ? improvement(last, set) : null
+          const result = [
+            better && ('kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`),
+            done && set.toFailure && 'fallo',
+          ].filter(Boolean).join(' · ')
           return (
             <li
               // Por posición: el id aparece al guardar la primera tecla y cambiarlo cerraría el teclado.
@@ -219,11 +227,9 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
                 )}
                 {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
                 {!last && set.type === 'working' && '—'}
-                {better && (
-                  <span className="block font-semibold text-acento">
-                    {'kg' in better ? `+${formatKg(better.kg)} kg` : `+${better.reps} ${better.reps === 1 ? 'rep' : 'reps'}`}
-                  </span>
-                )}
+                {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
+                {!done && last?.toFailure && <span className="block">al fallo</span>}
+                {result && <span className="block whitespace-nowrap font-semibold text-acento">{result}</span>}
               </div>
               <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
               <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
@@ -256,6 +262,15 @@ function Sets({ state, superset, isDeload }: { state: ExerciseState; superset: S
         <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={button}>+ {formatKg(step)}</button>
         <button disabled={sets.some((s) => s.type === 'warmup')} onClick={() => change((s) => addWarmup(s, step))} className={button}>Calentamiento</button>
         <button onClick={() => change((s) => addDrop(s, step))} className={button}>Drop</button>
+        <button
+          disabled={lastDone === -1}
+          aria-pressed={sets[lastDone]?.toFailure ?? false}
+          onClick={() => change((s) => setFailure(s, lastDone, !s[lastDone]?.toFailure))}
+          className={`${button} col-span-2 flex items-center justify-center gap-3`}
+        >
+          {lastDone === -1 ? 'Llegué al fallo' : `${TYPE_LABEL[sets[lastDone]!.type]} ${nthOf(sets, lastDone) + 1}: llegué al fallo`}
+          <Check on={sets[lastDone]?.toFailure ?? false} />
+        </button>
       </div>
     </>
   )

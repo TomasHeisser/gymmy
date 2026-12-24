@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { weekStart } from '../domain/week'
-import { addDoneSet, correctSet, deleteWorkout, getWorkout, getWorkouts, removeExercise, removeSet, reschedule, setPastBadDay } from './history'
+import { addDoneSet, correctSet, deleteWorkout, getWorkout, getWorkouts, removeExercise, removeSet, reschedule, setPastBadDay, setPastFailure } from './history'
 import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { getWeek } from './week'
@@ -67,6 +67,12 @@ describe('series', () => {
     expect(next?.sets[0]).toMatchObject({ id: null, weightKg: 57.5, reps: 7 })
     expect(next?.prefill.previous[0]).toMatchObject({ weightKg: 57.5, reps: 7 })
     expect((await db.sets.get(set!.id))?.updatedAt).toBe(now.toISOString())
+  })
+
+  it('el fallo se puede corregir después', async () => {
+    const [set] = (await only()).exercises[0]!.sets
+    await setPastFailure(db, set!.id, true, now)
+    expect((await only()).exercises[0]!.sets[0]?.toFailure).toBe(true)
   })
 
   it('no guarda reps inválidas ni agrega series incompletas', async () => {

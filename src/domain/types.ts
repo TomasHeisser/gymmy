@@ -26,6 +26,8 @@ export interface SetValues {
   type: SetType
   weightKg: number | null
   reps: number | null
+  /** Se hizo hasta el fallo. Opcional: solo está si alguna vez se marcó. */
+  toFailure?: boolean
 }
 
 export interface Prescription {

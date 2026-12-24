@@ -3,7 +3,7 @@ import { type FormEvent, useState } from 'react'
 import { paths } from '../../app/route'
 import {
   addDoneSet, correctSet, deleteWorkout, getWorkout, type PastSet, type PastWorkout, type PastWorkoutExercise,
-  removeExercise, removeSet, reschedule, type ScheduleError, setPastBadDay,
+  removeExercise, removeSet, reschedule, type ScheduleError, setPastBadDay, setPastFailure,
 } from '../../db/history'
 import { db } from '../../db/schema'
 import { canConfirm, hasAssistance } from '../../domain/set-edits'
@@ -197,7 +197,17 @@ function SetRow({ set, label, exerciseName, isAssisted, onRemove }: { set: PastS
   return (
     <div className={`py-1 ${canConfirm(set) ? '' : 'rounded-xl border border-acento'}`}>
       <div className={ROW}>
-        <span className="text-suave">{label}</span>
+        {set.type === 'warmup' ? <span className="text-suave">{label}</span> : (
+          <button
+            aria-pressed={set.toFailure ?? false}
+            aria-label={`${field}, al fallo`}
+            onClick={() => void setPastFailure(db, set.id, !set.toFailure)}
+            className="min-h-12 text-left leading-tight text-suave"
+          >
+            {label}
+            <span className={`block text-[0.9375rem] ${set.toFailure ? 'font-semibold text-acento' : ''}`}>{set.toFailure ? '✓ Al fallo' : 'Al fallo'}</span>
+          </button>
+        )}
         {/* Al vaciar un campo no se guarda nada: al salir vuelve el valor anterior. */}
         <NumberField label={`${field}, kilos`} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => { if (weightKg !== null) void correctSet(db, set.id, { weightKg }) }} />
         <NumberField label={`${field}, repeticiones`} integer value={set.reps} onChange={(reps) => { if (reps !== null) void correctSet(db, set.id, { reps }) }} />
