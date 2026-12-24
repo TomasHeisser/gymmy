@@ -145,6 +145,50 @@ describe('lista de autorizados', () => {
   })
 })
 
+describe('invitar personas', () => {
+  const people = (user: string | null) => server.as<{ email: string; is_admin: boolean; has_joined: boolean }>(user, 'select * from public.allowed_people()')
+  const allow = (user: string | null, email: string | null) => server.as(user, 'select public.allow_person($1)', [email])
+  const remove = (user: string | null, email: string) => server.as(user, 'select public.remove_person($1)', [email])
+  let admin: string
+
+  beforeAll(async () => {
+    admin = await server.addUser('admin@example.com')
+    await server.pg.query(`update private.allowed_emails set is_admin = true where email = 'admin@example.com'`)
+  })
+
+  it('quien administra invita, ve quién entró y quita', async () => {
+    await allow(admin, ' Nora@Example.com ')
+    await allow(admin, 'nora@example.com')
+    const nora = async () => (await people(admin)).filter((p) => p.email === 'nora@example.com')
+    expect(await nora()).toEqual([{ email: 'nora@example.com', is_admin: false, has_joined: false }])
+    const id = await server.addUser('nora@example.com')
+    expect(await nora()).toMatchObject([{ has_joined: true }])
+    expect(await push(id, 'gyms')).toMatchObject([{ status: 'ok' }])
+    await remove(admin, 'nora@example.com')
+    expect(await nora()).toEqual([])
+    await expect(push(id, 'gyms')).rejects.toMatchObject({ kind: 'not-allowed' })
+  })
+
+  it('los demás no ven la lista ni la cambian', async () => {
+    const eva = await server.addUser('eva3@example.com', { allowed: false })
+    // Un mail que administra, pero registrado con contraseña.
+    const fake = await server.addUser('admin@example.com', { provider: 'email' })
+    for (const user of [ana, eva, fake]) {
+      expect(await people(user)).toEqual([])
+      await expect(allow(user, 'x@example.com')).rejects.toThrow('Solo para quien administra')
+      await expect(remove(user, 'ana@example.com')).rejects.toThrow('Solo para quien administra')
+    }
+    for (const call of [people(null), allow(null, 'x@example.com'), remove(null, 'ana@example.com')]) await expect(call).rejects.toThrow('permission denied')
+    await expect(server.as(ana, 'select private.is_admin()')).rejects.toThrow('permission denied')
+  })
+
+  it('rechaza un mail inválido y no deja quitar a quien administra', async () => {
+    for (const email of [null, '', 'nora', 'nora@example', 'a b@example.com', 'a@b@example.com']) await expect(allow(admin, email)).rejects.toThrow('Mail inválido')
+    await remove(admin, 'admin@example.com')
+    expect((await people(admin)).filter((p) => p.is_admin)).toHaveLength(1)
+  })
+})
+
 describe('avisos de descanso', () => {
   // Lo mismo que hace la API con `resolution=merge-duplicates`.
   const save = (user: string | null, endsAt: string | null) => server.as(user, `

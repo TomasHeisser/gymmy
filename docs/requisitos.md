@@ -74,6 +74,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-30 | Exportar e importar todos los datos en JSON | 1 |
 | RF-31 | Entrar con Google; solo mails autorizados | 2 |
 | RF-32 | Sincronizar iPhone y Mac | 2 |
+| RF-54 | Quien administra invita y quita personas desde Cuenta, con su mail de Google | 6 |
 | RF-33 | Exportar a PDF y a Google Sheets | 5 |
 
 ### Métricas y cuerpo
