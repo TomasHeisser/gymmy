@@ -143,6 +143,16 @@ export function weeklyAverages(weights: DatedWeight[]): WeekAverage[] {
     .sort((a, b) => a.weekStart.localeCompare(b.weekStart))
 }
 
+/** Dejó de registrarlo: insistir cada semana sería una molestia. */
+const FORGOTTEN_DAYS = 42
+
+/** Si falta el de esta semana, para quien lo viene registrando. */
+export function needsWeight(weights: DatedWeight[], today: Date): boolean {
+  if (weights.length === 0) return false
+  const last = weights.reduce((max, w) => (w.date > max ? w.date : max), '')
+  return last < weekStart(today) && dayNumber(localDate(today)) - dayNumber(last) <= FORGOTTEN_DAYS
+}
+
 const TREND_WEEKS = 6
 const MIN_WEEKS = 3
 const MIN_DAYS = 14

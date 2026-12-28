@@ -18,6 +18,7 @@ import { DayReview, SwitchDay } from './DayReview'
 import { finishWorkout } from './finish'
 import { Notices } from './Notices'
 import { Pending } from './Pending'
+import { WeeklyWeight } from './WeeklyWeight'
 import { primary, secondary } from '../../ui/button-styles'
 
 export interface SelectedDay {
@@ -98,6 +99,7 @@ export function TodayScreen({ selected, onSelect, now }: Props) {
       )}
 
       {inProgress && !current && <Finish missing={missing} onFinish={() => onSelect(null)} />}
+      {!inProgress && !review && !current && <WeeklyWeight now={now} />}
       {!review && !current && <Pending now={now} dayId={day?.id ?? null} />}
     </>
   )
