@@ -79,7 +79,7 @@ function WeightForm({ weights, date, isToday }: FormProps) {
   }
 
   const step = (amount: number) => change(Math.max(0, round((value ?? 0) + amount, 1)))
-  const stepButton = 'h-12 rounded-xl border border-linea text-2xl font-semibold disabled:opacity-50'
+  const stepButton = 'h-12 rounded-xl border border-borde text-2xl font-semibold disabled:opacity-50'
 
   return (
     <>

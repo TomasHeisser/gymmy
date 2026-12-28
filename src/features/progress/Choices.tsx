@@ -13,7 +13,7 @@ export function Choices<T extends string>({ label, options, value, onChange }: P
           key={o.value}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className="min-h-11 rounded-xl border border-linea px-4 text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
+          className="min-h-11 rounded-xl border border-borde px-4 text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
         >
           {o.label}
         </button>

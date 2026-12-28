@@ -101,7 +101,7 @@ function Options<T extends string>({ name, legend, hint, options, value, onChang
         {options.map((option) => (
           <label
             key={option.value}
-            className={`relative block min-h-12 cursor-pointer rounded-xl border border-linea px-2 py-2.5 has-checked:border-acento has-checked:bg-acento/15 has-focus-visible:outline-2 has-focus-visible:outline-acento ${isList ? '' : 'text-center'}`}
+            className={`relative block min-h-12 cursor-pointer rounded-xl border border-borde px-2 py-2.5 has-checked:border-acento has-checked:bg-acento/15 has-focus-visible:outline-2 has-focus-visible:outline-acento ${isList ? '' : 'text-center'}`}
           >
             <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} className="sr-only" />
             <span className="font-semibold">{option.label}</span>

@@ -47,7 +47,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
         autoComplete="off"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-        className="h-12 w-full rounded-xl border border-linea bg-panel px-4 text-base focus:border-acento focus:outline-none"
+        className="h-12 w-full rounded-xl border border-borde bg-panel px-4 text-base focus:border-acento focus:outline-none"
       />
       <MuscleFilter value={group} onChange={setGroup} />
       <Options title="Mismo músculo" exercises={sameMuscle} onChoose={choose} />

@@ -5,8 +5,8 @@
 const base = 'min-h-12 rounded-xl px-3 font-semibold disabled:opacity-50'
 
 export const primary = `${base} bg-acento text-sobre-acento`
-export const secondary = `${base} border border-linea`
+export const secondary = `${base} border border-borde`
 /** Borra. */
 export const danger = `${base} bg-peligro text-fondo`
 /** Abre la confirmación para borrar. */
-export const dangerOutline = `${base} border border-linea text-peligro`
+export const dangerOutline = `${base} border border-borde text-peligro`

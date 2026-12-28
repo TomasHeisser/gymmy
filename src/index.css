@@ -12,7 +12,10 @@
 
   --color-fondo: #0f1011;
   --color-panel: #1a1c1e;
+  /* Separa; no es un control. */
   --color-linea: #2b2d30;
+  /* Borde de botones y campos: contraste de 3 o más contra el fondo y el panel. */
+  --color-borde: #6b6d72;
   --color-texto: #f5f3ee;
   --color-suave: #aba79f;
   --color-acento: #ffb524;

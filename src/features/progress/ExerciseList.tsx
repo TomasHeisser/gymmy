@@ -33,7 +33,7 @@ export function ExerciseList({ tracks, today, gymNames }: Props) {
         placeholder="Buscar ejercicio"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        className="mb-3 h-12 w-full rounded-xl border border-linea px-4 text-base focus:border-acento focus:outline-none"
+        className="mb-3 h-12 w-full rounded-xl border border-borde px-4 text-base focus:border-acento focus:outline-none"
       />
       {found.length === 0 && <p className="text-suave">Ningún ejercicio con ese nombre.</p>}
       {active.length > 0 && (
