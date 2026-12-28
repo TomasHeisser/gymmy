@@ -23,10 +23,6 @@ export function ErrorText({ children }: { children: string | null }) {
   return <div role="alert">{children && <p className="mt-3 rounded-xl border border-acento px-4 py-3">{children}</p>}</div>
 }
 
-export function BackLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a href={href} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ {children}</a>
-}
-
 export function ActiveBadge() {
   return <span className="shrink-0 rounded-lg border border-acento px-2 py-0.5 text-[0.9375rem] font-semibold text-acento">Activa</span>
 }

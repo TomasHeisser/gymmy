@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import { usePlace } from '../../app/history'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { getGaps, getOngoingDate, getWorkouts } from '../../db/history'
@@ -16,6 +17,7 @@ const scrollToDay = (date: string) => document.getElementById(cardId(date))?.scr
 
 /** `view` es el día abierto: va en la ruta para encontrarlo igual al volver de corregirlo. */
 export function HistoryScreen({ view }: { view?: string }) {
+  usePlace()
   const data = useLiveQuery(async () => {
     const all = await getWorkouts(db)
     return { workouts: all, gaps: await getGaps(db, all), ongoing: await getOngoingDate(db) }

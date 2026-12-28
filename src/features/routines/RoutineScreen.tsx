@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { usePlace } from '../../app/history'
 import {
   activateRoutine, addDay, addExerciseToDay, createGym, deleteRoutine, getRoutine, renameGym, renameRoutine, type RoutineView, setRoutineGym,
 } from '../../db/routines'
@@ -10,7 +11,7 @@ import { ExercisePicker } from './Catalog'
 import { DayEditor } from './DayEditor'
 import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
-import { ActiveBadge, BackLink, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
+import { ActiveBadge, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { tab, tabRow } from '../../ui/tab-styles'
@@ -19,14 +20,14 @@ import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
   const [dayId, itemId, section] = useSubpath(2)
-  useScrollToTop()
+  usePlace()
   const view = useLiveQuery(() => getRoutine(db, id), [id])
   const { error, run } = useAction()
   if (view === undefined) return null
   if (view === null) {
     return (
       <>
-        <BackLink href={paths.routines}>Rutinas</BackLink>
+        <Back href={paths.routines}>Rutinas</Back>
         <p>Esta rutina ya no existe.</p>
       </>
     )
@@ -39,7 +40,7 @@ export function RoutineScreen({ id }: { id: string }) {
     const add = (exerciseId: string) => void run(async () => leaveTo(links.planned(id, day.id, await addExerciseToDay(db, day.id, exerciseId))))
     return (
       <>
-        <BackLink href={links.day(id, day.id)}>{day.name}</BackLink>
+        <Back href={links.day(id, day.id)}>{day.name}</Back>
         <ErrorText>{error}</ErrorText>
         <ExercisePicker title="Agregar ejercicio" used={new Set(day.exercises.map((e) => e.exerciseId))} onPick={add} onCreated={add} />
       </>
@@ -49,7 +50,7 @@ export function RoutineScreen({ id }: { id: string }) {
     const back = links.planned(id, day.id, planned.id)
     return (
       <>
-        <BackLink href={back}>{day.name}</BackLink>
+        <Back href={back}>{day.name}</Back>
         <Title className="mb-4">{planned.exercise.name}</Title>
         <ExerciseForm
           key={planned.exercise.id}
@@ -83,7 +84,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
   return (
     <header className="mb-4">
       <div className="flex justify-between">
-        <BackLink href={paths.routines}>Rutinas</BackLink>
+        <Back href={paths.routines}>Rutinas</Back>
         <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold text-acento">
           {editing ? 'Listo' : 'Editar'}
         </button>

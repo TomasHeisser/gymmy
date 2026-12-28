@@ -10,6 +10,8 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 **Dispositivos:** iPhone (prioridad) y Mac.
 
+**Volver:** cada pantalla se repone como estaba, con su lugar y su búsqueda; entrar por una pestaña empieza de cero.
+
 ## Glosario
 
 | Término | Significado |

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { usePlace } from '../../app/history'
 import { alive, db, type Exercise } from '../../db/schema'
 import { swapPlanned } from '../../db/routines'
 import { type ExerciseState, replaceExercise } from '../../db/workouts'
@@ -22,7 +22,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
   const [search, setSearch] = useState('')
   const [group, setGroup] = useState<MuscleGroup | null>(null)
   const catalog = useLiveQuery(() => db.exercises.filter(alive).toArray(), [])
-  useScrollToTop()
+  usePlace()
   if (!catalog) return null
 
   const original = state.replaced ?? state.exercise

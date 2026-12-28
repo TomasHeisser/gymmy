@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { useKept, usePlace } from '../../app/history'
 import { deleteExercise, getCatalog, getRoutinesWith } from '../../db/routines'
 import { db } from '../../db/schema'
 import { matchesSearch } from '../../domain/routine-edits'
@@ -10,7 +11,7 @@ import { MuscleFilter } from '../../ui/MuscleFilter'
 import { isInGroup, type MuscleGroup, MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT, searchText } from './labels'
 import { leaveTo, links } from './nav'
-import { BackLink, Confirm, ErrorText, useAction } from './parts'
+import { Confirm, ErrorText, useAction } from './parts'
 import { dangerOutline, secondary } from '../../ui/button-styles'
 import { input } from './styles'
 import { Title } from '../../ui/Title'
@@ -18,7 +19,7 @@ import { Title } from '../../ui/Title'
 export function Catalog() {
   return (
     <>
-      <BackLink href={paths.routines}>Rutinas</BackLink>
+      <Back href={paths.routines}>Rutinas</Back>
       <ExercisePicker
         title="Ejercicios"
         onPick={(id) => { window.location.hash = links.catalogExercise(id) }}
@@ -33,7 +34,7 @@ export function EditExercise({ id }: { id: string }) {
   if (exercise === undefined) return null
   return (
     <>
-      <BackLink href={links.catalog}>Ejercicios</BackLink>
+      <Back href={links.catalog}>Ejercicios</Back>
       {exercise ? (
         <>
           <Title className="mb-4">{exercise.name}</Title>
@@ -81,11 +82,11 @@ interface Props {
 
 /** Catálogo con buscador. Sirve para editarlo y para sumar un ejercicio a un día. */
 export function ExercisePicker({ title, used, onPick, onCreated }: Props) {
-  const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<MuscleGroup | null>(null)
+  const [query, setQuery] = useKept('query', '')
+  const [group, setGroup] = useKept<MuscleGroup | null>('group', null)
   const [creating, setCreating] = useState(false)
   const catalog = useLiveQuery(() => getCatalog(db))
-  useScrollToTop()
+  usePlace()
   if (!catalog) return null
 
   if (creating) {

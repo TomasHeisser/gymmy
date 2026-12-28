@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { usePlace } from '../../app/history'
 import { db } from '../../db/schema'
 import { getSummary } from '../../db/summary'
 import { parseLocalDate } from '../../domain/week'
@@ -12,7 +12,7 @@ import { primary } from '../../ui/button-styles'
 const whole = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 })
 
 export function SummaryScreen({ id }: { id: string }) {
-  useScrollToTop()
+  usePlace()
   const summary = useLiveQuery(async () => ({ found: await getSummary(db, id) }), [id])
   if (!summary) return null
   if (!summary.found) return <a href={paths.today} className="text-acento">Volver a Hoy</a>

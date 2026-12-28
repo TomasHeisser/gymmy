@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { usePlace } from '../../app/history'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { activateRoutine, createRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
@@ -17,6 +18,7 @@ export function RoutinesScreen() {
 
 /** Entrada de la pestaña: las rutinas, con la activa primero, y el catálogo. */
 function RoutineList() {
+  usePlace()
   const routines = useLiveQuery(() => getRoutines(db))
   const [creating, setCreating] = useState(false)
   if (!routines) return null

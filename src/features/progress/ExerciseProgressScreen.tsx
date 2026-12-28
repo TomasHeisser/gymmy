@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { useCameFrom, usePlace } from '../../app/history'
 import { loadExerciseMetrics } from '../../db/metrics'
 import { db } from '../../db/schema'
 import {
@@ -19,7 +20,8 @@ type Range = '90' | '365' | 'all'
 const RANGES: { value: Range; label: string }[] = [{ value: '90', label: '3 meses' }, { value: '365', label: '1 año' }, { value: 'all', label: 'Todo' }]
 
 export function ExerciseProgressScreen({ id }: { id: string }) {
-  useScrollToTop()
+  usePlace()
+  const from = useCameFrom({ href: paths.progressView('ejercicios'), label: 'Progreso' })
   const data = useLiveQuery(() => loadExerciseMetrics(db, id), [id])
   const tracks = useMemo(() => {
     const lastDate = (t: Track) => t.points.at(-1)!.date
@@ -29,7 +31,7 @@ export function ExerciseProgressScreen({ id }: { id: string }) {
   const [gymId, setGymId] = useState<string | null>(null)
   if (!data) return null
 
-  const back = <a href={paths.progressView('ejercicios')} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Ejercicios</a>
+  const back = <Back href={from.href}>{from.label}</Back>
   const exercise = data.exercises.find((e) => e.id === id)
   if (!exercise) return <>{back}<p className="text-suave">Este ejercicio no existe.</p></>
   const track = tracks.find((t) => t.gymId === gymId) ?? tracks[0]

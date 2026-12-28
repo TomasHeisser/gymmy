@@ -1,7 +1,8 @@
 import { useId, useState } from 'react'
 import { paths } from '../../app/route'
 import { UnsavedChanges } from '../../app/UnsavedChanges'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { usePlace } from '../../app/history'
 import { type DayView, type PlannedExercise, type PlannedValues, removePlanned, updatePlanned } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { MAX_SETS, resizeTargets } from '../../domain/routine-edits'
@@ -10,7 +11,7 @@ import { NumberField } from '../../ui/NumberField'
 import { MUSCLES } from '../../ui/muscles'
 import { EQUIPMENT } from './labels'
 import { leaveTo, links } from './nav'
-import { BackLink, Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
+import { Confirm, ErrorText, Field, RestSelect, useAction } from './parts'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { Title } from '../../ui/Title'
 
@@ -32,7 +33,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   })
   const [initial] = useState(values)
   const [removing, setRemoving] = useState(false)
-  useScrollToTop()
+  usePlace()
   const { error, run } = useAction()
   const set = (change: Partial<PlannedValues>) => setValues((v) => ({ ...v, ...change }))
   const back = exerciseHref ?? links.day(routineId, day.id)
@@ -40,7 +41,7 @@ export function PlannedForm({ routineId, day, planned, exerciseHref }: Props) {
   return (
     <>
       <UnsavedChanges isDirty={JSON.stringify(values) !== JSON.stringify(initial)} />
-      <BackLink href={back}>{exerciseHref ? 'Volver al entrenamiento' : day.name}</BackLink>
+      <Back href={back}>{exerciseHref ? 'Volver al entrenamiento' : day.name}</Back>
       <Title className="mb-1">{exercise.name}</Title>
       <p className="mb-4 text-suave">{MUSCLES[exercise.primaryMuscle]} · {EQUIPMENT[exercise.equipment]}</p>
       <form
