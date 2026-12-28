@@ -73,7 +73,7 @@ export function TodayScreen({ selected, onSelect, now }: Props) {
       {day && review ? (
         <DayReview workout={review} dayId={day.id} rest={reviewRest} missing={day.exercises.filter((e) => e.doneOn === null && e.done === 0).map((e) => e.name)} canTrain={!inProgress} />
       ) : day && current ? (
-        <SwitchDay current={current} target={day.name} onStay={() => onSelect(null)} onSwitch={() => onSelect({ id: day.id, isLooking: false })} />
+        <SwitchDay current={current} target={day.name} targetId={day.id} onStay={() => onSelect(null)} onSwitch={() => onSelect({ id: day.id, isLooking: false })} />
       ) : day ? (
         <>
           {isDoneForToday && <h2 className="mb-2 mt-6 text-xl font-bold">Lo próximo: {day.name}</h2>}

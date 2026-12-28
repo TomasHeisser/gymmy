@@ -6,7 +6,7 @@ import { setCompleted } from '../../db/complete-set'
 import { getNextUp } from '../../db/next-step'
 import { db } from '../../db/schema'
 import {
-  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise,
+  changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, hasDoneSets, isDeloadWeek, moveSession, removeFromSession, replaceExercise,
   type SetState, type Superset,
 } from '../../db/workouts'
 import { improvement, unusualFrom } from '../../domain/progression'
@@ -36,7 +36,7 @@ const EditPlanned = lazy(() => import('../routines/EditPlanned').then((m) => ({ 
 
 interface Props {
   id: string
-  /** El entrenamiento terminó desde acá. */
+  /** El entrenamiento terminó desde acá, o quedó vacío: Hoy vuelve al día que toca. */
   onFinish: () => void
 }
 
@@ -58,8 +58,13 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
     const names = await db.exercises.bulkGet(siblings.map((s) => rows.find((r) => r.routineExerciseId === s.id)?.exerciseId ?? s.exerciseId))
     const index = siblings.findIndex((s) => s.id === id)
     const link = (i: number) => (siblings[i] ? { id: siblings[i].id, name: names[i]?.name ?? '' } : null)
-    return { state, superset, isDeload, isRecovered, nextUp, previous: link(index - 1), next: link(index + 1) }
+    // En el entrenamiento de otro día y sin haberlo sumado: puede que ese día se haya empezado sin querer.
+    const strayDay = isRecovered && !rows.some((r) => r.routineExerciseId === id) && (await hasDoneSets(db, open.id)) ? open.dayName : null
+    return { state, superset, isDeload, isRecovered, strayDay, nextUp, previous: link(index - 1), next: link(index + 1) }
   }, [id])
+  // Se queda hasta responder: al confirmar una serie, nada se corre de lugar.
+  const [strayDay, setStrayDay] = useState<string | null>(null)
+  if (data?.strayDay && !strayDay) setStrayDay(data.strayDay)
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const openedHere = useRef(false)
   const [showNotes, setShowNotes] = useState(false)
@@ -103,6 +108,12 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
         onHideNotes={() => setShowNotes(false)}
         onOptions={openOptions}
       />
+      {isRecovered && strayDay && (
+        <div className="mb-4 rounded-xl bg-panel p-4">
+          <p className="mb-3">Tenés <strong>{strayDay}</strong> en curso. ¿Estás haciendo {state.day.name}?</p>
+          <button onClick={() => void moveSession(db, state.day.id).then(onFinish)} className={`${secondary} w-full`}>Sí, pasar a {state.day.name}</button>
+        </div>
+      )}
       <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
@@ -283,7 +294,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                       lastTap.current = tap
                       setRemoved(null)
                       if (!done && getMode() !== 'off') stayAwake()
-                      return void setCompleted(db, planned.id, i, !done)
+                      return void setCompleted(db, planned.id, i, !done).then((wasDiscarded) => { if (wasDiscarded) onFinish() })
                     }
                     // Falta un dato: lleva a escribirlo en vez de no hacer nada.
                     const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]

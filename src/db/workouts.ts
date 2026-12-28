@@ -112,12 +112,16 @@ export async function getExercise(db: GymmyDb, routineExerciseId: string): Promi
   }
 }
 
-/** Fila del ejercicio en el entrenamiento abierto. Crea la fila y el entrenamiento si no existen. */
-async function ensureSessionExercise(db: GymmyDb, state: ExerciseState, now: Date): Promise<SessionExercise> {
-  const session = (await getOpenSession(db)) ?? (await startSession(db, state.day, now))
+/**
+ * Fila del ejercicio en el entrenamiento abierto. Crea la fila y el entrenamiento si no existen.
+ * Uno sin series hechas pasa al día del ejercicio: manda lo que se está haciendo, no lo que se tocó antes.
+ */
+async function ensureSessionExercise(db: GymmyDb, state: ExerciseState, now: Date, followsDay = true): Promise<SessionExercise> {
   const { id: routineExerciseId, exerciseId, sets, repsMin, repsMax } = state.planned
-  const existing = await getSessionExercise(db, session, routineExerciseId)
+  const existing = await getSessionExercise(db, await getOpenSession(db), routineExerciseId)
   if (existing) return existing
+  if (followsDay) await changeSessionDay(db, state.day.id, now)
+  const session = (await getOpenSession(db)) ?? (await startSession(db, state.day, now))
   const row: SessionExercise = {
     ...newRow(now), sessionId: session.id, routineExerciseId, exerciseId, sets, repsMin, repsMax,
     restSeconds: state.restSeconds,
@@ -137,11 +141,13 @@ export async function changeSets(
   routineExerciseId: string,
   change: (sets: SetState[]) => SetState[],
   now = new Date(),
+  /** Falso al sumar un pendiente: se hace en el entrenamiento de otro día. */
+  followsDay = true,
 ): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     const state = await getExercise(db, routineExerciseId)
     if (!state) return
-    const row = await ensureSessionExercise(db, state, now)
+    const row = await ensureSessionExercise(db, state, now, followsDay)
     const before = await getSets(db, row.id)
     const after = change(state.sets)
     const at = now.toISOString()
@@ -301,12 +307,15 @@ async function getCompletedTimes(db: GymmyDb, sessionId: string): Promise<string
   return sets.flatMap((s) => s.completedAt ?? [])
 }
 
+/** Si el entrenamiento ya tiene alguna serie hecha. */
+export const hasDoneSets = async (db: GymmyDb, sessionId: string): Promise<boolean> => (await getCompletedTimes(db, sessionId)).length > 0
+
 /** Termina el entrenamiento abierto y devuelve su id. Si no tiene series hechas, lo descarta y devuelve `null`. */
 export async function finishSession(db: GymmyDb, now = new Date(), finishedAt = now.toISOString()): Promise<string | null> {
   return db.transaction('rw', db.tables, async () => {
     const session = await getOpenSession(db)
     if (!session) return null
-    const hasSets = (await getCompletedTimes(db, session.id)).length > 0
+    const hasSets = await hasDoneSets(db, session.id)
     await db.sessions.update(session.id, {
       finishedAt, restStartedAt: null, restEndsAt: null, updatedAt: now.toISOString(), deletedAt: hasSets ? null : now.toISOString(),
     })
@@ -331,10 +340,16 @@ export async function removeFromSession(db: GymmyDb, routineExerciseId: string, 
 
 /** Cambia el día de un entrenamiento sin series hechas, conservando los pendientes sumados. */
 export async function changeSessionDay(db: GymmyDb, dayId: string, now = new Date()): Promise<void> {
+  const session = await getOpenSession(db)
+  if (session && !(await hasDoneSets(db, session.id))) await moveSession(db, dayId, now)
+}
+
+/** Pasa el entrenamiento abierto a otro día. Lo que ya se hizo sigue en su ejercicio, como si se hubiera sumado. */
+export async function moveSession(db: GymmyDb, dayId: string, now = new Date()): Promise<void> {
   await db.transaction('rw', db.tables, async () => {
     const session = await getOpenSession(db)
     const day = await db.routineDays.get(dayId)
-    if (!session || !day || session.routineDayId === dayId || (await getCompletedTimes(db, session.id)).length > 0) return
+    if (!session || !day || session.routineDayId === dayId) return
     const oldDay = await db.routineExercises.where({ routineDayId: session.routineDayId }).primaryKeys()
     for (const id of oldDay) await removeFromSession(db, id, now)
     const updatedAt = now.toISOString()
@@ -342,12 +357,30 @@ export async function changeSessionDay(db: GymmyDb, dayId: string, now = new Dat
   })
 }
 
-export async function startRest(db: GymmyDb, seconds: number, now = new Date()): Promise<void> {
+/**
+ * Descarta el entrenamiento abierto si no tiene nada propio: ni series hechas, ni pesos
+ * corregidos, ni ejercicios sumados o reemplazados. Devuelve si lo descartó.
+ */
+export async function discardUntouched(db: GymmyDb, now = new Date()): Promise<boolean> {
+  const session = await getOpenSession(db)
+  if (!session || session.isBadDay || (await hasDoneSets(db, session.id))) return false
+  for (const row of await getSessionExercises(db, [session.id])) {
+    const state = row.routineExerciseId ? await getExercise(db, row.routineExerciseId) : undefined
+    const proposed = state?.prefill.sets ?? []
+    const isSame = state?.sets.length === proposed.length &&
+      state.sets.every((s, i) => s.type === proposed[i]!.type && s.weightKg === proposed[i]!.weightKg && s.reps === proposed[i]!.reps)
+    if (!state || state.replaced || state.day.id !== session.routineDayId || !isSame) return false
+  }
+  await finishSession(db, now)
+  return true
+}
+
+/** `from` es cuándo empezó: antes que `now` si se retoma uno que ya estaba corriendo. */
+export async function startRest(db: GymmyDb, seconds: number, now = new Date(), from = now): Promise<void> {
   const session = await getOpenSession(db)
   if (!session) return
-  const at = now.toISOString()
   await db.sessions.update(session.id, {
-    restStartedAt: at, restEndsAt: new Date(now.getTime() + seconds * 1000).toISOString(), updatedAt: at,
+    restStartedAt: from.toISOString(), restEndsAt: new Date(from.getTime() + seconds * 1000).toISOString(), updatedAt: now.toISOString(),
   })
 }
 
