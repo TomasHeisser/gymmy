@@ -23,10 +23,12 @@ import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
   const [dayId, itemId, section] = useSubpath(2)
-  usePlace()
   const view = useLiveQuery(() => getRoutine(db, id), [id])
   const { error, run } = useAction()
   const isWide = useIsWide()
+  // Con ancho de sobra, el ejercicio se edita al lado de la lista: sigue siendo la misma pantalla.
+  const isOnBoard = isWide && itemId !== ADD && section !== DATA
+  usePlace(isOnBoard ? '' : [itemId, section].join('/'))
   if (view === undefined) return null
   if (view === null) {
     return (

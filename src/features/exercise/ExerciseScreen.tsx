@@ -70,7 +70,7 @@ function Workout({ id, isChanging, onFinish }: Props & { isChanging: boolean }) 
   if (data?.strayDay && !strayDay) setStrayDay(data.strayDay)
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const openedHere = useRef(false)
-  usePlace()
+  usePlace(choosing ?? '')
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="font-semibold">Volver a Hoy</a>

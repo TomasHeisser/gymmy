@@ -18,32 +18,40 @@ if (navigation) {
   navigation.addEventListener('currententrychange', (event) => places.set(event.from.id, window.scrollY))
 }
 
-/** Cuánto se espera a que cargue la lista para volver al lugar. */
+/** Cuánto se cuida el lugar: alcanza para que cargue la lista y el teléfono termine de acomodar la pantalla. */
 const RESTORE_LIMIT_MS = 1000
 
+/**
+ * Deja la pantalla en `top`. Con una sola orden no alcanza: la lista puede no haber
+ * cargado, y el iPhone a veces repone después el lugar de la pantalla anterior.
+ */
 function restore(top: number): () => void {
-  window.scrollTo(0, top)
-  if (top === 0) return () => {}
-  const observer = new ResizeObserver(() => {
-    window.scrollTo(0, top)
-    if (Math.abs(window.scrollY - top) < 1) stop()
-  })
+  function keep() {
+    if (Math.abs(window.scrollY - top) >= 1) window.scrollTo(0, top)
+  }
+  const observer = new ResizeObserver(keep)
   // Si la persona ya está moviendo la pantalla, manda ella.
-  const events = ['touchstart', 'wheel', 'keydown'] as const
+  const events = ['touchstart', 'pointerdown', 'wheel', 'keydown'] as const
   const timer = setTimeout(stop, RESTORE_LIMIT_MS)
   function stop() {
     clearTimeout(timer)
     observer.disconnect()
+    window.removeEventListener('scroll', keep)
     events.forEach((name) => window.removeEventListener(name, stop))
   }
+  window.addEventListener('scroll', keep, { passive: true })
   events.forEach((name) => window.addEventListener(name, stop, { passive: true }))
   observer.observe(document.body)
+  keep()
   return stop
 }
 
-/** Va en cada pantalla: una nueva abre desde arriba; al volver, donde se había dejado. */
-export function usePlace(): void {
-  useEffect(() => restore(places.get(currentId() ?? '') ?? 0), [])
+/**
+ * Va en cada pantalla: una nueva abre desde arriba; al volver, donde se había dejado.
+ * Si un componente muestra varias pantallas sin desmontarse, `screen` dice cuál es.
+ */
+export function usePlace(screen = ''): void {
+  useEffect(() => restore(places.get(currentId() ?? '') ?? 0), [screen])
 }
 
 /** Como `useState`, pero al volver atrás conserva el valor. Para búsquedas y filtros. */
