@@ -74,7 +74,7 @@ function TrackDetail({ track }: { track: Track }) {
   const stall = findStall(points)
 
   return (
-    <div className="space-y-8 lg:-mx-48 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
+    <div className="space-y-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:space-y-0">
       <section>
         <p className="mb-3 font-semibold">
           {describeTrend(trend)}{trend.kind !== 'insufficient' && ' en los últimos entrenamientos'}
