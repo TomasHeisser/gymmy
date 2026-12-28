@@ -97,7 +97,7 @@ function WeekPicker({ weeks, index, onChoose }: WeeksProps) {
   const week = weeks[index]!
   const step = 'grid size-11 shrink-0 place-items-center disabled:opacity-40'
   return (
-    <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="mb-3 flex items-center justify-between gap-2 lg:max-w-xl">
       <button aria-label="Semana anterior" disabled={index === 0} onClick={() => onChoose(weeks[index - 1]!.weekStart)} className={step}>{ICONS.back}</button>
       <h2 className="text-center font-semibold leading-snug">
         {week.isCurrent ? 'Esta semana' : formatWeek(parseLocalDate(week.weekStart))}

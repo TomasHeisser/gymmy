@@ -19,7 +19,8 @@ export function MuscleSets({ muscles }: { muscles: MuscleProgress[] }) {
   const pick = (muscle: Muscle) => { if (sorted.some((m) => m.muscle === muscle)) setChosen(muscle) }
 
   return (
-    <>
+    <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div>
       <div className="rounded-2xl bg-panel px-2 pb-3 pt-4">
         <BodyMap levels={new Map(sorted.map((m) => [m.muscle, levelOf(m)]))} selected={selected.muscle} onPick={pick} className="h-52" />
         <p className="mt-1 text-center text-[0.9375rem] text-suave">{hasPlan ? 'Más ámbar, más cerca de lo planeado' : 'En ámbar, lo que trabajaste'}</p>
@@ -33,7 +34,9 @@ export function MuscleSets({ muscles }: { muscles: MuscleProgress[] }) {
         <p className="mt-1.5"><span className="text-suave">Hecho: </span>{summarize(selected.doneBy) ?? 'nada todavía'}</p>
         {selected.planned > 0 && <p className="mt-1"><span className="text-suave">Falta: </span>{summarize(selected.missing) ?? 'nada, completo'}</p>}
       </section>
-      <ul className="@container mt-2">
+      </div>
+      <div>
+      <ul className="@container mt-2 lg:mt-0">
         {sorted.map((m) => (
           <li key={m.muscle}>
             <button
@@ -53,7 +56,8 @@ export function MuscleSets({ muscles }: { muscles: MuscleProgress[] }) {
       <p className="mt-3 text-[0.9375rem] text-suave">
         Cada serie suma 1 al músculo principal y 0,5 a los secundarios.{hasPlan && ' Se compara con tu rutina, no con un número ideal.'}
       </p>
-    </>
+      </div>
+    </div>
   )
 }
 

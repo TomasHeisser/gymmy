@@ -120,7 +120,8 @@ summary {
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  /* En la Mac va al centro: aparece en su lugar. */
+  @media (prefers-reduced-motion: reduce), (width >= 64rem) {
     .sheet {
       --lejos: none;
     }

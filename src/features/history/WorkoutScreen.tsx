@@ -46,7 +46,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const isEmpty = workout.exercises.every((e) => e.sets.length === 0)
 
   return (
-    <div className="lg:-mx-48">
+    <div>
       {back}
       <Title className="mb-1">{workout.dayName}</Title>
       <Schedule workout={workout} />
