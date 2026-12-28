@@ -272,13 +272,6 @@ export function findRecords(points: TrackPoint[]): PersonalRecords {
   return { weight: repsByWeight[0] ?? null, e1rm, repsByWeight }
 }
 
-export interface MuscleLoad {
-  /** RN-07: primario 1, secundario 0,5. */
-  sets: number
-  /** Solo del primario: así la suma de los músculos da el total. */
-  volumeKg: number
-}
-
 export interface WeekMetrics {
   weekStart: string
   routineId: string | null
@@ -292,10 +285,7 @@ export interface WeekMetrics {
   adherence: { done: number; planned: number; isInferred: boolean } | null
   /** Ejercicios hechos contra los del plan. `null` igual que `adherence`. */
   exercises: { done: number; planned: number } | null
-  volumeKg: number
-  isPartial: boolean
   workingSets: number
-  muscles: Map<Muscle, MuscleLoad>
 }
 
 /**
@@ -308,7 +298,6 @@ export interface WeekMetrics {
 export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan: PlanDay[] | null): WeekMetrics[] {
   const records = new Map(input.weeks.map((w) => [w.weekStart, w]))
   const workoutsByWeek = groupBy(input.workouts, (w) => w.weekStart)
-  const catalog = new Map(input.exercises.map((e) => [e.id, e]))
   const first = [...workoutsByWeek.keys(), ...records.keys()].sort()[0]
   if (!first) return []
 
@@ -328,7 +317,7 @@ export function buildWeeks(input: MetricsInput, currentWeek: string, currentPlan
       trainedDays: new Set(workouts.map((w) => w.date)).size,
       adherence: plan ? { ...countDays(plan, workouts), isInferred: !record && !isCurrent } : null,
       exercises: plan ? countExercises(plan, workouts) : null,
-      ...sumWeek(workouts, catalog, input.bodyWeights),
+      workingSets: countSets(workouts),
     })
   }
   return result
@@ -352,31 +341,9 @@ function countExercises(plan: PlanDay[], workouts: DoneWorkout[]) {
   return { done: planned.filter((e) => done.has(e.routineExerciseId)).length, planned: planned.length }
 }
 
-function sumWeek(workouts: DoneWorkout[], catalog: Map<string, MetricExercise>, bodyWeights: BodyWeightEntry[]) {
-  const muscles = new Map<Muscle, MuscleLoad>()
-  const add = (muscle: Muscle, sets: number, volumeKg: number) => {
-    const load = muscles.get(muscle) ?? { sets: 0, volumeKg: 0 }
-    muscles.set(muscle, { sets: load.sets + sets, volumeKg: load.volumeKg + volumeKg })
-  }
-  let volumeKg = 0
-  let workingSets = 0
-  let isPartial = false
-  for (const workout of workouts) {
-    const bodyWeightKg = bodyWeightOn(bodyWeights, workout.date)
-    for (const { exerciseId, sets } of workout.exercises) {
-      const exercise = catalog.get(exerciseId)
-      if (!exercise) continue
-      const volume = sum(sets.map((s) => setVolume(exercise, s, bodyWeightKg)))
-      const working = sets.filter((s) => s.type === 'working' && isCounted(s)).length
-      volumeKg += volume
-      workingSets += working
-      isPartial ||= exercise.equipment === 'bodyweight' && bodyWeightKg === null
-      add(exercise.primaryMuscle, working, volume)
-      for (const muscle of exercise.secondaryMuscles) add(muscle, working / 2, 0)
-    }
-  }
-  return { volumeKg, workingSets, isPartial, muscles }
-}
+/** Solo las efectivas, y con peso y reps. */
+const countSets = (workouts: DoneWorkout[]) =>
+  sum(workouts.flatMap((w) => w.exercises).map((e) => e.sets.filter((s) => s.type === 'working' && isCounted(s)).length))
 
 export interface Streak {
   /** Días entrenados desde la última semana que cortó la racha. */
@@ -424,7 +391,6 @@ export interface WeeksSummary {
   emptyWeeks: number
   done: number
   planned: number
-  averageVolumeKg: number | null
   averageSets: number | null
 }
 
@@ -437,27 +403,7 @@ export function summarizeWeeks(weeks: WeekMetrics[]): WeeksSummary {
     emptyWeeks: measured.filter((w) => w.workouts === 0).length,
     done: sum(measured.map((w) => w.adherence!.done)),
     planned: sum(measured.map((w) => w.adherence!.planned)),
-    averageVolumeKg: average(typical.map((w) => w.volumeKg)),
     averageSets: average(typical.map((w) => w.workingSets)),
-  }
-}
-
-/** Una semana contra el promedio de hasta 4 semanas típicas anteriores. */
-export function compareWeek(weeks: WeekMetrics[], weekStart: string) {
-  const week = weeks.find((w) => w.weekStart === weekStart)
-  const before = weeks.filter((w) => w.weekStart < weekStart && isTypical(w)).slice(-4)
-  const muscles = new Set([week, ...before].flatMap((w) => [...(w?.muscles.keys() ?? [])]))
-  return {
-    referenceWeeks: before.length,
-    averageVolumeKg: average(before.map((w) => w.volumeKg)),
-    muscles: [...muscles]
-      .map((muscle) => ({
-        muscle,
-        sets: week?.muscles.get(muscle)?.sets ?? 0,
-        volumeKg: week?.muscles.get(muscle)?.volumeKg ?? 0,
-        averageSets: average(before.map((w) => w.muscles.get(muscle)?.sets ?? 0)),
-      }))
-      .filter((m) => m.sets > 0 || m.volumeKg > 0 || (m.averageSets ?? 0) > 0),
   }
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays, bodyWeightOn, buildTracks, buildWeeks, compareProgress, countStreak, type DoneWorkout, epley, findRecords, findStall, findTrend, isActive,
-  type MetricExercise, type MetricsInput, compareWeek, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekMetrics, type WeekRecord,
+  type MetricExercise, type MetricsInput, setVolume, summarizeRoutines, summarizeWeeks, type TrackPoint, type WeekMetrics, type WeekRecord,
 } from './metrics'
 import type { SetType, SetValues } from './types'
 
@@ -131,7 +131,7 @@ describe('peso corporal', () => {
   it('sin registro, cuenta solo el lastre, avisa y no estima 1RM', () => {
     const own = input([workout(0, 0, { 'pull-up': [set(0, 12), set(10, 8)] })])
     expect(buildTracks(own)[0]?.points[0]).toMatchObject({ volumeKg: 80, e1rm: null, isPartial: true, best: { weightKg: 10, reps: 8 } })
-    expect(buildWeeks(own, '2026-01-05', null)[0]).toMatchObject({ volumeKg: 80, isPartial: true, workingSets: 2 })
+    expect(buildWeeks(own, '2026-01-05', null)[0]).toMatchObject({ workingSets: 2 })
   })
 })
 
@@ -198,14 +198,9 @@ const record = (week: number, patch: Partial<WeekRecord> = {}): WeekRecord =>
 const benchDay = (week: number, day = 0, patch: Partial<DoneWorkout> = {}) => workout(week, day, { bench: [set(100, 10)] }, patch)
 
 describe('semanas', () => {
-  it('RN-07: primario 1, secundario 0,5 y el drop no suma otra serie', () => {
+  it('ni los drops ni las aproximaciones cuentan como series', () => {
     const [week] = buildWeeks(input([workout(0, 0, { bench: [set(40, 10, 'warmup'), set(80, 10), set(80, 10), set(80, 10), set(40, 10, 'drop')] })]), '2026-01-05', null)
-    expect(Object.fromEntries(week!.muscles)).toEqual({
-      chest: { sets: 3, volumeKg: 2800 }, // 3 × 800 + 400
-      triceps: { sets: 1.5, volumeKg: 0 },
-      front_delts: { sets: 1.5, volumeKg: 0 },
-    })
-    expect(week).toMatchObject({ volumeKg: 2800, workingSets: 3 })
+    expect(week).toMatchObject({ workingSets: 3 })
   })
 
   it('mide cada semana pasada con su propio plan y la actual con el vigente', () => {
@@ -248,7 +243,7 @@ describe('semanas', () => {
       { done: 1, planned: 2, isInferred: false }, { done: 0, planned: 2, isInferred: true },
       { done: 0, planned: 2, isInferred: true }, { done: 1, planned: 2, isInferred: false }, { done: 0, planned: 2, isInferred: false },
     ])
-    expect(summarizeWeeks(weeks)).toEqual({ weeks: 4, emptyWeeks: 2, done: 2, planned: 8, averageVolumeKg: 1000, averageSets: 1 })
+    expect(summarizeWeeks(weeks)).toEqual({ weeks: 4, emptyWeeks: 2, done: 2, planned: 8, averageSets: 1 })
   })
 
   it('una semana con plan y sin entrenamientos vale 0 con su propio plan, aunque sea la primera', () => {
@@ -258,7 +253,7 @@ describe('semanas', () => {
       { done: 0, planned: 2, isInferred: false }, { done: 1, planned: 2, isInferred: false },
       { done: 0, planned: 1, isInferred: false }, { done: 1, planned: 2, isInferred: false },
     ])
-    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 4, emptyWeeks: 2, done: 2, planned: 7, averageVolumeKg: 1000 })
+    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 4, emptyWeeks: 2, done: 2, planned: 7 })
   })
 
   it('con entrenamientos pero sin registro no inventa un plan', () => {
@@ -267,31 +262,17 @@ describe('semanas', () => {
     expect(buildWeeks(input([]), '2026-01-19', null)).toEqual([])
   })
 
-  it('el promedio de volumen deja afuera descargas, semanas vacías y la actual', () => {
+  it('el promedio de series deja afuera descargas, semanas vacías y la actual', () => {
     const light = workout(1, 0, { bench: [set(10, 10)] })
     const weeks = buildWeeks(input([benchDay(0), light, benchDay(3)], { weeks: [record(0), record(1, { isDeload: true }), record(3)] }), '2026-01-26', null)
-    expect(summarizeWeeks(weeks)).toMatchObject({ averageVolumeKg: 1000, weeks: 3 })
+    expect(summarizeWeeks(weeks)).toMatchObject({ averageSets: 1, weeks: 3 })
   })
 
   it('una semana en pausa no baja la adherencia ni el promedio', () => {
     const light = workout(1, 0, { bench: [set(10, 10)] })
     const weeks = buildWeeks(input([benchDay(0), light, benchDay(3)], { weeks: [record(0), record(1, { isPaused: true }), record(2, { isPaused: true }), record(3)] }), '2026-01-26', null)
     expect(weeks[1]).toMatchObject({ isPaused: true, workouts: 1 })
-    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 1, emptyWeeks: 0, done: 1, planned: 2, averageVolumeKg: 1000 })
-  })
-
-  it('compara los músculos con las semanas anteriores', () => {
-    const three = workout(1, 0, { bench: [set(80, 10), set(80, 10), set(80, 10)] })
-    const weeks = buildWeeks(input([benchDay(0), three, workout(2, 0, { press: [set(50, 10)] })]), '2026-01-19', null)
-    expect(compareWeek(weeks, '2026-01-19')).toEqual({
-      referenceWeeks: 2,
-      averageVolumeKg: 1700, // (1000 + 2400) / 2
-      muscles: [
-        { muscle: 'chest', sets: 1, volumeKg: 500, averageSets: 2 }, // (1 + 3) / 2
-        { muscle: 'triceps', sets: 0, volumeKg: 0, averageSets: 1 }, // (0,5 + 1,5) / 2
-        { muscle: 'front_delts', sets: 0, volumeKg: 0, averageSets: 1 },
-      ],
-    })
+    expect(summarizeWeeks(weeks)).toMatchObject({ weeks: 1, emptyWeeks: 0, done: 1, planned: 2 })
   })
 })
 
@@ -304,7 +285,7 @@ describe('RF-45 · comparación entre rutinas', () => {
   it('promedia por semana, de la más nueva a la más vieja', () => {
     expect(summarizeRoutines(weeks)).toMatchObject([
       { routineId: 'r2', from: '2026-02-09', to: '2026-03-15', typicalWeeks: 5, done: 5, planned: 10 },
-      { routineId: 'r1', from: '2026-01-05', to: '2026-02-08', typicalWeeks: 5, averageVolumeKg: 612 }, // 102 × 6
+      { routineId: 'r1', from: '2026-01-05', to: '2026-02-08', typicalWeeks: 5 },
     ])
   })
 
