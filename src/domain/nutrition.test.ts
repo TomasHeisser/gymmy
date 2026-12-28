@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  ageOn, type BodyData, caloriePlan, expectedRate, inRange, LIMITS, restingCalories, suggestAdjustment, weeklyAverages, weightTrend,
+  ageOn, type BodyData, caloriePlan, expectedRate, inRange, LIMITS, needsWeight, restingCalories, suggestAdjustment, weeklyAverages, weightTrend,
 } from './nutrition'
 
 const today = new Date(2026, 11, 21, 18) // Lunes
@@ -155,5 +155,20 @@ describe('ajuste', () => {
     const sedentary = plan({ goal: 'cut', activityLevel: 'sedentary' }) // 1816 contra 1780
     expect(suggestAdjustment(sedentary, 0, 80)).toEqual({ status: 'at_limit' })
     expect(suggestAdjustment(plan({ goal: 'bulk' }, 55), 1, 55)).toEqual({ status: 'at_limit' })
+  })
+})
+
+describe('needsWeight', () => {
+  const thursday = new Date(2026, 11, 31, 10)
+  const at = (...dates: string[]) => dates.map((date) => ({ date, weightKg: 72 }))
+
+  it('lo pide una vez por semana, hasta que se carga', () => {
+    expect(needsWeight(at('2026-12-27', '2026-12-20'), thursday)).toBe(true)
+    expect(needsWeight(at('2026-12-28', '2026-12-20'), thursday)).toBe(false)
+  })
+
+  it('no molesta a quien nunca lo registró ni a quien dejó de hacerlo', () => {
+    expect(needsWeight([], thursday)).toBe(false)
+    expect(needsWeight(at('2026-11-01'), thursday)).toBe(false)
   })
 })
