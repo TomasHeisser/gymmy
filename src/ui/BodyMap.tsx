@@ -1,4 +1,4 @@
-import type { Muscle } from '../../domain/types'
+import type { Muscle } from '../domain/types'
 
 const HALF_BODY =
   'M50 24 L55 24 L56 30 L68 34 C76 35 80 41 80 48 L82 70 L88 98 C90 104 87 109 84 108 C81 107 82 102 81 99 L74 72 L70 54 L67 80 L69 102 C71 116 69 134 66 148 C68 162 66 176 62 190 L66 197 L55 197 L54 150 L50 112 Z'
@@ -28,23 +28,38 @@ const BACK: Shapes = {
   calves: 'M55 152 C59 149 64.5 151 65.5 159 C66 169 63.5 177 61 185 L56.5 185 C54.5 174 54 162 55 152 Z',
 }
 
-/** Series por músculo sobre una silueta. Es un resumen visual: los números están en la lista. */
-export function BodyMap({ sets }: { sets: Map<Muscle, number> }) {
-  const highest = Math.max(...sets.values(), 1)
+interface Props {
+  /** Cuánto se pinta cada músculo, de 0 a 1. Los que no están quedan apagados. */
+  levels: Map<Muscle, number>
+  /** Músculo marcado con un borde. */
+  selected?: Muscle | null
+  /** Con esto se puede tocar. Es un atajo: la lista de al lado hace lo mismo. */
+  onPick?: (muscle: Muscle) => void
+  className?: string
+}
+
+/** Músculos sobre una silueta. Es un resumen visual: los datos van siempre en texto al lado. */
+export function BodyMap({ levels, selected, onPick, className = 'h-44' }: Props) {
   const view = (label: string, shapes: Shapes) => {
     const half = (
       <>
-        <path d={HALF_BODY} className="fill-linea" />
+        <path d={HALF_BODY} className="fill-marca" />
         {(Object.keys(shapes) as Muscle[]).map((muscle) => {
-          const count = sets.get(muscle) ?? 0
-          return <path key={muscle} d={shapes[muscle]} className={count > 0 ? 'fill-acento' : 'fill-fondo'} opacity={count > 0 ? 0.25 + 0.75 * (count / highest) : 0.5} />
+          const level = Math.min(1, levels.get(muscle) ?? 0)
+          return (
+            <g key={muscle} onClick={onPick && (() => onPick(muscle))} className={onPick && 'cursor-pointer'}>
+              <path d={shapes[muscle]} className="fill-fondo" />
+              {level > 0 && <path d={shapes[muscle]} className="fill-acento" opacity={0.25 + 0.75 * level} />}
+              {muscle === selected && <path d={shapes[muscle]} className="fill-none stroke-texto" strokeWidth={1.5} />}
+            </g>
+          )
         })}
       </>
     )
     return (
       <figure className="text-center">
-        <svg viewBox="8 0 84 200" className="mx-auto h-64">
-          <ellipse cx="50" cy="13" rx="8" ry="10.5" className="fill-linea" />
+        <svg viewBox="8 0 84 200" className={`mx-auto ${className}`}>
+          <ellipse cx="50" cy="13" rx="8" ry="10.5" className="fill-marca" />
           {half}
           <g transform="translate(100 0) scale(-1 1)">{half}</g>
         </svg>
@@ -52,12 +67,5 @@ export function BodyMap({ sets }: { sets: Map<Muscle, number> }) {
       </figure>
     )
   }
-  return (
-    <div aria-hidden className="mb-4 rounded-xl bg-panel px-2 py-4">
-      <div className="grid grid-cols-2">{view('De frente', FRONT)}{view('De espalda', BACK)}</div>
-      <p className="mt-3 flex items-center justify-center gap-2 text-[0.9375rem] text-suave">
-        Menos series <span className="h-2 w-24 bg-linear-to-r from-acento/25 to-acento" /> Más series
-      </p>
-    </div>
-  )
+  return <div aria-hidden className="grid grid-cols-2">{view('De frente', FRONT)}{view('De espalda', BACK)}</div>
 }

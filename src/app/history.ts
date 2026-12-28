@@ -80,6 +80,11 @@ const NAMES: Partial<Record<Route['name'], string>> = {
   today: 'Hoy', history: 'Historial', routines: 'Rutinas', routine: 'Rutina', progress: 'Progreso', exerciseProgress: 'Progreso', summary: 'Resumen', exercise: 'Ejercicio',
 }
 
+/** El catálogo vive dentro de Rutinas, pero para volver tiene nombre propio. */
+function nameOf(route: Route): string | undefined {
+  return route.name === 'routines' && route.view === 'ejercicios' ? 'Ejercicios' : NAMES[route.name]
+}
+
 interface Target {
   href: string
   label: string
@@ -89,7 +94,7 @@ interface Target {
 export function useCameFrom(fallback: Target): Target {
   const [from] = useState((): Target | null => {
     const href = previousHash()
-    const label = href && NAMES[parseRoute(href).name]
+    const label = href && nameOf(parseRoute(href))
     return label ? { href, label } : null
   })
   return from ?? fallback

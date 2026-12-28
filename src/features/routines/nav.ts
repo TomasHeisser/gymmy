@@ -17,6 +17,7 @@ export const DATA = 'datos'
 export const links = {
   catalog: join(paths.routines, CATALOG),
   catalogExercise: (id: string) => join(paths.routines, CATALOG, id),
+  catalogExerciseData: (id: string) => join(paths.routines, CATALOG, id, DATA),
   compare: join(paths.routines, COMPARE),
   day: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId),
   addExercise: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId, ADD),
