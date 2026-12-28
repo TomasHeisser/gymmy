@@ -18,7 +18,7 @@ interface Props {
 /** Abajo en el teléfono; con ancho de sobra, un menú lateral con las mismas secciones. */
 export function Tabs({ current, isHidden, onNavigate }: Props) {
   return (
-    <nav aria-label="Secciones" className={`border-t border-linea lg:fixed lg:inset-y-0 lg:left-0 lg:w-60 lg:border-r lg:border-t-0 lg:bg-fondo lg:px-3 lg:pt-8 ${isHidden ? 'max-lg:hidden' : ''}`}>
+    <nav aria-label="Secciones" className={`border-t border-linea lg:fixed lg:inset-y-0 lg:left-0 lg:w-52 lg:border-r lg:border-t-0 lg:bg-fondo lg:px-3 lg:pt-8 ${isHidden ? 'max-lg:hidden' : ''}`}>
       <p aria-hidden className="mb-6 px-3 font-titulo text-3xl font-bold uppercase leading-none max-lg:hidden">Gymmy</p>
       <div className="mx-auto grid max-w-xl grid-cols-4 lg:grid-cols-1 lg:gap-1">
         {TABS.map(({ label, icon, href, routes }) => (

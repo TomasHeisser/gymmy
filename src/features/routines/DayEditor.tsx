@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { paths } from '../../app/route'
-import { type DayView, deleteDay, moveDay, movePlanned, type PlannedExercise, type RoutineView, toggleSuperset, updateDay } from '../../db/routines'
+import { addDay, type DayView, deleteDay, moveDay, movePlanned, type PlannedExercise, type RoutineView, toggleSuperset, updateDay } from '../../db/routines'
 import { db } from '../../db/schema'
 import { isLinked, type Step } from '../../domain/routine-edits'
 import { formatClock, formatPlan } from '../../ui/format'
 import { weekdayName } from './labels'
 import { leaveTo, links } from './nav'
-import { Confirm, ErrorText, Field, Select, TextInput, useAction } from './parts'
+import { Confirm, ErrorText, Field, NameForm, Select, TextInput, useAction } from './parts'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 
 interface Props {
@@ -54,7 +54,7 @@ export function DayEditor({ view, day }: Props) {
   )
 }
 
-function Summary({ planned: p }: { planned: PlannedExercise }) {
+export function Summary({ planned: p }: { planned: PlannedExercise }) {
   return (
     <span className="min-w-0">
       <span className="block text-lg font-semibold leading-tight wrap-anywhere">{p.exercise.name}</span>
@@ -67,7 +67,7 @@ function Summary({ planned: p }: { planned: PlannedExercise }) {
  * Botones en vez de arrastrar: el dedo no compite con el scroll, sirve igual
  * con teclado y lector de pantalla, y cada toque queda guardado.
  */
-function OrderList({ exercises }: { exercises: PlannedExercise[] }) {
+export function OrderList({ exercises }: { exercises: PlannedExercise[] }) {
   const { error, run } = useAction()
   const [moved, setMoved] = useState<string | null>(null)
   const position = exercises.findIndex((e) => e.id === moved)
@@ -128,7 +128,7 @@ function OrderList({ exercises }: { exercises: PlannedExercise[] }) {
 
 const WEEKDAYS: [string, string][] = [['', 'Sin día fijo'], ...[1, 2, 3, 4, 5, 6, 7].map((n): [string, string] => [String(n), weekdayName(n)])]
 
-function DayForm({ view: { routine, days }, day, onClose }: Props & { onClose: () => void }) {
+export function DayForm({ view: { routine, days }, day, onClose }: Props & { onClose: () => void }) {
   const [name, setName] = useState(day.name)
   const [weekday, setWeekday] = useState(day.plannedWeekday)
   const [deleting, setDeleting] = useState(false)
@@ -173,5 +173,20 @@ function DayForm({ view: { routine, days }, day, onClose }: Props & { onClose: (
       )}
       <ErrorText>{error}</ErrorText>
     </div>
+  )
+}
+
+export function AddDay({ routineId, onClose }: { routineId: string; onClose: () => void }) {
+  return (
+    <NameForm
+      label="Nombre del día"
+      save="Agregar"
+      onCancel={onClose}
+      onSave={async (name) => {
+        const id = await addDay(db, routineId, name)
+        onClose()
+        leaveTo(links.day(routineId, id))
+      }}
+    />
   )
 }
