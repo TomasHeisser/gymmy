@@ -1,74 +1,108 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { usePlace } from '../../app/history'
+import { ICONS } from '../../app/icons'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
-import { activateRoutine, createRoutine, duplicateRoutine, getRoutines, type RoutineSummary } from '../../db/routines'
+import { activateRoutine, createRoutine, getCatalog, getRoutines, type RoutineSummary } from '../../db/routines'
 import { db } from '../../db/schema'
-import { Catalog, EditExercise } from './Catalog'
-import { CATALOG, links, useSubpath } from './nav'
-import { ActiveBadge, ErrorText, NameForm, useAction } from './parts'
 import { primary, secondary } from '../../ui/button-styles'
+import { Catalog, EditExercise } from './Catalog'
+import { CATALOG, COMPARE, links, useSubpath } from './nav'
+import { NameForm } from './parts'
+import { UseRoutine } from './UseRoutine'
+
+// Aparte: trae los cálculos de Progreso, que para armar una rutina no hacen falta.
+const CompareRoutines = lazy(() => import('../progress/CompareRoutines').then((m) => ({ default: m.CompareRoutines })))
 
 export function RoutinesScreen() {
   const [section, exerciseId] = useSubpath(1)
   if (section === CATALOG) return exerciseId ? <EditExercise key={exerciseId} id={exerciseId} /> : <Catalog />
+  if (section === COMPARE) return <Suspense fallback={null}><CompareRoutines /></Suspense>
   return <RoutineList />
 }
 
-/** Entrada de la pestaña: las rutinas, con la activa primero, y el catálogo. */
+const next = <span aria-hidden className="shrink-0 text-suave [&_svg]:size-5">{ICONS.next}</span>
+const heading = 'mb-2 mt-6 font-titulo text-2xl font-bold'
+
+/** Entrada de la pestaña: la que se usa, las guardadas y el catálogo. */
 function RoutineList() {
   usePlace()
-  const routines = useLiveQuery(() => getRoutines(db))
+  const data = useLiveQuery(async () => ({ routines: await getRoutines(db), exercises: (await getCatalog(db)).length }))
   const [creating, setCreating] = useState(false)
-  if (!routines) return null
+  const [target, setTarget] = useState<RoutineSummary | null>(null)
+  /** La que se usaba antes de cambiar recién, para poder volver. */
+  const [left, setLeft] = useState<string | null>(null)
+  if (!data) return null
+  const active = data.routines.find((r) => r.isActive)
+  const saved = data.routines.filter((r) => !r.isActive)
 
   return (
     <>
-      <ScreenTitle>Rutinas</ScreenTitle>
-      {routines.length === 0 && <p className="mb-4 text-suave">Todavía no tenés rutinas.</p>}
-      <ul className="mb-5">
-        {routines.map((r) => <RoutineCard key={r.id} routine={r} />)}
-      </ul>
-      {creating ? (
-        <NameForm
-          label="Nombre de la rutina"
-          save="Crear"
-          onCancel={() => setCreating(false)}
-          onSave={async (name) => { window.location.hash = paths.routine(await createRoutine(db, name)) }}
-        />
-      ) : (
-        <button onClick={() => setCreating(true)} className={`${primary} w-full`}>Crear rutina</button>
+      <ScreenTitle actions={data.routines.length > 0 && <button onClick={() => setCreating(true)} aria-label="Crear rutina" className="grid size-11 place-items-center">{ICONS.add}</button>}>Rutinas</ScreenTitle>
+      {creating && (
+        <div className="mt-3">
+          <NameForm
+            label="Nombre de la rutina"
+            save="Crear"
+            onCancel={() => setCreating(false)}
+            onSave={async (name) => { window.location.hash = paths.routine(await createRoutine(db, name)) }}
+          />
+        </div>
       )}
-      <a href={links.catalog} className="mt-6 flex min-h-14 items-center justify-between border-y border-linea font-semibold active:bg-panel">
-        Catálogo de ejercicios <span aria-hidden className="text-suave">›</span>
-      </a>
-    </>
-  )
-}
-
-function RoutineCard({ routine: r }: { routine: RoutineSummary }) {
-  const { error, run } = useAction()
-
-  return (
-    <li className="border-b border-linea py-3">
-      <a href={paths.routine(r.id)} className="flex min-h-12 items-center justify-between gap-3">
-        <span className="min-w-0">
-          <span className="block text-lg font-semibold leading-tight wrap-anywhere">{r.name}</span>
-          <span className="text-suave">{r.days === 1 ? '1 día' : `${r.days} días`} · {r.gymName}</span>
-        </span>
-        <span className="flex shrink-0 items-center gap-3">
-          {r.isActive && <ActiveBadge />}
-          <span aria-hidden className="text-suave">›</span>
-        </span>
-      </a>
-      <div className="mt-2 flex gap-2">
-        {!r.isActive && (
-          <button aria-label={`Activar ${r.name}`} onClick={() => void run(() => activateRoutine(db, r.id))} className={`${secondary} flex-1`}>Activar</button>
+      {data.routines.length === 0 && !creating && (
+        <>
+          <p className="my-4 text-suave">Todavía no tenés rutinas.</p>
+          <button onClick={() => setCreating(true)} className={`${primary} w-full`}>Crear rutina</button>
+        </>
+      )}
+      {active && (
+        <section>
+          <h2 className={heading}>La que usás</h2>
+          <a href={paths.routine(active.id)} className="block rounded-2xl border-2 border-acento bg-panel p-4">
+            <span className="flex items-center justify-between gap-3">
+              <span className="min-w-0 font-titulo text-[2.125rem] font-bold leading-none wrap-anywhere">{active.name}</span>{next}
+            </span>
+            <span className="mt-1 block text-suave">{active.gymName}</span>
+            <span className="mt-3 flex flex-wrap gap-1.5">
+              {active.days.map((name, i) => <span key={i} className="rounded-lg bg-linea px-2.5 py-1 text-[0.9375rem]">{name}</span>)}
+            </span>
+          </a>
+        </section>
+      )}
+      <div role="status">
+        {left && active && (
+          <p className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-texto py-1 pl-4 pr-2 text-fondo">
+            <span>Ahora usás {active.name}</span>
+            <button onClick={() => void activateRoutine(db, left).then(() => setLeft(null))} className="min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
+          </p>
         )}
-        <button aria-label={`Duplicar ${r.name}`} onClick={() => void run(() => duplicateRoutine(db, r.id))} className={`${secondary} flex-1`}>Duplicar</button>
       </div>
-      <ErrorText>{error}</ErrorText>
-    </li>
+      {saved.length > 0 && (
+        <section>
+          <h2 className={heading}>Guardadas</h2>
+          <ul>
+            {saved.map((r) => (
+              <li key={r.id} className="flex min-h-19 items-center justify-between gap-3 border-b border-linea py-2">
+                <a href={paths.routine(r.id)} className="flex min-h-12 min-w-0 grow flex-col justify-center">
+                  <span className="font-semibold leading-tight wrap-anywhere">{r.name}</span>
+                  <span className="text-[0.9375rem] text-suave">{r.gymName} · {r.days.length === 1 ? '1 día' : `${r.days.length} días`}</span>
+                </a>
+                <button aria-label={`Usar ${r.name}`} onClick={() => setTarget(r)} className={`${secondary} shrink-0`}>Usar esta</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <nav className="mt-6 rounded-2xl bg-panel px-3.5">
+        <a href={links.catalog} className="flex min-h-14 items-center justify-between gap-3 font-semibold">
+          Catálogo de ejercicios <span className="flex items-center gap-2 font-normal text-suave">{data.exercises}{next}</span>
+        </a>
+        {data.routines.length > 1 && (
+          <a href={links.compare} className="flex min-h-14 items-center justify-between gap-3 border-t border-linea font-semibold">Comparar rutinas {next}</a>
+        )}
+      </nav>
+      {target && <UseRoutine to={target} from={active} onDone={() => setLeft(active?.id ?? null)} onClose={() => setTarget(null)} />}
+    </>
   )
 }

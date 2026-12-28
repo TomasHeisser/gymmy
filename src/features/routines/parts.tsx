@@ -24,7 +24,7 @@ export function ErrorText({ children }: { children: string | null }) {
 }
 
 export function ActiveBadge() {
-  return <span className="shrink-0 rounded-lg border border-acento px-2 py-0.5 text-[0.9375rem] font-semibold">Activa</span>
+  return <span className="shrink-0 rounded-lg border border-acento px-2 py-0.5 text-[0.9375rem] font-semibold">En uso</span>
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -91,7 +91,7 @@ export function NameForm({ label, initial = '', save = 'Guardar', onSave, onCanc
   const { error, run } = useAction()
   return (
     <form
-      className="rounded-xl bg-panel p-4"
+      className="rounded-2xl bg-panel p-4"
       onSubmit={(e) => {
         e.preventDefault()
         void run(() => onSave(name))
@@ -116,7 +116,7 @@ interface ConfirmProps {
 
 export function Confirm({ text, confirm, onConfirm, onCancel }: ConfirmProps) {
   return (
-    <div role="group" aria-label="Confirmar" className="mt-3 rounded-xl border border-linea bg-panel p-4">
+    <div role="group" aria-label="Confirmar" className="mt-3 rounded-2xl border border-linea bg-panel p-4">
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">
         <button type="button" autoFocus onClick={onCancel} className={secondary}>Cancelar</button>

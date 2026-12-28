@@ -17,7 +17,6 @@ import { DataTable } from './DataTable'
 import { ExerciseList } from './ExerciseList'
 import { formatChange, formatShortDate, formatWhole, plural, trackName } from './labels'
 import { MuscleSets } from './MuscleSets'
-import { RoutineComparison } from './RoutineComparison'
 import { WeeksChart } from './WeeksChart'
 
 const SHOWN_WEEKS = 12
@@ -87,12 +86,7 @@ function Metrics({ data, view }: { data: MetricsData; view: Exclude<View, 'cuerp
         </section>
         {weeks.length > 1 && <RecentWeeks weeks={weeks} index={index} onChoose={setChosen} />}
       </div>
-      <div className="space-y-8">
-        <Stalls tracks={tracks} today={today} gymNames={data.gymNames} />
-        <Section title="Comparar rutinas">
-          <RoutineComparison weeks={weeks} tracks={tracks} routineNames={data.routineNames} gymNames={data.gymNames} />
-        </Section>
-      </div>
+      <Stalls tracks={tracks} today={today} gymNames={data.gymNames} />
     </div>
   )
 }

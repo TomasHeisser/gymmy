@@ -10,12 +10,14 @@ import { paths } from '../../app/route'
 const join = (base: string, ...parts: string[]) => [base, ...parts.map(encodeURIComponent)].join('/')
 
 export const CATALOG = 'ejercicios'
+export const COMPARE = 'comparar'
 export const ADD = 'agregar'
 export const DATA = 'datos'
 
 export const links = {
   catalog: join(paths.routines, CATALOG),
   catalogExercise: (id: string) => join(paths.routines, CATALOG, id),
+  compare: join(paths.routines, COMPARE),
   day: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId),
   addExercise: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId, ADD),
   planned: (routineId: string, dayId: string, id: string) => join(paths.routine(routineId), dayId, id),

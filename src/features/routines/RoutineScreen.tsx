@@ -4,7 +4,7 @@ import { paths } from '../../app/route'
 import { Back } from '../../app/Back'
 import { usePlace } from '../../app/history'
 import {
-  activateRoutine, addDay, addExerciseToDay, createGym, deleteRoutine, getRoutine, renameGym, renameRoutine, type RoutineView, setRoutineGym,
+  addDay, addExerciseToDay, createGym, deleteRoutine, duplicateRoutine, getRoutine, getRoutines, renameGym, renameRoutine, type RoutineView, setRoutineGym,
 } from '../../db/routines'
 import { db } from '../../db/schema'
 import { ExercisePicker } from './Catalog'
@@ -13,6 +13,7 @@ import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { ActiveBadge, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
+import { UseRoutine } from './UseRoutine'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { useVisibleTab } from '../../ui/use-visible-tab'
@@ -78,6 +79,8 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
   const [editing, setEditing] = useState(false)
   const { error, run } = useAction()
   const [deleting, setDeleting] = useState(false)
+  const [switching, setSwitching] = useState(false)
+  const current = useLiveQuery(async () => (await getRoutines(db)).find((r) => r.isActive))
   const gym = gyms.find((g) => g.id === routine.gymId)
   const hasExercises = days.some((d) => d.exercises.length > 0)
 
@@ -95,14 +98,15 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
         {isActive && <ActiveBadge />}
       </div>
       {!isActive && (
-        <div className="mt-3 rounded-xl bg-panel p-4">
-          <p>{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>
+        <div className="mt-3 rounded-2xl bg-panel p-4">
+          <p className="text-suave">{hasExercises ? 'Todavía no la estás usando.' : 'Agregá los ejercicios de cada día. Después vas a poder usarla en Hoy.'}</p>
           {hasExercises && (
-            <button onClick={() => void run(() => activateRoutine(db, routine.id))} className={`${primary} mt-3 w-full`}>Usar esta rutina</button>
+            <button onClick={() => setSwitching(true)} className={`${primary} mt-3 w-full`}>Usar esta rutina</button>
           )}
         </div>
       )}
       <ErrorText>{error}</ErrorText>
+      {switching && <UseRoutine to={{ ...routine, gymName: gym?.name ?? '' }} from={current} onClose={() => setSwitching(false)} />}
       {editing && (
         <div className="mt-3 space-y-3">
           <NameForm
@@ -115,6 +119,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
             }}
           />
           <GymEditor routineId={routine.id} gymId={routine.gymId} gyms={gyms} />
+          <button onClick={() => void run(async () => { window.location.hash = paths.routine(await duplicateRoutine(db, routine.id)) })} className={`${secondary} w-full`}>Duplicar rutina</button>
           {/* La activa no se puede borrar: primero hay que activar otra. */}
           {!isActive && (deleting ? (
             <Confirm
@@ -168,7 +173,7 @@ function GymEditor({ routineId, gymId, gyms }: { routineId: string; gymId: strin
     )
   }
   return (
-    <div className="rounded-xl bg-panel p-4">
+    <div className="rounded-2xl bg-panel p-4">
       <Field label="Gimnasio" hint="Máquinas, Smith y poleas guardan un historial por gimnasio.">
         <Select value={gymId} options={gyms.map((g) => [g.id, g.name])} onChange={(id) => void run(() => setRoutineGym(db, routineId, id))} />
       </Field>
@@ -199,7 +204,7 @@ function DayChips({ view: { routine, days }, currentId }: { view: RoutineView; c
             {d.name}
           </button>
         ))}
-        {!adding && <button onClick={() => setAdding(true)} className={`${tab} text-acento`}>+ Día</button>}
+        {!adding && <button onClick={() => setAdding(true)} className={tab}>+ Día</button>}
       </nav>
       {adding && (
         <div className="mt-3">
