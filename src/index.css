@@ -41,6 +41,15 @@ html {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Error de iOS en la app instalada (WebKit 313800): si la pantalla es corta, la recorta abajo
+   lo que mide la barra de estado, y la barra de pestañas queda flotando. Con el alto del
+   teléfono entero, no pasa. El tope evita que la pantalla se deslice donde no hay error. */
+@media (display-mode: standalone) {
+  html {
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
+  }
+}
+
 body {
   margin: 0;
   overscroll-behavior-y: none;
