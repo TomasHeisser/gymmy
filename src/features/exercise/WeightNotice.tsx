@@ -16,7 +16,7 @@ export function WeightNotice({ state, isDeload, onChange }: Props) {
   const notice = describeNotice(state, isDeload)
   if (!notice) return null
   return (
-    <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-xl bg-panel pl-4 pr-2">
+    <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-2xl bg-panel pl-3.5 pr-2">
       <span className="py-1 leading-tight">{notice.text}</span>
       {notice.action && (
         <button onClick={() => onChange(notice.action!.edit)} className="min-h-11 shrink-0 px-2 font-semibold">{notice.action.label}</button>

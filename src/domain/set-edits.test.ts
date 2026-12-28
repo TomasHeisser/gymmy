@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, raiseEach, restAfter, setAssistance, shiftWeights, toggleSet } from './set-edits'
+import { addDrop, addWarmup, applyFailureGoal, applySuggestion, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, raiseEach, restAfter, setAssistance, toggleSet } from './set-edits'
 import type { SetType } from './types'
 
 const AT = '2026-12-21T12:00:00Z'
@@ -42,11 +42,6 @@ it('con peso corporal, el 0 cuenta como vacío solo la primera vez', () => {
   expect(toggleSet(sets, 0, AT)[1]?.weightKg).toBe(0)
 })
 
-it('cambia solo las efectivas sin confirmar y no baja de 0', () => {
-  const r = shiftWeights([set(60, 10, AT), set(60, 10), set(30, 10, null, 'drop'), set(1, 10)], -2.5)
-  expect(r.map((s) => s.weightKg)).toEqual([60, 57.5, 30, 0])
-})
-
 it('al aceptar la sugerencia vuelve al mínimo de reps', () =>
   expect(applySuggestion([set(60, 12)], 62.5, 8)[0]).toMatchObject({ weightKg: 62.5, reps: 8 }))
 
@@ -83,7 +78,7 @@ describe('RN-18 · aproximación', () => {
     })
     it('no toca las hechas ni las corregidas a mano', () => {
       const edited = editSet(withWarmups(100), 0, { weightKg: 40 }).map((s, i) => (i === 1 ? { ...s, completedAt: AT } : s))
-      expect(follow(edited, (s) => shiftWeights(s, 20))).toEqual([40, 75, 120, 120])
+      expect(follow(edited, (s) => applySuggestion(s, 120, 8))).toEqual([40, 75, 120, 120])
     })
     it('cambiar otra serie no las mueve', () =>
       expect(follow(withWarmups(100), (s) => editSet(s, 3, { weightKg: 60 }))).toEqual([50, 75, 100, 60]))
@@ -105,12 +100,6 @@ describe('ayuda, en negativo', () => {
     expect(kilos(setAssistance(setAssistance(sets, true), false))).toEqual([20, 20, 0, null])
     expect(hasAssistance(setAssistance(sets, true))).toBe(true)
     expect(hasAssistance(sets)).toBe(false)
-  })
-
-  it('sumar la reduce, pero no la convierte en lastre', () => {
-    expect(kilos(shiftWeights([set(-20, 8), set(-2, 8), set(0, 8), set(5, 8)], 2.5, true))).toEqual([-17.5, 0, 0, 7.5])
-    expect(kilos(shiftWeights([set(0, 8)], -2.5, true))).toEqual([-2.5])
-    expect(kilos(shiftWeights([set(0, 8)], -2.5))).toEqual([0])
   })
 
   it('más liviano es más ayuda: aproximación y drop', () => {

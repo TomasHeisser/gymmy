@@ -28,17 +28,14 @@ const SEED = 'seed-ex-'
 
 const keyOf = (exerciseId: string) => (exerciseId.startsWith(SEED) ? exerciseId.slice(SEED.length) : '')
 
-export const ILLUSTRATION_ID = 'ilustracion'
-export const hasIllustration = (exerciseId: string) => ILLUSTRATIONS[keyOf(exerciseId)] !== undefined
-
 /** Al final de la pantalla, para no sumar scroll entre serie y serie. */
 export function Illustration({ exerciseId, name }: { exerciseId: string; name: string }) {
   const key = keyOf(exerciseId)
   const difference = ILLUSTRATIONS[key]
   if (difference === undefined) return null
   return (
-    <figure id={ILLUSTRATION_ID} className="mt-8">
-      <div className="grid grid-cols-2 gap-2 rounded-xl bg-panel p-4">
+    <figure className="mt-4">
+      <div className="grid grid-cols-2 gap-2 rounded-2xl bg-panel p-4">
         {[1, 2].map((step) => (
           <img
             key={step}

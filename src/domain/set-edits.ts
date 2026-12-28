@@ -77,16 +77,6 @@ export function raiseEach<T extends EditableSet>(sets: T[], stepKg: number, targ
   })
 }
 
-/** Suma o resta a las efectivas sin confirmar. Nunca cruza el 0: el lastre no pasa a ser ayuda, ni al revés. */
-export function shiftWeights<T extends EditableSet>(sets: T[], deltaKg: number, isAssisted = false): T[] {
-  return sets.map((s) => {
-    if (!isOpenWorking(s) || s.weightKg === null) return s
-    // En una serie sin peso no hay signo: decide lo que esté elegido.
-    const limit = s.weightKg < 0 || (s.weightKg === 0 && isAssisted) ? Math.min : Math.max
-    return { ...s, weightKg: limit(0, s.weightKg + deltaKg) }
-  })
-}
-
 /** Hay ayuda si alguna serie la tiene: puede haber otras sin nada. */
 export const hasAssistance = (sets: Pick<SetValues, 'weightKg'>[]) => sets.some((s) => s.weightKg !== null && s.weightKg < 0)
 

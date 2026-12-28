@@ -20,9 +20,9 @@ const DETAILS = {
   exerciseProgress: 'progreso-ejercicio',
 } as const
 
-/** Subpantallas de un ejercicio. El panel de opciones también va en la ruta: así volver lo cierra. */
+/** Subpantallas de un ejercicio. El panel «Cambiar» también va en la ruta: así volver lo cierra. */
 export const PLAN = 'rutina'
-export const OPTIONS = 'opciones'
+export const CHANGE = 'cambiar'
 
 type Screen = keyof typeof SCREENS
 type Detail = keyof typeof DETAILS
@@ -45,7 +45,7 @@ export const paths = {
   exercise: detail('exercise'),
   /** Lo planeado en la rutina, sin salir del entrenamiento. */
   exercisePlan: (id: string) => `${detail('exercise')(id)}/${PLAN}`,
-  exerciseOptions: (id: string) => `${detail('exercise')(id)}/${OPTIONS}`,
+  exerciseChange: (id: string) => `${detail('exercise')(id)}/${CHANGE}`,
   workout: detail('workout'),
   summary: detail('summary'),
   routine: detail('routine'),
