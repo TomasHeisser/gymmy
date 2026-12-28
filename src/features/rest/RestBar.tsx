@@ -52,12 +52,12 @@ function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => 
   if (over) {
     return (
       <div className="bg-acento text-sobre-acento">
-        <div className="mx-auto flex h-24 max-w-xl items-center justify-between gap-4 px-4">
+        <div className="mx-auto flex h-[min(6rem,28vw)] max-w-xl items-center justify-between gap-4 px-4 text-[min(1rem,4.6vw)]">
           <div className="min-w-0 grow">
             <p className="font-titulo text-[min(1.875rem,8vw)] font-bold uppercase leading-none">Descanso terminado</p>
             {next && <Next next={next} currentId={currentId} className="truncate" />}
           </div>
-          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold">Cerrar</button>
+          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-[min(3rem,14vw)] shrink-0 px-2 font-semibold">Cerrar</button>
         </div>
       </div>
     )
@@ -86,7 +86,7 @@ function Next({ next, currentId, className }: Props & { next: NextStep; classNam
   return (
     // El área de toque sobresale del texto, sin agrandar la barra.
     <a href={paths.exercise(next.exerciseId)} className="-my-3 flex min-h-12 items-center gap-1 py-3 font-semibold">
-      <span className={`min-w-0 underline decoration-1 underline-offset-4 ${className}`}>Sigue {next.label}</span>
+      <span className={`min-w-0 ${className}`}>Sigue {next.label}</span>
       <span aria-hidden>›</span>
     </a>
   )

@@ -3,6 +3,7 @@ import { CHANGES, hasUnseenChanges, markChangesSeen } from '../../app/changes'
 import { switchVersion, useHasUpdate } from '../../app/update'
 import { primary } from '../../ui/button-styles'
 import { Sheet } from '../../ui/Sheet'
+import { noticeRow, noticeText } from '../../ui/notice-styles'
 
 /** Avisos de la app en Hoy. No van durante un entrenamiento: ahí nada tiene que interrumpir. */
 export function Notices() {
@@ -19,8 +20,8 @@ export function Notices() {
     <>
       <div role="status">
         {hasUpdate && (
-          <p className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-panel py-1 pl-4 pr-2">
-            <span>Hay una versión nueva</span>
+          <p className={`${noticeRow} mb-3 rounded-2xl bg-panel py-1 pl-4 pr-2`}>
+            <span className={noticeText}>Hay una versión nueva</span>
             <button
               disabled={isUpdating}
               onClick={() => {
