@@ -104,6 +104,17 @@ export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: numb
   return sets.map((s) => (isOpenWorking(s) ? { ...s, weightKg, reps: repsMin } : s))
 }
 
+/** Deshace la sugerencia: las efectivas sin confirmar vuelven al peso y las reps que traían. */
+export function resetOpen<T extends EditableSet>(sets: T[], reference: SetValues[]): T[] {
+  const original = reference.filter((s) => s.type === 'working')
+  let nth = 0
+  return sets.map((s) => {
+    if (s.type !== 'working') return s
+    const { weightKg, reps } = original[nth++] ?? s
+    return s.completedAt === null ? { ...s, weightKg, reps } : s
+  })
+}
+
 /** Una parte del peso. Con ayuda, más liviano es más ayuda: el 80 % de −20 es −24, no −16. */
 const share = (weightKg: number | null, part: number, stepKg: number) =>
   weightKg === null ? null : Math.round((weightKg - Math.abs(weightKg) * (1 - part)) / stepKg) * stepKg || 0
