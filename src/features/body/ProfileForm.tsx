@@ -1,10 +1,11 @@
 import { type FormEvent, useState } from 'react'
+import { UnsavedChanges } from '../../app/UnsavedChanges'
 import type { ProfileData } from '../../db/body'
 import type { ActivityLevel, Goal, Profile, Sex } from '../../db/schema'
 import { ageOn, inRange, LIMITS } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { NumberField } from '../../ui/NumberField'
-import { primary, secondary } from '../../ui/button-styles'
+import { primary } from '../../ui/button-styles'
 import { DateField } from './controls'
 
 interface Option<T> {
@@ -35,17 +36,18 @@ const GOALS: Option<Goal>[] = [
 interface Props {
   profile: Profile | undefined
   now: Date
-  onCancel: (() => void) | undefined
   onSave: (data: ProfileData) => Promise<void>
 }
 
-export function ProfileForm({ profile, now, onCancel, onSave }: Props) {
+export function ProfileForm({ profile, now, onSave }: Props) {
   const [heightCm, setHeightCm] = useState(profile?.heightCm ?? null)
   const [birthDate, setBirthDate] = useState(profile?.birthDate ?? '')
   const [sex, setSex] = useState(profile?.sex ?? null)
   const [activityLevel, setActivityLevel] = useState(profile?.activityLevel ?? null)
   const [goal, setGoal] = useState(profile?.goal ?? null)
   const [error, setError] = useState('')
+  const isDirty = heightCm !== (profile?.heightCm ?? null) || birthDate !== (profile?.birthDate ?? '') || sex !== (profile?.sex ?? null)
+    || activityLevel !== (profile?.activityLevel ?? null) || goal !== (profile?.goal ?? null)
 
   async function submit(event: FormEvent) {
     event.preventDefault()
@@ -61,7 +63,8 @@ export function ProfileForm({ profile, now, onCancel, onSave }: Props) {
   }
 
   return (
-    <form onSubmit={(e) => void submit(e)} className="space-y-5 rounded-xl bg-panel p-4">
+    <form onSubmit={(e) => void submit(e)} className="space-y-5">
+      <UnsavedChanges isDirty={isDirty} />
       <div className="grid grid-cols-2 gap-3">
         <div>
           <span aria-hidden className="mb-1 block text-suave">Altura (cm)</span>
@@ -73,10 +76,7 @@ export function ProfileForm({ profile, now, onCancel, onSave }: Props) {
       <Options name="activity" legend="Actividad" hint="Contá el entrenamiento. Si dudás entre dos, elegí la más baja." options={ACTIVITIES} value={activityLevel} onChange={setActivityLevel} />
       <Options name="goal" legend="Objetivo de peso" options={GOALS} value={goal} onChange={setGoal} />
       {error && <p role="alert">{error}</p>}
-      <div className="flex gap-3">
-        {onCancel && <button type="button" onClick={onCancel} className={`flex-1 ${secondary}`}>Cancelar</button>}
-        <button type="submit" className={`flex-1 ${primary}`}>Guardar perfil</button>
-      </div>
+      <button type="submit" className={`w-full ${primary}`}>Guardar</button>
     </form>
   )
 }

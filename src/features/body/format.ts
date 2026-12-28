@@ -9,6 +9,8 @@ export const formatLongDate = (date: string) => longDate.format(parseLocalDate(d
 
 export const round = (value: number, decimals: number) => Math.round(value * 10 ** decimals) / 10 ** decimals
 
+export const roundTo = (value: number, step: number) => Math.round(value / step) * step
+
 /** "+0,3", "−0,3" o "0". */
 export function formatChange(value: number, decimals = 1): string {
   const rounded = round(value, decimals)
