@@ -19,7 +19,7 @@ export function Note({ exercise }: { exercise: Exercise }) {
           placeholder="Por ejemplo: asiento en 4, agarre neutro"
           rows={3}
           onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
-          className="w-full rounded-xl border border-borde bg-panel p-3 text-base"
+          className="w-full rounded-xl border border-borde bg-panel p-3 text-base focus:border-acento focus:outline-none"
         />
       )}
     </section>

@@ -11,6 +11,7 @@ import { RestAlertSwitch } from '../rest/RestAlert'
 import { isCloudConfigured } from '../../sync/start'
 import { useCloudStatus } from '../../sync/status'
 import { localDate } from '../../domain/week'
+import { formatMoment } from '../../ui/format'
 import { Reveal } from '../../ui/Reveal'
 import { saveFile } from '../../ui/save-file'
 import { Title } from '../../ui/Title'
@@ -84,7 +85,7 @@ export function DataScreen() {
       {pending && (
         <Reveal className="mt-4 rounded-xl bg-panel p-4">
           <p className="mb-3">
-            Este backup es del {new Date(pending.exportedAt).toLocaleString('es-AR', { dateStyle: 'long', timeStyle: 'short' })}. Reemplaza todo lo que hay en este dispositivo.
+            Este backup es del {formatMoment(new Date(pending.exportedAt), 'long')}. Reemplaza todo lo que hay en este dispositivo.
             {signedIn && ' Si la nube tiene algo más nuevo, después vas a poder elegir qué conservar.'}
           </p>
           <div className="grid grid-cols-2 gap-3">

@@ -7,6 +7,7 @@ import { getMeta, SyncDb } from '../../sync/state'
 import { useCloudStatus } from '../../sync/status'
 import { describeSync, formatPending } from './describe'
 import { danger, primary, secondary } from '../../ui/button-styles'
+import { formatMoment } from '../../ui/format'
 
 const device = { db, state: new SyncDb() }
 
@@ -57,7 +58,7 @@ export function AccountPanel() {
       <p role="status" className="text-suave">{describeSync(activity, pending)}</p>
       {message && <p className="mt-1 text-suave">{message}</p>}
       {activity === 'idle' && lastSyncAt && (
-        <p className="text-suave">Última vez: {new Date(lastSyncAt).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })}</p>
+        <p className="text-suave">Última vez: {formatMoment(new Date(lastSyncAt), 'short')}</p>
       )}
 
       {activity === 'other-account' && (

@@ -49,6 +49,11 @@ export function formatSets(sets: FormattableSet[]): string {
   return groups.map((g) => `${g.label}${g.reps.join(', ')}${g.label.includes('×') ? '' : ' reps'}`).join(' · ')
 }
 
+/** Día y hora, de 0 a 24: con «a. m.» al final, el punto de la oración queda doble. */
+export function formatMoment(date: Date, dateStyle: 'short' | 'long'): string {
+  return date.toLocaleString('es-AR', { dateStyle, timeStyle: 'short', hourCycle: 'h23' })
+}
+
 export function formatClock(totalSeconds: number): string {
   const seconds = Math.max(0, totalSeconds)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`

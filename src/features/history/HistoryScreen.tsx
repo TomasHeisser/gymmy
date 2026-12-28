@@ -37,7 +37,7 @@ export function HistoryScreen({ view }: { view?: string }) {
     <>
       <ScreenTitle actions={<WeekKindButton />}>Historial</ScreenTitle>
       <StreakLine />
-      <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
+      <div className="mt-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
         <Calendar
           month={month} first={workouts.at(-1)?.date.slice(0, 7) ?? month} last={today.slice(0, 7)} today={today} ongoing={ongoing} workouts={shown} selected={day}
           onChange={setMonth}

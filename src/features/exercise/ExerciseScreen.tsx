@@ -29,6 +29,9 @@ import { SupersetNav } from './SupersetNav'
 import { WeightNotice } from './WeightNotice'
 import { Title } from '../../ui/Title'
 
+/** Espacio que no corta el renglón: la flecha no queda sola. */
+const NBSP = '\u00a0'
+
 /** Con letra grande no entran las cuatro columnas: el nombre pasa arriba de los números. */
 const ROW = 'grid grid-cols-[1fr_6rem_3.5rem_3rem] items-center gap-2 pl-3 pr-1 @max-[21rem]:grid-cols-[1fr_min(3.5rem,24cqw)_min(3rem,16cqw)] @max-[21rem]:gap-y-0'
 const NAME = '@max-[21rem]:col-span-3'
@@ -113,8 +116,8 @@ function Workout({ id, isChanging, onFinish }: Props & { isChanging: boolean }) 
       <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
       <Note key={`nota-${state.exercise.id}`} exercise={state.exercise} />
       <nav className="flex justify-between gap-4">
-        {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
-        {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold">{next.name} ›</a>}
+        {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹{NBSP}{previous.name}</a> : <span />}
+        {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold">{next.name}{NBSP}›</a>}
       </nav>
       <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
       {isChanging && <ChangeSheet plannedId={id} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={closeChange} />}
