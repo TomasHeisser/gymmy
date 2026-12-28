@@ -19,6 +19,8 @@ export const links = {
   catalogExercise: (id: string) => join(paths.routines, CATALOG, id),
   catalogExerciseData: (id: string) => join(paths.routines, CATALOG, id, DATA),
   compare: join(paths.routines, COMPARE),
+  /** Sin día elegido: en el teléfono abre el primero; con ancho de sobra, todos. */
+  board: (routineId: string) => paths.routine(routineId),
   day: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId),
   addExercise: (routineId: string, dayId: string) => join(paths.routine(routineId), dayId, ADD),
   planned: (routineId: string, dayId: string, id: string) => join(paths.routine(routineId), dayId, id),

@@ -4,19 +4,21 @@ import { paths } from '../../app/route'
 import { Back } from '../../app/Back'
 import { usePlace } from '../../app/history'
 import {
-  addDay, addExerciseToDay, createGym, deleteRoutine, duplicateRoutine, getRoutine, getRoutines, renameGym, renameRoutine, type RoutineView, setRoutineGym,
+  addExerciseToDay, createGym, deleteRoutine, duplicateRoutine, getRoutine, getRoutines, renameGym, renameRoutine, type RoutineView, setRoutineGym,
 } from '../../db/routines'
 import { db } from '../../db/schema'
 import { ExercisePicker } from './Catalog'
-import { DayEditor } from './DayEditor'
+import { AddDay, DayEditor } from './DayEditor'
 import { ExerciseForm } from './ExerciseForm'
 import { ADD, DATA, leaveTo, links, useSubpath } from './nav'
 import { ActiveBadge, Confirm, ErrorText, Field, NameForm, Select, useAction } from './parts'
 import { PlannedForm } from './PlannedForm'
+import { RoutineBoard } from './RoutineBoard'
 import { UseRoutine } from './UseRoutine'
 import { dangerOutline, primary, secondary } from '../../ui/button-styles'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { useVisibleTab } from '../../ui/use-visible-tab'
+import { useIsWide } from '../../ui/use-wide'
 import { Title } from '../../ui/Title'
 
 export function RoutineScreen({ id }: { id: string }) {
@@ -24,6 +26,7 @@ export function RoutineScreen({ id }: { id: string }) {
   usePlace()
   const view = useLiveQuery(() => getRoutine(db, id), [id])
   const { error, run } = useAction()
+  const isWide = useIsWide()
   if (view === undefined) return null
   if (view === null) {
     return (
@@ -40,17 +43,17 @@ export function RoutineScreen({ id }: { id: string }) {
   if (day && itemId === ADD) {
     const add = (exerciseId: string) => void run(async () => leaveTo(links.planned(id, day.id, await addExerciseToDay(db, day.id, exerciseId))))
     return (
-      <>
+      <div className="lg:max-w-2xl">
         <Back href={links.day(id, day.id)}>{day.name}</Back>
         <ErrorText>{error}</ErrorText>
         <ExercisePicker title="Agregar ejercicio" used={new Set(day.exercises.map((e) => e.exerciseId))} onPick={add} onCreated={add} />
-      </>
+      </div>
     )
   }
   if (day && planned && section === DATA) {
     const back = links.planned(id, day.id, planned.id)
     return (
-      <>
+      <div className="lg:max-w-2xl">
         <Back href={back}>{day.name}</Back>
         <Title className="mb-4">{planned.exercise.name}</Title>
         <ExerciseForm
@@ -59,8 +62,11 @@ export function RoutineScreen({ id }: { id: string }) {
           // "Crear otro" no toca este ejercicio: se elige desde el catálogo.
           onSaved={(saved) => leaveTo(saved === planned.exercise.id ? back : links.addExercise(id, day.id))}
         />
-      </>
+      </div>
     )
+  }
+  if (isWide) {
+    return <RoutineBoard view={view} day={view.days.find((d) => d.id === dayId)} planned={planned} header={<RoutineHeader view={view} />} />
   }
   if (day && planned) return <PlannedForm key={planned.id} routineId={id} day={day} planned={planned} />
 
@@ -206,20 +212,7 @@ function DayChips({ view: { routine, days }, currentId }: { view: RoutineView; c
         ))}
         {!adding && <button onClick={() => setAdding(true)} className={tab}>+ Día</button>}
       </nav>
-      {adding && (
-        <div className="mt-3">
-          <NameForm
-            label="Nombre del día"
-            save="Agregar"
-            onCancel={() => setAdding(false)}
-            onSave={async (name) => {
-              const id = await addDay(db, routine.id, name)
-              setAdding(false)
-              leaveTo(links.day(routine.id, id))
-            }}
-          />
-        </div>
-      )}
+      {adding && <div className="mt-3"><AddDay routineId={routine.id} onClose={() => setAdding(false)} /></div>}
     </div>
   )
 }

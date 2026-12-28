@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { DoneWorkout, MetricExercise } from './metrics'
-import { muscleProgress } from './muscle-week'
+import { muscleProgress, plannedSets } from './muscle-week'
 import type { SetValues } from './types'
 
 const exercise = (id: string, primaryMuscle: MetricExercise['primaryMuscle'], secondaryMuscles: MetricExercise['secondaryMuscles'] = []) =>
@@ -34,4 +34,9 @@ it('las series de más no dejan nada pendiente, y ni drops ni aproximaciones cue
 
 it('sin plan muestra solo lo hecho', () => {
   expect(of('chest', [workout({ exerciseId: 'press', routineExerciseId: null, sets: series(2) })], [])).toMatchObject({ done: 2, planned: 0, missing: [] })
+})
+
+it('suma las series por semana de la rutina, de más a menos', () => {
+  expect(plannedSets(catalog, plan)).toEqual([{ muscle: 'chest', sets: 7 }, { muscle: 'triceps', sets: 2 }])
+  expect(plannedSets(catalog, [])).toEqual([])
 })

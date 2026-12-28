@@ -59,6 +59,11 @@ export function muscleProgress(exercises: MetricExercise[], workouts: DoneWorkou
   return [...muscles.values()]
 }
 
+/** Series semanales de cada músculo si se cumple el plan, de más a menos. */
+export function plannedSets(exercises: MetricExercise[], plan: PlannedSets[]): { muscle: Muscle; sets: number }[] {
+  return muscleProgress(exercises, [], plan).map(({ muscle, planned }) => ({ muscle, sets: planned })).sort((a, b) => b.sets - a.sets)
+}
+
 /** El mismo ejercicio en dos días es un solo renglón. */
 function merge(list: ExerciseShare[], share: ExerciseShare) {
   const own = list.find((s) => s.exerciseId === share.exerciseId)
