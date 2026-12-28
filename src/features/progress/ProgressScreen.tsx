@@ -7,7 +7,8 @@ import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { loadMetrics, type MetricsData } from '../../db/metrics'
 import { db } from '../../db/schema'
-import { buildTracks, buildWeeks, compareWeek, type WeekMetrics } from '../../domain/metrics'
+import { buildTracks, buildWeeks, type WeekMetrics } from '../../domain/metrics'
+import { muscleProgress } from '../../domain/muscle-week'
 import { localDate, parseLocalDate, weekStart } from '../../domain/week'
 import { formatWeek } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
@@ -75,10 +76,12 @@ function Muscles({ data }: { data: MetricsData }) {
   const index = found === -1 ? weeks.length - 1 : found
   const week = weeks[index]
   if (!week) return null
+  const plan = week.isCurrent ? data.currentPlan : data.weeks.find((w) => w.weekStart === week.weekStart)?.plan
+  const muscles = muscleProgress(data.exercises, data.workouts.filter((w) => w.weekStart === week.weekStart), plan?.flatMap((d) => d.exercises) ?? [])
   return (
     <>
       <WeekPicker weeks={weeks} index={index} onChoose={setChosen} />
-      <MuscleSets week={compareWeek(weeks, week.weekStart)} />
+      <MuscleSets muscles={muscles} />
     </>
   )
 }

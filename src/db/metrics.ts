@@ -1,11 +1,17 @@
 import { type BodyWeightEntry, buildWeeks, countStreak, type DoneExercise, type DoneWorkout, type MetricsInput, type PlanDay, type Streak } from '../domain/metrics'
+import type { PlannedSets } from '../domain/muscle-week'
 import { weekStart } from '../domain/week'
-import { alive, byPosition, type GymmyDb, type Session, type SessionExercise, type WorkoutSet } from './schema'
+import { alive, byPosition, type GymmyDb, type Session, type SessionExercise, type TrainingWeek, type WorkoutSet } from './schema'
 import { getActiveRoutine } from './workouts'
 
+interface PlannedDay extends PlanDay {
+  exercises: PlannedSets[]
+}
+
 export interface MetricsData extends MetricsInput {
+  weeks: TrainingWeek[]
   /** Plan vigente, para la semana en curso. */
-  currentPlan: PlanDay[] | null
+  currentPlan: PlannedDay[] | null
   gymNames: Map<string, string>
   routineNames: Map<string, string>
 }
@@ -22,7 +28,7 @@ export async function loadMetrics(db: GymmyDb): Promise<MetricsData> {
     return {
       ...context,
       workouts: assemble(sessions, rows, sets, context.weeks),
-      currentPlan: active?.days.map((d) => ({ dayId: d.id, exercises: d.exercises.map((e) => ({ routineExerciseId: e.id })) })) ?? null,
+      currentPlan: active?.days.map((d) => ({ dayId: d.id, exercises: d.exercises.map((e) => ({ routineExerciseId: e.id, exerciseId: e.exerciseId, sets: e.sets })) })) ?? null,
     }
   })
 }

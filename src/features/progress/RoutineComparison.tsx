@@ -61,7 +61,6 @@ function Comparison({ a, b, names, weeks, tracks, gymNames }: ComparisonProps) {
   const rows = [
     row('Período', (r) => `${formatFullDate(r.from)} al ${formatFullDate(r.to)}`),
     row('Días cumplidos', (r) => (r.planned === 0 ? '—' : `${formatWhole((r.done / r.planned) * 100)} %`)),
-    row('Volumen por semana', (r) => (r.averageVolumeKg === null ? '—' : `${formatWhole(r.averageVolumeKg)} kg`)),
     row('Series por semana', (r) => (r.averageSets === null ? '—' : formatDecimal(r.averageSets))),
   ]
   if (medianA !== null && medianB !== null) rows.push({ label: '1RM estimado cada 4 semanas', values: [formatChange(medianA), formatChange(medianB)] })
