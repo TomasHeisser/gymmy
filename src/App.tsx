@@ -74,7 +74,7 @@ export function App() {
         {route.name === 'summary' && <SummaryScreen key={route.id} id={route.id} />}
         {route.name === 'routines' && <RoutinesScreen />}
         {route.name === 'routine' && <RoutineScreen key={route.id} id={route.id} />}
-        {route.name === 'progress' && <ProgressScreen view={route.view} />}
+        {route.name === 'progress' && <ProgressScreen key={route.view} view={route.view} />}
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
       </Suspense>
       <div className="fixed inset-x-0 bottom-0 bg-fondo pb-[env(safe-area-inset-bottom)]">

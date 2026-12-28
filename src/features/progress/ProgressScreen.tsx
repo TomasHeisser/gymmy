@@ -14,7 +14,7 @@ import { formatWeek } from '../../ui/format'
 import { tab, tabRow } from '../../ui/tab-styles'
 import { useVisibleTab } from '../../ui/use-visible-tab'
 import { Title } from '../../ui/Title'
-import { BodyView } from '../body/BodyView'
+import { BODY_DETAILS, type BodyDetail, BodyDetailScreen, BodyView } from '../body/BodyView'
 import { ExerciseList } from './ExerciseList'
 import { MuscleSets } from './MuscleSets'
 import { Standings } from './Standings'
@@ -31,6 +31,7 @@ export function ProgressScreen({ view = 'ejercicios' }: { view?: string }) {
   usePlace()
   const row = useVisibleTab<HTMLElement>(data && current)
   if (!data) return null
+  if (view in BODY_DETAILS) return <BodyDetailScreen key={view} view={view as BodyDetail} />
   if (view === ALL) return <AllExercises data={data} />
   return (
     <>

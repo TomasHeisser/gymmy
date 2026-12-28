@@ -20,8 +20,7 @@ const INFO: Record<MeasurementType, { name: string; min: number; max: number }> 
 export function MeasurementsSection({ measurements, now }: { measurements: MeasurementSummary[]; now: Date }) {
   const [editing, setEditing] = useState<MeasurementType | null>(null)
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-bold">Medidas</h2>
+    <section>
       <p className="mb-2 text-suave">Opcionales. Medí siempre en el mismo lugar y del mismo lado.</p>
       <ul className="border-t border-linea">
         {measurements.map((m) => (

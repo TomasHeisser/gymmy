@@ -44,11 +44,11 @@ export function WeightChart({ weights }: { weights: BodyWeight[] }) {
   return (
     <figure className="mt-6">
       <figcaption className="mb-4 flex flex-wrap gap-x-4 text-suave">
-        <span className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-5 bg-acento" />Promedio semanal (kg)</span>
+        <span className="flex items-center gap-2"><span aria-hidden className="h-0.5 w-5 bg-texto" />Promedio semanal (kg)</span>
         <span className="flex items-center gap-2"><span aria-hidden className="size-2 rounded-full bg-suave/50" />Cada peso</span>
       </figcaption>
       <div className="flex gap-3">
-        <div aria-hidden className="relative h-44 w-11 shrink-0 text-suave tabular-nums">
+        <div aria-hidden className="relative h-32 w-11 shrink-0 text-suave tabular-nums">
           {ticks.map((tick) => (
             <span key={tick} className="absolute right-0 -translate-y-1/2" style={{ top: y(tick) }}>{formatKg(tick)}</span>
           ))}
@@ -59,7 +59,7 @@ export function WeightChart({ weights }: { weights: BodyWeight[] }) {
             aria-label={averages.length > 1
               ? `Promedio semanal: de ${kg(first.averageKg)} a ${kg(last.averageKg)} kilos, entre el ${start} y el ${end}.`
               : `Promedio de la semana: ${kg(last.averageKg)} kilos.`}
-            className="h-44 w-full overflow-visible"
+            className="h-32 w-full overflow-visible"
           >
             {ticks.map((tick) => <line key={tick} x1="0" x2="100%" y1={y(tick)} y2={y(tick)} className="stroke-linea" />)}
             {shown.map((w) => (
@@ -73,12 +73,12 @@ export function WeightChart({ weights }: { weights: BodyWeight[] }) {
                 <line
                   key={week.weekStart}
                   x1={x(before.day)} y1={y(before.averageKg)} x2={x(week.day)} y2={y(week.averageKg)}
-                  strokeWidth="2.5" strokeLinecap="round" className="stroke-acento"
+                  strokeWidth="2.5" strokeLinecap="round" className="stroke-texto"
                 />
               )
             })}
             {averages.map((week) => (
-              <circle key={week.weekStart} cx={x(week.day)} cy={y(week.averageKg)} r="5" strokeWidth="2" className="fill-acento stroke-fondo">
+              <circle key={week.weekStart} cx={x(week.day)} cy={y(week.averageKg)} r="5" strokeWidth="2" className={`stroke-panel ${week === last ? 'fill-acento' : 'fill-texto'}`}>
                 <title>{`Semana del ${formatShortDate(week.weekStart)}: ${kg(week.averageKg)} kg`}</title>
               </circle>
             ))}

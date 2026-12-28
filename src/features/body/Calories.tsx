@@ -1,18 +1,16 @@
-import { useState } from 'react'
-import { adjustCalories, saveProfile } from '../../db/body'
+import { paths } from '../../app/route'
+import { adjustCalories } from '../../db/body'
 import { type BodyWeight, db, type Goal, type Profile } from '../../db/schema'
 import { type Adjustment, type CaloriePlan, caloriePlan, expectedRate, isAdult, suggestAdjustment, weeklyAverages, weightTrend } from '../../domain/nutrition'
 import { localDate } from '../../domain/week'
 import { formatKg } from '../../ui/format'
-import { primary, secondary } from '../../ui/button-styles'
-import { formatChange, round } from './format'
-import { ProfileForm } from './ProfileForm'
+import { primary } from '../../ui/button-styles'
+import { formatChange, round, roundTo } from './format'
 
 const GOAL_TEXT: Record<Goal, string> = { bulk: 'Para subir', maintain: 'Para mantener', cut: 'Para bajar' }
 
 const factorFormat = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 3 })
 const signedKcal = (kcal: number) => `${kcal < 0 ? '−' : '+'} ${Math.abs(kcal)} kcal`
-const roundTo = (value: number, step: number) => Math.round(value / step) * step
 
 interface Props {
   weights: BodyWeight[]
@@ -20,36 +18,9 @@ interface Props {
   now: Date
 }
 
-export function CaloriesSection({ weights, profile, now }: Props) {
-  const [editing, setEditing] = useState(false)
-
-  return (
-    <section className="mt-8">
-      <h2 className="mb-2 text-xl font-bold">Calorías</h2>
-      {profile && !editing ? (
-        <>
-          <Calories weights={weights} profile={profile} now={now} />
-          <button onClick={() => setEditing(true)} className={`mt-3 w-full ${secondary}`}>Editar perfil y objetivo</button>
-        </>
-      ) : (
-        <>
-          {!profile && <p className="mb-3 text-suave">Completá tu perfil para estimar cuánto comer.</p>}
-          <ProfileForm
-            profile={profile}
-            now={now}
-            onCancel={profile && (() => setEditing(false))}
-            onSave={async (data) => {
-              await saveProfile(db, data)
-              setEditing(false)
-            }}
-          />
-        </>
-      )}
-    </section>
-  )
-}
-
-function Calories({ weights, profile, now }: Props & { profile: Profile }) {
+/** De dónde sale el objetivo, y si conviene ajustarlo. */
+export function Calories({ weights, profile, now }: Props) {
+  if (!profile) return <p>Falta completar <a href={paths.progressView('objetivo')} className="font-semibold underline underline-offset-4">tu objetivo y tus datos</a>.</p>
   if (!isAdult(profile.birthDate, now)) {
     return <p>Este cálculo es a partir de los 18 años. Para saber cuánto comer, consultá a un profesional de la nutrición.</p>
   }
@@ -139,7 +110,7 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
 
   return (
     <div className="pt-4">
-      <h3 className="font-semibold">Ajuste según tu tendencia</h3>
+      <h2 className="font-semibold">Ajuste según tu tendencia</h2>
       {trend.status === 'ready' ? (
         <>
           <p className="text-suave">Tu ritmo: {formatChange(trend.kgPerWeek, 2)} kg por semana. Esperado: {formatChange(expectedRate(plan), 2)}.</p>
