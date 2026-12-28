@@ -83,7 +83,7 @@ export function App() {
         {route.name === 'progress' && <ProgressScreen key={route.view} view={route.view} />}
         {route.name === 'exerciseProgress' && <ExerciseProgressScreen key={route.id} id={route.id} />}
       </Suspense>
-      <div className={`fixed inset-x-0 bottom-0 z-10 bg-fondo pb-[env(safe-area-inset-bottom)] ${isWelcome ? '' : 'lg:left-52'}`}>
+      <div id="barra" className={`fixed inset-x-0 bottom-0 z-10 bg-fondo pb-[env(safe-area-inset-bottom)] ${isWelcome ? '' : 'lg:left-52'}`}>
         <RestBar currentId={route.name === 'exercise' ? route.id : null} />
         {!isWelcome && <Tabs current={route.name} isHidden={route.name === 'exercise'} onNavigate={() => { if (selectedDay?.isLooking) setSelectedDay(null) }} />}
       </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { danger, secondary } from '../../ui/button-styles'
+import { Reveal } from '../../ui/Reveal'
 
 interface DateFieldProps {
   label: string
@@ -45,12 +46,12 @@ interface ConfirmProps {
 
 export function ConfirmDelete({ question, onCancel, onConfirm }: ConfirmProps) {
   return (
-    <div role="group" aria-label={question}>
+    <Reveal role="group" aria-label={question}>
       <p className="mb-3">{question}</p>
       <div className="grid grid-cols-2 gap-3">
         <button autoFocus onClick={onCancel} className={secondary}>Cancelar</button>
         <button onClick={onConfirm} className={danger}>Borrar</button>
       </div>
-    </div>
+    </Reveal>
   )
 }

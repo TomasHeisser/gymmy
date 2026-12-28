@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { paths } from '../../app/route'
 import { addPastWorkout } from '../../db/past-workout'
 import { db } from '../../db/schema'
 import { getActiveRoutine } from '../../db/workouts'
 import { parseLocalDate } from '../../domain/week'
 import { formatDay } from '../../ui/format'
+import { Reveal } from '../../ui/Reveal'
 import { secondary } from '../../ui/button-styles'
 
 /** Un día pasado sin entrenamiento: permite cargarlo (RF-49). */
@@ -21,16 +22,9 @@ export function AddPast({ date }: { date: string }) {
     else setIsSaving(false)
   }
 
-  const panel = useRef<HTMLDivElement>(null)
-  const isLoaded = routine !== undefined
-  // Recién con los botones en pantalla: antes no se sabe cuánto ocupa.
-  useEffect(() => {
-    panel.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-  }, [isLoaded])
-
   if (!routine) return null
   return (
-    <div ref={panel} className="rounded-2xl bg-panel p-3.5 scroll-mb-[calc(env(safe-area-inset-bottom)+6rem)]">
+    <Reveal className="rounded-2xl bg-panel p-3.5">
       <h2 className="text-lg font-semibold">{formatDay(parseLocalDate(date))}</h2>
       {days.length === 0 ? <p className="text-suave">Tu rutina todavía no tiene ejercicios.</p> : (
         <>
@@ -44,6 +38,6 @@ export function AddPast({ date }: { date: string }) {
           </div>
         </>
       )}
-    </div>
+    </Reveal>
   )
 }

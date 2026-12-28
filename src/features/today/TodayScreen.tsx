@@ -6,6 +6,7 @@ import { ScreenTitle } from '../../app/ScreenTitle'
 import { db } from '../../db/schema'
 import { getToday, pickDay, type Today, type TodayExercise } from '../../db/today'
 import { getWeekKind } from '../../db/workouts'
+import { Reveal } from '../../ui/Reveal'
 import { Tick } from '../../ui/Tick'
 import { countMissing, findNextUp, isCovered, isDone } from '../../domain/next-up'
 import { parseLocalDate } from '../../domain/week'
@@ -220,7 +221,7 @@ function Finish({ missing: { started, untouched }, onFinish }: FinishProps) {
     )
   }
   return (
-    <div className="mt-4 rounded-2xl bg-panel p-4">
+    <Reveal className="mt-4 rounded-2xl bg-panel p-4">
       <p className="mb-3">
         {started > 0 && `Dejaste ${plural(started)} por la mitad. `}
         {untouched > 0 && `${untouched === 1 ? 'Falta' : 'Faltan'} ${plural(untouched)}${started > 0 ? ' sin empezar' : ''}. `}
@@ -230,6 +231,6 @@ function Finish({ missing: { started, untouched }, onFinish }: FinishProps) {
         <button onClick={() => setAsking(false)} className={secondary}>Seguir</button>
         <button onClick={() => void finishWorkout(onFinish)} className={primary}>Finalizar</button>
       </div>
-    </div>
+    </Reveal>
   )
 }
