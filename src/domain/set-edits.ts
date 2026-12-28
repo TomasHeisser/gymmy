@@ -94,13 +94,13 @@ export function applySuggestion<T extends EditableSet>(sets: T[], weightKg: numb
   return sets.map((s) => (isOpenWorking(s) ? { ...s, weightKg, reps: repsMin } : s))
 }
 
-/** Deshace la sugerencia: las efectivas sin confirmar vuelven al peso y las reps que traían. */
+/** Las efectivas sin confirmar vuelven al peso y las reps de `reference`: deshace una sugerencia, o baja a lo que ya salía. */
 export function resetOpen<T extends EditableSet>(sets: T[], reference: SetValues[]): T[] {
   const original = reference.filter((s) => s.type === 'working')
   let nth = 0
   return sets.map((s) => {
     if (s.type !== 'working') return s
-    const { weightKg, reps } = original[nth++] ?? s
+    const { weightKg, reps } = original[nth++] ?? original.at(-1) ?? s
     return s.completedAt === null ? { ...s, weightKg, reps } : s
   })
 }

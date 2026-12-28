@@ -9,6 +9,8 @@ export interface Prefill {
   sets: SetValues[]
   /** Lo que se hizo la última vez; vacío si no hay historial. */
   previous: SetValues[]
+  /** Lo mismo y lo anterior, del más nuevo al más viejo (RN-04). */
+  recent: SetValues[][]
   /** Peso usado en otro gimnasio. Solo orienta, nunca se carga. */
   otherGymWeightKg: number | null
 }
@@ -35,29 +37,33 @@ export function prefill(input: PrefillInput): Prefill {
   return { ...filled, sets: planWarmups(filled.sets, input.warmupSets ?? 0, input.weightStepKg) }
 }
 
+type PastInput = Pick<PrefillInput, 'history' | 'exerciseId' | 'equipment' | 'gymId' | 'routineExerciseId'>
+
+/** Entrenamientos con los que se compara, del más nuevo al más viejo: los del mismo día de la rutina o, si no hay, todos. */
+export function comparable(input: PastInput): PastExercise[] {
+  const usable = getCandidates(input).filter((p) => !isGymSpecific(input.equipment) || p.gymId === input.gymId)
+  const sameDay = usable.filter((p) => p.routineExerciseId === input.routineExerciseId)
+  return sameDay.length > 0 ? sameDay : usable
+}
+
+const getCandidates = ({ history, exerciseId }: PastInput) =>
+  history.filter((p) => p.exerciseId === exerciseId && p.isNormal && hasWorkingSet(p)).sort((a, b) => b.startedAt.localeCompare(a.startedAt))
+
 /** Efectivas y drops. */
 function fillWorking(input: PrefillInput): Prefill {
-  const candidates = input.history
-    .filter((p) => p.exerciseId === input.exerciseId && p.isNormal && hasWorkingSet(p))
-    .sort((a, b) => b.startedAt.localeCompare(a.startedAt))
-
-  const usable = isGymSpecific(input.equipment)
-    ? candidates.filter((p) => p.gymId === input.gymId)
-    : candidates
-
-  const sameDay = usable.find((p) => p.routineExerciseId === input.routineExerciseId)
-  const last = sameDay ?? usable[0]
-
+  const past = comparable(input)
+  const last = past[0]
   if (last) {
     return {
-      source: sameDay ? 'same_day' : 'other_day',
+      source: last.routineExerciseId === input.routineExerciseId ? 'same_day' : 'other_day',
       sets: fitToPlan(last.sets, input.sets),
       previous: last.sets,
+      recent: past.map((p) => p.sets),
       otherGymWeightKg: null,
     }
   }
 
-  const otherGym = candidates[0]?.sets.find((s) => s.type === 'working')
+  const otherGym = getCandidates(input)[0]?.sets.find((s) => s.type === 'working')
   const hasInitial = input.initialWeightKg !== null
   return {
     source: hasInitial ? 'initial' : 'empty',
@@ -68,6 +74,7 @@ function fillWorking(input: PrefillInput): Prefill {
       reps: input.repsBySet?.[i] ?? input.repsMax,
     })),
     previous: [],
+    recent: [],
     otherGymWeightKg: otherGym?.weightKg ?? null,
   }
 }

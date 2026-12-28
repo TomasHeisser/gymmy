@@ -1,46 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { autoClose } from './auto-close'
-import { improvement, pendingRaise, suggestWeight, unusualFrom } from './progression'
-import type { SetValues } from './types'
+import { improvement, unusualFrom } from './progression'
 import { localDate, monthDays, nextDay, pendingExercises, weekStart } from './week'
-
-const sets = (weightKg: number, ...reps: number[]): SetValues[] => reps.map((r) => ({ type: 'working', weightKg, reps: r }))
-const plan = { sets: 3, repsMin: 8, repsMax: 12 }
-
-describe('RN-04 · subir peso', () => {
-  it('sugiere subir con 13-12-10', () => expect(suggestWeight(sets(60, 13, 12, 10), plan, 2.5)).toBe(62.5))
-  it('no sugiere con 12-11-10', () => expect(suggestWeight(sets(60, 12, 11, 10), plan, 2.5)).toBeNull())
-  it('no sugiere si las series tienen distinto peso', () =>
-    expect(suggestWeight([...sets(60, 12), ...sets(55, 12)], plan, 2.5)).toBeNull())
-  it('no cuenta un drop como segunda serie', () =>
-    expect(suggestWeight([...sets(10, 20), { type: 'drop', weightKg: 10, reps: 20 }], plan, 2.5)).toBeNull())
-  it('con una sola serie planeada alcanza esa', () =>
-    expect(suggestWeight(sets(60, 12), { ...plan, sets: 1 }, 2.5)).toBe(62.5))
-  it('sin historial no sugiere', () => expect(suggestWeight([], plan, 2.5)).toBeNull())
-
-  describe('con reps por serie', () => {
-    const bySet = { sets: 4, repsMin: 10, repsMax: 12, repsBySet: [12, 11, 11, 10] }
-    const open = (weights: number[]) => weights.map((weightKg) => ({ type: 'working' as const, weightKg, reps: 10, completedAt: null }))
-    const pyramid = [...sets(40, 12), ...sets(45, 11), ...sets(50, 11), ...sets(55, 10)]
-    it('sugiere si cada serie llegó a la suya, aunque cambie el peso', () => expect(suggestWeight(pyramid, bySet, 2.5)).toBe(42.5))
-    it('no sugiere si una quedó corta', () => expect(suggestWeight([...pyramid.slice(0, 3), ...sets(55, 9)], bySet, 2.5)).toBeNull())
-    it('no sugiere si faltó una', () => expect(suggestWeight(pyramid.slice(0, 3), bySet, 2.5)).toBeNull())
-    it('deja de ofrecerlo una vez aceptado, también con peso descendente', () => {
-      const falling = [...sets(50, 12), ...sets(45, 11), ...sets(40, 11), ...sets(35, 10)]
-      expect(pendingRaise(open([50, 45, 40, 35]), falling, bySet, 2.5)).toBe(52.5)
-      expect(pendingRaise(open([52.5, 47.5, 42.5, 37.5]), falling, bySet, 2.5)).toBeNull()
-    })
-  })
-})
-
-describe('sugerencia pendiente', () => {
-  const open = (weightKg: number, completedAt: string | null = null) => sets(weightKg, 12, 12).map((s) => ({ ...s, completedAt }))
-  it('aparece hasta que se acepta o se hace una serie', () => {
-    expect(pendingRaise(open(60), sets(60, 12, 12), plan, 2.5)).toBe(62.5)
-    expect(pendingRaise(open(62.5), sets(60, 12, 12), plan, 2.5)).toBeNull()
-    expect(pendingRaise(open(60, '2026-12-21T12:00:00Z'), sets(60, 12, 12), plan, 2.5)).toBeNull()
-  })
-})
 
 describe('mejora contra la última vez', () => {
   const s = (weightKg: number | null, reps: number | null) => ({ weightKg, reps })

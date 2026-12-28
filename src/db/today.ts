@@ -1,4 +1,4 @@
-import { pendingRaise } from '../domain/progression'
+import { advise, isApplied, isStarted } from '../domain/advice'
 import { toBlocks } from '../domain/supersets'
 import type { FailureGoal, SetValues } from '../domain/types'
 import { localDate } from '../domain/week'
@@ -21,8 +21,8 @@ export interface TodayExercise {
   doneOn: string | null
   /** Peso de la primera serie efectiva: el de hoy o el que trae el prellenado. */
   weightKg: number | null
-  /** Peso sugerido, si toca subir (RN-04). */
-  raiseTo: number | null
+  /** Si toca subir o volver a un peso anterior, y todavía no se aceptó (RN-04). */
+  advice: { kind: 'raise' | 'lower'; weightKg: number } | null
   /** Igual en los ejercicios de una misma superserie. `null` si va solo. */
   supersetId: string | null
   /** Nombre del planeado, si hoy se reemplazó por otro (RF-26). */
@@ -76,11 +76,13 @@ export async function getToday(db: GymmyDb, selectedDayId: string | null, now = 
   const states = new Map((await Promise.all(shownIds.map((id) => getExercise(db, id)))).map((state, i) => [shownIds[i]!, state]))
   const weights = (id: string) => {
     const state = states.get(id)
-    if (!state) return { weightKg: null, raiseTo: null }
+    if (!state) return { weightKg: null, advice: null }
+    const found = advise(state.prefill.recent, state.planned, state.exercise)
+    // Lo que falta confirmar se ve al entrar. En una descarga no se propone nada.
+    const isPending = found !== null && !week.isDeload && !isStarted(state.sets) && !isApplied(found, state.sets)
     return {
       weightKg: state.sets.find((s) => s.type === 'working')?.weightKg ?? null,
-      // En una descarga no tiene sentido proponer subir.
-      raiseTo: week.isDeload ? null : pendingRaise(state.sets, state.prefill.previous, state.planned, state.exercise.weightStepKg),
+      advice: isPending && (found.kind === 'raise' || found.kind === 'lower') ? { kind: found.kind, weightKg: found.weightKg } : null,
     }
   }
   const describe = (id: string, plannedId: string, actualId = plannedId) => ({

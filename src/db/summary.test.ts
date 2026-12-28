@@ -24,11 +24,19 @@ beforeEach(async () => {
   await seedIfEmpty(db, monday)
 })
 
-it('la primera vez informa los totales y qué sube, sin mejoras', async () => {
+it('la primera vez informa los totales, sin mejoras ni subidas', async () => {
   expect(await train(100, [10, 10, 8], monday)).toMatchObject({
     dayName: 'Lower', minutes: 60, sets: 3, volumeKg: 2800, isNormal: true, improvements: [],
-    raises: [{ name: 'Hack squat', weightKg: 102.5 }], week: { done: 1, planned: 5 }, streakDays: 1,
+    raises: [], week: { done: 1, planned: 5 }, streakDays: 1,
   })
+})
+
+it('al repetir el tope dice en qué se sube la próxima, también si después se siguió entrenando', async () => {
+  await train(100, [10, 10, 8], monday)
+  expect((await train(100, [10, 10, 9], after(7))).raises).toEqual([{ name: 'Hack squat', weightKg: 102.5 }])
+  const past = (await db.sessions.toArray()).find((s) => s.date === '2026-12-28')!
+  await train(102.5, [6, 6, 6], after(14))
+  expect((await getSummary(db, past.id, after(14)))?.raises).toHaveLength(1)
 })
 
 it('compara con el entrenamiento anterior y distingue un récord', async () => {
@@ -41,8 +49,8 @@ it('compara con el entrenamiento anterior y distingue un récord', async () => {
 })
 
 it('un día malo no muestra mejoras ni sugerencias', async () => {
-  await train(100, [8, 8, 8], monday)
-  expect(await train(100, [10, 10, 10], after(7), true)).toMatchObject({ isNormal: false, improvements: [], raises: [] })
+  await train(100, [10, 10, 10], monday)
+  expect(await train(100, [12, 12, 12], after(7), true)).toMatchObject({ isNormal: false, improvements: [], raises: [] })
 })
 
 it('sin series hechas no hay entrenamiento que resumir', async () => {

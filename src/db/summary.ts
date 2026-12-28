@@ -1,8 +1,11 @@
 import { bodyWeightOn, buildTracks, buildWeeks, countStreak, setVolume, type TrackPoint } from '../domain/metrics'
-import { improvement, suggestWeight } from '../domain/progression'
+import { advise } from '../domain/advice'
+import { comparable } from '../domain/prefill'
+import { improvement } from '../domain/progression'
 import { weekStart } from '../domain/week'
 import { loadMetrics } from './metrics'
-import { alive, byPosition, type GymmyDb } from './schema'
+import { alive, byPosition, type GymmyDb, type Session } from './schema'
+import { getHistory } from './workouts'
 
 type Best = NonNullable<TrackPoint['best']>
 
@@ -59,24 +62,29 @@ export async function getSummary(db: GymmyDb, id: string, now = new Date()): Pro
     volumeKg: all.reduce((total, { set, exercise }) => total + (exercise ? setVolume(exercise, set, bodyWeightKg) : 0), 0),
     isPartial: bodyWeightKg === null && all.some(({ exercise }) => exercise?.equipment === 'bodyweight'),
     isNormal, improvements,
-    raises: isNormal ? await getRaises(db, id) : [],
+    raises: isNormal ? await getRaises(db, session) : [],
     week: week?.adherence ? { done: week.adherence.done, planned: week.adherence.planned } : null,
     streakDays: week?.isCurrent ? countStreak(weeks).days : null,
   }
 }
 
-async function getRaises(db: GymmyDb, sessionId: string) {
-  const rows = (await db.sessionExercises.where({ sessionId }).filter(alive).toArray()).sort(byPosition)
+async function getRaises(db: GymmyDb, session: Session) {
+  const rows = (await db.sessionExercises.where({ sessionId: session.id }).filter(alive).toArray()).sort(byPosition)
   const raises = await Promise.all(rows.map(async (row) => {
-    const [exercise, planned, sets] = await Promise.all([
+    const [exercise, planned, history] = await Promise.all([
       db.exercises.get(row.exerciseId),
       row.routineExerciseId ? db.routineExercises.get(row.routineExerciseId) : undefined,
-      db.sets.where({ sessionExerciseId: row.id }).filter((s) => alive(s) && s.completedAt !== null).toArray(),
+      getHistory(db, row.exerciseId),
     ])
     // Un reemplazo por hoy no vuelve la próxima vez.
     if (!exercise || !planned || !alive(planned) || planned.exerciseId !== row.exerciseId) return []
-    const weightKg = suggestWeight(sets.sort(byPosition), planned, exercise.weightStepKg)
-    return weightKg === null ? [] : [{ name: exercise.name, weightKg }]
+    const past = comparable({
+      history: history.filter((p) => p.startedAt <= session.startedAt),
+      exerciseId: exercise.id, equipment: exercise.equipment, gymId: session.gymId, routineExerciseId: planned.id,
+    })
+    // Sin series hoy, lo último sería de otro entrenamiento.
+    const advice = past[0]?.startedAt === session.startedAt ? advise(past.map((p) => p.sets), planned, exercise) : null
+    return advice?.kind === 'raise' ? [{ name: exercise.name, weightKg: advice.weightKg }] : []
   }))
   return raises.flat()
 }
