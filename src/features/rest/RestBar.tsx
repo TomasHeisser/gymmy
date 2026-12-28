@@ -65,16 +65,16 @@ function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => 
   return (
     <div className="border-t border-linea">
       {/* El mismo alto que al terminar: el aviso no mueve lo que está arriba. */}
-      <div className="mx-auto flex h-24 max-w-xl flex-col justify-center gap-2 px-4">
+      <div className="mx-auto flex h-[min(6rem,28vw)] max-w-xl flex-col text-[min(1rem,4.6vw)] justify-center gap-[min(0.5rem,2vw)] px-4">
         <div className="flex items-center gap-4">
-          <span role="timer" className="font-titulo text-[min(4rem,22vw)] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
-          <div className="min-w-0 grow text-[0.9375rem] leading-tight">
+          <span role="timer" className="font-titulo text-[min(4rem,18vw)] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
+          <div className="min-w-0 grow text-[min(0.9375rem,4.4vw)] leading-tight">
             <p className="text-suave">Descanso</p>
             {next && <Next next={next} currentId={currentId} className="line-clamp-2" />}
           </div>
-          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold">Saltar</button>
+          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-[min(3rem,14vw)] shrink-0 px-2 font-semibold">Saltar</button>
         </div>
-        <div className="h-2 bg-linea"><div className="h-full bg-acento" style={{ width: `${rest.progress * 100}%` }} /></div>
+        <div className="h-[min(0.5rem,2vw)] shrink-0 bg-linea"><div className="h-full bg-acento" style={{ width: `${rest.progress * 100}%` }} /></div>
       </div>
     </div>
   )

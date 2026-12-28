@@ -14,9 +14,10 @@ interface Props {
 export function ScreenTitle({ children, actions }: Props) {
   const hasProblem = needsAttention(useCloudStatus())
   return (
-    <div className="flex items-start justify-between gap-3">
-      <Title>{children}</Title>
-      <div className="-mr-2.5 flex shrink-0">
+    // Si con la letra grande no entra una palabra, los botones pasan arriba en vez de partirla.
+    <div className="flex flex-wrap-reverse items-start gap-x-3">
+      <Title className="min-w-min grow basis-32 [overflow-wrap:break-word]!">{children}</Title>
+      <div className="-mr-2.5 ml-auto flex shrink-0">
         {actions}
         <a href={paths.data} aria-label={hasProblem ? 'Cuenta y ajustes: hay algo para revisar' : 'Cuenta y ajustes'} className="relative grid size-11 place-items-center">
           {ICONS.account}

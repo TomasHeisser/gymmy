@@ -25,7 +25,7 @@ export function SummaryScreen({ id }: { id: string }) {
         <p className="text-suave">{formatDay(parseLocalDate(date))}</p>
       </header>
 
-      <dl className="mb-6 flex justify-between gap-4 border-y border-linea py-4">
+      <dl className="mb-6 flex flex-wrap justify-between gap-4 border-y border-linea py-4">
         <Total label="Minutos" value={whole.format(minutes)} />
         <Total label="Series" value={whole.format(sets)} />
         <Total label={isPartial ? 'Kilos (parcial)' : 'Kilos'} value={whole.format(volumeKg)} />

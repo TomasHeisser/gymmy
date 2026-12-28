@@ -74,7 +74,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
       </Field>
       <fieldset>
         <legend className="mb-1 font-semibold">Músculos secundarios</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(10rem,100%),1fr))] gap-2">
           {entries(MUSCLES).filter(([m]) => m !== values.primaryMuscle).map(([m, label]) => (
             <label key={m} className="flex min-h-11 items-center gap-2 rounded-xl bg-panel px-3 py-1 leading-tight has-focus-visible:outline-2 has-focus-visible:outline-acento">
               <input
@@ -96,7 +96,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
           <Switch label="Dos mancuernas" hint="Anotás el peso de una" on={values.usesTwoDumbbells} onChange={(on) => set({ usesTwoDumbbells: on })} />
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
         <Field label="Incremento (kg)">
           <NumberField label="Incremento de peso, kilos" value={values.weightStepKg} onChange={(weightStepKg) => set({ weightStepKg })} />
         </Field>
@@ -123,7 +123,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
             {effects.includes('volume') && <li>El volumen de lo ya entrenado se va a calcular de otra forma.</li>}
           </ul>
           <ErrorText>{error}</ErrorText>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(min(9rem,100%),1fr))] gap-3">
             <button type="button" onClick={() => void update(exercise.id)} className={secondary}>Cambiar igual</button>
             <button type="button" onClick={() => void create()} className={primary}>Crear otro</button>
           </div>
