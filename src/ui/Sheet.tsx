@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import { followKeyboardHeight } from './keyboard-height'
 
 /** Un poco más de lo que dura la salida en `src/index.css`. */
 const CLOSE_LIMIT_MS = 300
@@ -15,6 +16,12 @@ export function Sheet({ title, onClose, children }: Props) {
   const hasNotified = useRef(false)
   useEffect(() => {
     ref.current?.showModal()
+    return followKeyboardHeight((height) => {
+      const dialog = ref.current
+      dialog?.style.setProperty('--teclado', `${height}px`)
+      const field = document.activeElement
+      if (height > 0 && field && dialog?.contains(field)) field.scrollIntoView({ block: 'nearest' })
+    })
   }, [])
 
   /** Una sola vez: cerrar puede volver atrás en el historial, y dos veces saldría de la pantalla. */
@@ -50,7 +57,7 @@ export function Sheet({ title, onClose, children }: Props) {
       onClose={notify}
       // El fondo oscuro es parte del `dialog`: un toque ahí llega con él como destino.
       onClick={(e) => { if (e.target === e.currentTarget) void close() }}
-      className="sheet mx-auto mb-0 mt-auto max-h-[85dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-panel lg:mb-auto lg:rounded-2xl text-texto"
+      className="sheet mx-auto mb-[var(--teclado,0px)] mt-auto max-h-[min(85dvh,calc(100dvh-env(safe-area-inset-top)-var(--teclado,0px)))] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-panel lg:mb-auto lg:rounded-2xl text-texto"
     >
       <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
         <div className="mb-1 flex items-center justify-between">
