@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, type ReactNode, Suspense, useRef, useState } from 'react'
-import { OPTIONS, paths, PLAN } from '../../app/route'
+import { lazy, Suspense, useRef, useState } from 'react'
+import { CHANGE, paths, PLAN } from '../../app/route'
 import { Back } from '../../app/Back'
 import { usePlace } from '../../app/history'
 import { setCompleted } from '../../db/complete-set'
@@ -11,25 +11,27 @@ import {
   type SetState, type Superset,
 } from '../../db/workouts'
 import { improvement, unusualFrom } from '../../domain/progression'
-import { addDrop, addWarmup, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, lastDoneIndex, nextWarmup, setAssistance, setFailure, shiftWeights, type Tap } from '../../domain/set-edits'
+import { addDrop, addWarmup, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, lastDoneIndex, nextWarmup, setAssistance, setFailure, type Tap } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
-import { secondary } from '../../ui/button-styles'
+import { primary, secondary } from '../../ui/button-styles'
 import { Check } from '../../ui/Check'
 import { formatClock, formatKg, formatPlan } from '../../ui/format'
 import { NumberField } from '../../ui/NumberField'
 import { useSubpath } from '../routines/nav'
 import { finishWorkout } from '../today/finish'
-import { Illustration, ILLUSTRATION_ID } from './Illustration'
-import { type Action, Options } from './Options'
+import { type Action, ChangeSheet } from './ChangeSheet'
+import { Illustration } from './Illustration'
+import { Note } from './Note'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 import { WeightNotice } from './WeightNotice'
 import { Title } from '../../ui/Title'
 
-/** Con letra grande no entran las cinco columnas: «Última vez» pasa abajo de los números. */
-const ROW = 'grid grid-cols-[1rem_1fr_6.25rem_3.5rem_3rem] items-center gap-2 px-2 @max-[21rem]:grid-cols-[1rem_1fr_3.5rem_3rem] @max-[21rem]:gap-y-0'
+/** Con letra grande no entran las cuatro columnas: el nombre pasa arriba de los números. */
+const ROW = 'grid grid-cols-[1fr_6rem_3.5rem_3rem] items-center gap-2 pl-3 pr-1 @max-[21rem]:grid-cols-[1fr_3.5rem_3rem] @max-[21rem]:gap-y-0'
+const NAME = '@max-[21rem]:col-span-3'
 const TYPE_LABEL = { warmup: 'Aproximación', working: 'Serie', drop: 'Drop' }
 
 // Aparte: el formulario es de Rutina y no hace falta para registrar series.
@@ -43,10 +45,10 @@ interface Props {
 
 export function ExerciseScreen({ id, onFinish }: Props) {
   const [section] = useSubpath(2)
-  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} showOptions={section === OPTIONS} onFinish={onFinish} />
+  return section === PLAN ? <Suspense fallback={null}><EditPlanned id={id} /></Suspense> : <Workout id={id} isChanging={section === CHANGE} onFinish={onFinish} />
 }
 
-function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }) {
+function Workout({ id, isChanging, onFinish }: Props & { isChanging: boolean }) {
   const data = useLiveQuery(async () => {
     const [state, active, open, superset, isDeload, nextUp] = await Promise.all([
       getExercise(db, id), getActiveRoutine(db), getOpenSession(db), getSuperset(db, id), isDeloadWeek(db), getNextUp(db),
@@ -68,7 +70,6 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
   if (data?.strayDay && !strayDay) setStrayDay(data.strayDay)
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const openedHere = useRef(false)
-  const [showNotes, setShowNotes] = useState(false)
   usePlace()
 
   if (!data) return null
@@ -77,11 +78,11 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
   const isStarted = state.sets.some((s) => s.completedAt !== null)
   if (choosing && !isStarted) return <ReplaceExercise state={state} scope={choosing} onClose={() => setChoosing(null)} />
 
-  function openOptions() {
+  function openChange() {
     openedHere.current = true
-    window.location.hash = paths.exerciseOptions(id)
+    window.location.hash = paths.exerciseChange(id)
   }
-  function closeOptions() {
+  function closeChange() {
     // Si la app se abrió directo en el panel, atrás no está el ejercicio.
     if (openedHere.current) window.history.back()
     else window.location.replace(paths.exercise(id))
@@ -90,12 +91,8 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
   function choose(action: Action) {
     // Reemplaza la entrada del panel: volver no tiene que llevar a un ejercicio que ya no está.
     if (action === 'remove') return void removeFromSession(db, id).then(() => window.location.replace(paths.today))
-    // Después de cerrar: al volver, el navegador repone el lugar anterior de la pantalla.
-    if (action === 'illustration') window.addEventListener('hashchange', scrollToIllustration, { once: true })
-    closeOptions()
-    if (action === 'notes') setShowNotes(true)
-    if (action === 'replace') setChoosing('today')
-    if (action === 'swap') setChoosing('routine')
+    closeChange()
+    setChoosing(action === 'replace' ? 'today' : 'routine')
   }
 
   return (
@@ -105,46 +102,41 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
         superset={superset}
         isRecovered={isRecovered}
         isStarted={isStarted}
-        showNotes={showNotes}
-        onHideNotes={() => setShowNotes(false)}
-        onOptions={openOptions}
+        onChange={openChange}
       />
       {isRecovered && strayDay && (
-        <div className="mb-4 rounded-xl bg-panel p-4">
+        <div className="mb-4 rounded-2xl bg-panel p-4">
           <p className="mb-3">Tenés <strong>{strayDay}</strong> en curso. ¿Estás haciendo {state.day.name}?</p>
           <button onClick={() => void moveSession(db, state.day.id).then(onFinish)} className={`${secondary} w-full`}>Sí, pasar a {state.day.name}</button>
         </div>
       )}
       <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
-      <nav className="mt-6 flex justify-between gap-4">
+      <Note key={`nota-${state.exercise.id}`} exercise={state.exercise} />
+      <nav className="flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
         {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold">{next.name} ›</a>}
       </nav>
       <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
-      {showOptions && <Options state={state} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={closeOptions} />}
+      {isChanging && <ChangeSheet plannedId={id} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={closeChange} />}
     </>
   )
 }
-
-const scrollToIllustration = () => document.getElementById(ILLUSTRATION_ID)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
 interface HeaderProps {
   state: ExerciseState
   superset: Superset | null
   isRecovered: boolean
   isStarted: boolean
-  showNotes: boolean
-  onHideNotes: () => void
-  onOptions: () => void
+  onChange: () => void
 }
 
-function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNotes, onOptions }: HeaderProps) {
+function Header({ state, superset, isRecovered, isStarted, onChange }: HeaderProps) {
   const { exercise, replaced, planned, day, restSeconds } = state
   return (
     <header className="mb-4">
       <div className="flex justify-between">
         <Back href={paths.today}>{isRecovered ? 'Hoy' : day.name}</Back>
-        <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold">Opciones</button>
+        <button onClick={onChange} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold">Cambiar</button>
       </div>
       <Title className="mb-1">{exercise.name}</Title>
       <p className="text-suave">
@@ -158,23 +150,12 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
           )}
         </p>
       )}
-      {showNotes && (
-        <div className="mt-3">
-          <textarea
-            key={exercise.id}
-            aria-label="Notas del ejercicio"
-            defaultValue={exercise.notes}
-            placeholder="Por ejemplo: asiento en 4, agarre neutro"
-            rows={3}
-            onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
-            className="w-full rounded-xl border border-borde bg-panel p-3 text-base"
-          />
-          <button onClick={onHideNotes} className="-ml-2 min-h-11 px-2 font-semibold">Ocultar notas</button>
-        </div>
-      )}
     </header>
   )
 }
+
+/** Mismo ancho mientras entren; si no, pasan a otro renglón. */
+const extra = `${secondary} grow basis-0 min-w-fit whitespace-nowrap !px-2 aria-pressed:border-texto aria-pressed:bg-texto aria-pressed:text-fondo`
 
 /** Cuántas del mismo tipo hay antes. */
 const nthOf = (sets: SetState[], index: number) => sets.slice(0, index).filter((s) => s.type === sets[index]?.type).length
@@ -206,7 +187,6 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
   // Mandan los kilos sin confirmar: subir de −2,5 puede terminar en lastre. Si no hay, lo elegido.
   const isAssisted = hasAssistance(open) || (choseAssisted && !open.some((s) => s.weightKg !== null && s.weightKg > 0))
   const lastDone = lastDoneIndex(sets)
-  const canShift = open.some((s) => s.weightKg !== null)
   // En una superserie a medias, el paso siguiente ya lo da su propio botón.
   const isFinished = current === -1 && lastDone !== -1 && !superset?.turnId
   const previousKg = prefill.previous.filter((s) => s.type === 'working').map((s) => s.weightKg)
@@ -219,7 +199,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
     <>
       <WeightNotice state={state} isDeload={isDeload} onChange={change} />
       {prefill.otherGymWeightKg !== null && (
-        <p className="mb-4 rounded-xl bg-panel px-4 py-3 text-suave">En otro gimnasio usaste {formatKg(prefill.otherGymWeightKg)} kg.</p>
+        <p className="mb-4 rounded-2xl bg-panel px-3.5 py-3 text-suave">En otro gimnasio usaste {formatKg(prefill.otherGymWeightKg)} kg.</p>
       )}
 
       {exercise.equipment === 'bodyweight' && (
@@ -233,11 +213,11 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
         />
       )}
 
-      <div className="-mx-2 @container">
-        <div aria-hidden className={`${ROW} mb-1.5 text-center text-[0.9375rem] text-suave`}>
-          <span className="col-span-2 pl-6 text-left @max-[21rem]:hidden">Última vez</span><span className="@max-[21rem]:col-start-2">kg</span><span>reps</span>
+      <div className="-mx-2 rounded-2xl bg-panel px-1 pb-1 @container">
+        <div aria-hidden className={`${ROW} pb-1 pt-2 text-center text-[0.9375rem] text-suave`}>
+          <span className="text-left @max-[21rem]:hidden">Última vez</span><span>kg</span><span>reps</span>
         </div>
-        <ol className="space-y-1">
+        <ol className="space-y-0.5">
           {sets.map((set, i) => {
             const nth = nthOf(sets, i)
             const last = prefill.previous.filter((s) => s.type === set.type)[nth]
@@ -259,10 +239,10 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                 key={i}
                 aria-current={isCurrent ? 'step' : undefined}
                 // Lo que toca cambia de color, nunca de tamaño: al marcar, nada se mueve de lugar.
-                className={`${ROW} min-h-18 rounded-xl @max-[21rem]:py-2 ${isCurrent ? 'bg-acento text-sobre-acento' : ''}`}
+                className={`${ROW} min-h-17 rounded-xl @max-[21rem]:py-2 ${isCurrent ? 'bg-acento text-sobre-acento' : ''}`}
               >
-                <span aria-hidden className={`font-titulo text-[1.375rem] font-semibold ${soft}`}>{set.type === 'working' && nth + 1}</span>
-                <div className={`min-w-0 text-[0.9375rem] leading-tight @max-[21rem]:order-last @max-[21rem]:col-span-3 @max-[21rem]:col-start-2 ${soft}`}>
+                <div className={`min-w-0 text-[0.9375rem] leading-tight ${NAME} ${soft}`}>
+                  {set.type === 'working' && <span className={`block font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-texto'}`}>{name}</span>}
                   {set.type !== 'working' && (
                     <button
                       onClick={() => {
@@ -275,9 +255,8 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                       {set.type === 'drop' ? 'Drop' : 'Aprox.'} <span className={soft}>✕</span>
                     </button>
                   )}
-                  {set.type === 'working' && <span className="hidden @max-[21rem]:inline">Última vez </span>}
+                  {last && last.weightKg !== null && <span className="hidden @max-[21rem]:inline">Última vez </span>}
                   {last && last.weightKg !== null && <span className="whitespace-nowrap tabular-nums">{formatKg(last.weightKg)} × {last.reps}</span>}
-                  {!last && set.type === 'working' && '—'}
                   {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
                   {!done && last?.toFailure && <span className="block">al fallo</span>}
                   {aimsToFail && <span className={`block whitespace-nowrap font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-acento'}`}>Hoy al fallo</span>}
@@ -310,15 +289,29 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           })}
         </ol>
       </div>
+      {/* Siempre los tres y en el mismo lugar: el que no se puede usar se apaga. */}
+      <div className="mt-3 flex flex-wrap gap-2 text-[0.9375rem]">
+        <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={extra}>Aproximación</button>
+        <button disabled={lastDone === -1} onClick={() => change((s) => addDrop(s, step))} className={extra}>Drop</button>
+        <button
+          disabled={lastDone === -1}
+          aria-pressed={sets[lastDone]?.toFailure ?? false}
+          aria-label={lastDone === -1 ? 'Al fallo' : `Al fallo: ${TYPE_LABEL[sets[lastDone]!.type]} ${nthOf(sets, lastDone) + 1}`}
+          onClick={() => change((s) => setFailure(s, lastDone, !s[lastDone]?.toFailure))}
+          className={extra}
+        >
+          Al fallo
+        </button>
+      </div>
       {/* Siempre presente: un lector de pantalla solo anuncia lo que cambia adentro. */}
       <div role="status">
         {unusual && (
-          <p className="mt-3 rounded-xl bg-panel px-4 py-3">
+          <p className="mt-3 rounded-2xl bg-panel px-3.5 py-3">
             {unusual.name}: <strong className="font-semibold">{formatKg(unusual.weightKg)} kg</strong>. La última vez fueron {formatKg(unusual.usual)}. Si es un error, tocá el número y corregilo.
           </p>
         )}
         {removed && (
-          <p className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2">
+          <p className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-panel px-3.5 py-2">
             <span>Quitaste {removed.name}</span>
             <button onClick={() => change((s) => s.toSpliced(removed.index, 0, removed.set))} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
           </p>
@@ -326,46 +319,14 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
       </div>
       {superset && <SupersetNav superset={superset} currentId={planned.id} />}
       {prefill.source === 'empty' && untouched && <p className="mt-3 text-suave">Es la primera vez: escribí el peso, corregí las reps y tocá el círculo. Las demás series se completan solas.</p>}
-
-      {isFinished
-        ? <Continue nextUp={nextUp} onFinish={onFinish} />
-        : (
-          <Group title="Peso de las que faltan">
-            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, -step, isAssisted))} className={secondary}>− {formatKg(step)}</button>
-            <button disabled={!canShift} onClick={() => change((s) => shiftWeights(s, step, isAssisted))} className={secondary}>+ {formatKg(step)}</button>
-          </Group>
-        )}
-      <Group title="Última serie hecha">
-        <button
-          disabled={lastDone === -1}
-          aria-pressed={sets[lastDone]?.toFailure ?? false}
-          onClick={() => change((s) => setFailure(s, lastDone, !s[lastDone]?.toFailure))}
-          className={`${secondary} col-span-2 flex items-center justify-center gap-3`}
-        >
-          {lastDone === -1 ? 'Llegué al fallo' : `${TYPE_LABEL[sets[lastDone]!.type]} ${nthOf(sets, lastDone) + 1}: llegué al fallo`}
-          <Check on={sets[lastDone]?.toFailure ?? false} />
-        </button>
-      </Group>
-      <Group title="Agregar serie">
-        {!isFinished && <button disabled={nextWarmup(sets, step) === null} onClick={() => change((s) => addWarmup(s, step))} className={secondary}>Aproximación</button>}
-        <button onClick={() => change((s) => addDrop(s, step))} className={`${secondary} ${isFinished ? 'col-span-2' : ''}`}>Drop</button>
-      </Group>
+      {isFinished && <Continue nextUp={nextUp} onFinish={onFinish} />}
     </>
-  )
-}
-
-function Group({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div role="group" aria-label={title} className="mt-5">
-      <p className="mb-2 text-[0.9375rem] text-suave">{title}</p>
-      <div className="grid grid-cols-2 gap-2">{children}</div>
-    </div>
   )
 }
 
 /** Con el ejercicio completo: el que toca, aunque se haya dejado antes, o el cierre. */
 function Continue({ nextUp, onFinish }: Pick<SetsProps, 'nextUp' | 'onFinish'>) {
-  const look = 'mt-5 grid min-h-14 w-full place-items-center rounded-xl bg-acento px-4 py-2 text-center text-lg font-semibold leading-tight text-sobre-acento'
+  const look = `${primary} mt-3 grid w-full place-items-center py-2 text-center text-lg leading-tight`
   return nextUp
     ? <a href={paths.exercise(nextUp.id)} className={look}>Seguir con {nextUp.name}</a>
     : <button onClick={() => void finishWorkout(onFinish)} className={look}>Finalizar entrenamiento</button>
