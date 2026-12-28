@@ -16,6 +16,7 @@ import { WeekKindButton } from '../week/WeekKindButton'
 import { ICONS } from '../../app/icons'
 import { DayReview, SwitchDay } from './DayReview'
 import { finishWorkout } from './finish'
+import { Notices } from './Notices'
 import { Pending } from './Pending'
 import { primary, secondary } from '../../ui/button-styles'
 
@@ -65,6 +66,7 @@ export function TodayScreen({ selected, onSelect, now }: Props) {
       </header>
       <DayPicker days={days} selectedId={isDoneForToday ? null : day?.id ?? null} onSelect={(id) => void selectDay(id)} />
 
+      {!inProgress && <Notices />}
       {finishedToday && !inProgress && !review && (
         <a href={paths.summary(finishedToday.id)} className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-2xl bg-panel px-3.5 py-2 active:bg-linea">
           <span>Hoy hiciste {finishedToday.dayName}{finishedToday.minutes > 0 && ` en ${finishedToday.minutes} min`}.</span>
