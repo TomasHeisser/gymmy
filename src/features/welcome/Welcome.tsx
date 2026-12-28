@@ -20,7 +20,7 @@ interface ChoiceProps {
 
 function Choice({ title, hint, isMain = false, disabled, onClick }: ChoiceProps) {
   return (
-    <button onClick={onClick} disabled={disabled} className={`${card} ${isMain ? 'bg-acento text-sobre-acento' : 'border border-linea'}`}>
+    <button onClick={onClick} disabled={disabled} className={`${card} ${isMain ? 'bg-acento text-sobre-acento' : 'border border-borde'}`}>
       <span className="block text-xl font-semibold leading-tight">{title}</span>
       <span className={isMain ? 'text-sobre-acento-suave' : 'text-suave'}>{hint}</span>
     </button>

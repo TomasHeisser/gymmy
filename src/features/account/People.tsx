@@ -72,7 +72,7 @@ function PeopleList() {
           autoCapitalize="none"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-12 min-w-0 flex-1 rounded-xl border border-linea bg-fondo px-3 text-base focus:border-acento focus:outline-none"
+          className="h-12 min-w-0 flex-1 rounded-xl border border-borde bg-fondo px-3 text-base focus:border-acento focus:outline-none"
         />
         <button disabled={isBusy || email.trim() === ''} className={primary}>Invitar</button>
       </form>

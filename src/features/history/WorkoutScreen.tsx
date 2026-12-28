@@ -109,8 +109,8 @@ function Schedule({ workout }: { workout: PastWorkout }) {
 
   return (
     // noValidate: los errores se muestran en la pantalla, siempre en español.
-    <form noValidate onSubmit={(e) => void save(e)} className="my-4 rounded-xl bg-panel p-4">
-      <div className="grid grid-cols-[1fr_6rem] gap-3">
+    <form noValidate onSubmit={(e) => void save(e)} className="@container my-4 rounded-xl bg-panel p-4">
+      <div className="grid grid-cols-1 gap-3 @min-[20rem]:grid-cols-[1fr_6rem]">
         <label className="min-w-0">
           <span className="mb-1 block text-suave">Fecha</span>
           <input
@@ -118,7 +118,7 @@ function Schedule({ workout }: { workout: PastWorkout }) {
             value={draft.date}
             max={localDate(new Date())}
             onChange={(e) => setDraft({ ...draft, date: e.target.value })}
-            className="h-12 w-full min-w-0 appearance-none rounded-lg border border-linea bg-fondo px-3 text-base focus:border-acento focus:outline-none"
+            className="h-12 w-full min-w-0 appearance-none rounded-lg border border-borde bg-fondo px-3 text-base focus:border-acento focus:outline-none"
           />
         </label>
         <div>
@@ -135,7 +135,9 @@ function Schedule({ workout }: { workout: PastWorkout }) {
   )
 }
 
-const ROW = 'grid grid-cols-[1fr_5.5rem_4.5rem_2.75rem] items-center gap-2'
+/** Con letra grande no entran las cuatro columnas: el nombre de la serie pasa arriba. */
+const ROW = 'grid grid-cols-[1fr_5.5rem_4.5rem_2.75rem] items-center gap-2 @max-[20rem]:grid-cols-[1fr_1fr_2.75rem]'
+const NAME = '@max-[20rem]:col-span-3'
 
 function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
   const { id, name, isUnilateral, isBodyweight, sets, nextSet } = exercise
@@ -146,7 +148,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
   const [isAssisted, setIsAssisted] = useState(() => hasAssistance(sets))
 
   return (
-    <section>
+    <section className="@container">
       <div className="flex items-start justify-between gap-3">
         <h2 className="min-w-0 py-2 text-lg font-semibold leading-snug wrap-anywhere">
           {name}{isUnilateral && <span className="font-normal text-suave"> · por lado</span>}
@@ -161,7 +163,7 @@ function Exercise({ exercise }: { exercise: PastWorkoutExercise }) {
 
       {isBodyweight && <AssistToggle isAssisted={isAssisted} onChange={setIsAssisted} />}
       {sets.length > 0 && (
-        <div aria-hidden className={`${ROW} mb-1 text-center text-[0.9375rem] text-suave`}><span /><span>kg</span><span>reps</span></div>
+        <div aria-hidden className={`${ROW} mb-1 text-center text-[0.9375rem] text-suave`}><span className="@max-[20rem]:hidden" /><span>kg</span><span>reps</span></div>
       )}
       <ol className="space-y-1">
         {sets.map((set, i) => {
@@ -199,16 +201,16 @@ function SetRow({ set, label, exerciseName, isAssisted, onRemove }: { set: PastS
   return (
     <div className={`py-1 ${canConfirm(set) ? '' : 'rounded-xl border border-acento'}`}>
       <div className={ROW}>
-        {set.type === 'warmup' ? <span className="text-suave">{label}</span> : (
+        {set.type === 'warmup' ? <span className={`text-suave ${NAME}`}>{label}</span> : (
           <button
             aria-pressed={set.toFailure ?? false}
             aria-label={`${field}, al fallo`}
             onClick={() => void setPastFailure(db, set.id, !set.toFailure)}
-            className="min-h-12 text-left leading-tight text-suave"
+            className={`min-h-12 text-left leading-tight text-suave ${NAME}`}
           >
             {label}
             {/* Con borde y otro texto: «Al fallo» a secas parecía un dato de la serie. */}
-            <span className={`mt-1 block w-fit whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[0.875rem] ${set.toFailure ? 'border-acento bg-acento font-semibold text-sobre-acento' : 'border-linea'}`}>{set.toFailure ? 'Al fallo' : 'Marcar fallo'}</span>
+            <span className={`mt-1 block w-fit whitespace-nowrap rounded-md border px-1.5 py-0.5 text-[0.875rem] ${set.toFailure ? 'border-acento bg-acento font-semibold text-sobre-acento' : 'border-borde'}`}>{set.toFailure ? 'Al fallo' : 'Marcar fallo'}</span>
           </button>
         )}
         {/* Al vaciar un campo no se guarda nada: al salir vuelve el valor anterior. */}
@@ -232,7 +234,7 @@ function NewSet({ exerciseId, initial, isAssisted, onClose }: { exerciseId: stri
   return (
     <div className="mt-2 rounded-xl border border-acento px-3 py-2">
       <div className={ROW}>
-        <span className="text-suave">Nueva</span>
+        <span className={`text-suave ${NAME}`}>Nueva</span>
         <NumberField label="Serie nueva, kilos" negative={isAssisted} value={values.weightKg} onChange={(weightKg) => setValues({ ...values, weightKg })} />
         <NumberField label="Serie nueva, repeticiones" integer value={values.reps} onChange={(reps) => setValues({ ...values, reps })} />
       </div>

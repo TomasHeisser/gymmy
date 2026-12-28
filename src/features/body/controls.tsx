@@ -32,7 +32,7 @@ export function DateField({ label, value, max, onChange }: DateFieldProps) {
         }}
         onBlur={() => setDraft(null)}
         // Sin appearance-none, en el iPhone el campo ignora el ancho y se sale de la pantalla.
-        className="h-12 w-full min-w-0 appearance-none rounded-lg border border-linea bg-fondo px-3 text-base focus:border-acento focus:outline-none"
+        className="h-12 w-full min-w-0 appearance-none rounded-lg border border-borde bg-fondo px-3 text-base focus:border-acento focus:outline-none"
       />
     </label>
   )

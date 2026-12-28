@@ -167,7 +167,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
             placeholder="Por ejemplo: asiento en 4, agarre neutro"
             rows={3}
             onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
-            className="w-full rounded-xl border border-linea bg-panel p-3 text-base"
+            className="w-full rounded-xl border border-borde bg-panel p-3 text-base"
           />
           <button onClick={onHideNotes} className="-ml-2 min-h-11 px-2 font-semibold text-acento">Ocultar notas</button>
         </div>

@@ -30,7 +30,7 @@ export function Calendar({ month, first, last, today, ongoing, workouts, selecte
   const byDate = Map.groupBy(workouts, (w) => w.date)
   const trained = byDate.size + (ongoing?.startsWith(month) && !byDate.has(ongoing) ? 1 : 0)
   const title = monthName.format(parseLocalDate(`${month}-01`)).replace(' de ', ' ')
-  const step = 'grid size-11 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
+  const step = 'grid size-11 place-items-center rounded-xl border border-borde text-xl disabled:opacity-40'
   return (
     <section aria-label="Calendario" className="mx-auto mb-6 max-w-xl">
       <div className="mb-3 flex items-center justify-between gap-2">

@@ -114,7 +114,7 @@ interface WeeksProps {
 
 function WeekPicker({ weeks, index, onChoose }: WeeksProps) {
   const week = weeks[index]!
-  const step = 'grid size-11 shrink-0 place-items-center rounded-xl border border-linea text-xl disabled:opacity-40'
+  const step = 'grid size-11 shrink-0 place-items-center rounded-xl border border-borde text-xl disabled:opacity-40'
   return (
     <div className="mb-3 flex items-center justify-between gap-2">
       <button aria-label="Semana anterior" disabled={index === 0} onClick={() => onChoose(weeks[index - 1]!.weekStart)} className={step}>‹</button>

@@ -10,6 +10,8 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 
 **Dispositivos:** iPhone (prioridad) y Mac.
 
+**Accesibilidad:** la letra sigue el tamaño elegido en el teléfono, hasta el doble, sin que se corte nada; los bordes de botones y campos tienen un contraste de 3 o más.
+
 **Volver:** cada pantalla se repone como estaba, con su lugar y su búsqueda; entrar por una pestaña empieza de cero.
 
 ## Glosario

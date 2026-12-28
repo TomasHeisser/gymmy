@@ -54,7 +54,7 @@ function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => 
       <div className="bg-acento text-sobre-acento">
         <div className="mx-auto flex h-24 max-w-xl items-center justify-between gap-4 px-4">
           <div className="min-w-0 grow">
-            <p className="font-titulo text-3xl font-bold uppercase leading-none">Descanso terminado</p>
+            <p className="font-titulo text-[min(1.875rem,8vw)] font-bold uppercase leading-none">Descanso terminado</p>
             {next && <Next next={next} currentId={currentId} className="truncate" />}
           </div>
           <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold">Cerrar</button>
@@ -67,7 +67,7 @@ function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => 
       {/* El mismo alto que al terminar: el aviso no mueve lo que está arriba. */}
       <div className="mx-auto flex h-24 max-w-xl flex-col justify-center gap-2 px-4">
         <div className="flex items-center gap-4">
-          <span role="timer" className="font-titulo text-[4rem] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
+          <span role="timer" className="font-titulo text-[min(4rem,22vw)] font-bold leading-[0.85] tabular-nums">{formatClock(rest.secondsLeft)}</span>
           <div className="min-w-0 grow text-[0.9375rem] leading-tight">
             <p className="text-suave">Descanso</p>
             {next && <Next next={next} currentId={currentId} className="line-clamp-2" />}

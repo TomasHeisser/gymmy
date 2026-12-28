@@ -19,7 +19,7 @@ interface Draft {
 }
 
 const LOOKS = {
-  field: 'h-12 rounded-lg border border-linea bg-fondo text-2xl font-semibold focus:border-acento',
+  field: 'h-12 rounded-lg border border-borde bg-fondo text-2xl font-semibold focus:border-acento',
   set: 'h-13 rounded-lg font-titulo text-[2.375rem] leading-none font-bold focus:bg-panel',
   current: 'h-13 rounded-lg bg-sobre-acento font-titulo text-[2.375rem] leading-none font-bold text-texto focus:outline-2 focus:outline-texto',
 }
