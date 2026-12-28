@@ -8,7 +8,8 @@ import { activateRoutine, createRoutine, getCatalog, getRoutines, type RoutineSu
 import { db } from '../../db/schema'
 import { primary, secondary } from '../../ui/button-styles'
 import { Catalog, EditExercise } from './Catalog'
-import { CATALOG, COMPARE, links, useSubpath } from './nav'
+import { CATALOG, COMPARE, DATA, links, useSubpath } from './nav'
+import { ExerciseCard } from './ExerciseCard'
 import { NameForm } from './parts'
 import { UseRoutine } from './UseRoutine'
 
@@ -16,8 +17,9 @@ import { UseRoutine } from './UseRoutine'
 const CompareRoutines = lazy(() => import('../progress/CompareRoutines').then((m) => ({ default: m.CompareRoutines })))
 
 export function RoutinesScreen() {
-  const [section, exerciseId] = useSubpath(1)
-  if (section === CATALOG) return exerciseId ? <EditExercise key={exerciseId} id={exerciseId} /> : <Catalog />
+  const [section, exerciseId, detail] = useSubpath(1)
+  if (section === CATALOG && exerciseId) return detail === DATA ? <EditExercise key={exerciseId} id={exerciseId} /> : <ExerciseCard key={exerciseId} id={exerciseId} />
+  if (section === CATALOG) return <Catalog />
   if (section === COMPARE) return <Suspense fallback={null}><CompareRoutines /></Suspense>
   return <RoutineList />
 }

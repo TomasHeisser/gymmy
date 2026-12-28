@@ -1,6 +1,6 @@
 import type { compareWeek } from '../../domain/metrics'
 import type { Muscle } from '../../domain/types'
-import { BodyMap } from './BodyMap'
+import { BodyMap } from '../../ui/BodyMap'
 import { DataTable } from './DataTable'
 import { MUSCLES } from '../../ui/muscles'
 import { formatDecimal, formatWhole } from './labels'
@@ -14,7 +14,9 @@ export function MuscleSets({ week }: { week: ReturnType<typeof compareWeek> }) {
   const percent = (sets: number) => `${(sets / highest) * 100}%`
   return (
     <>
-      <BodyMap sets={new Map(muscles.map((m) => [m.muscle, m.sets]))} />
+      <div className="mb-4 rounded-2xl bg-panel px-2 py-4">
+        <BodyMap levels={new Map(muscles.map((m) => [m.muscle, m.sets / highest]))} className="h-64" />
+      </div>
       <ul className="space-y-1">
         {muscles.map(({ muscle, sets, averageSets }) => (
           <li key={muscle} className="grid min-h-8 grid-cols-[9.25rem_1fr_2.5rem] items-center gap-2">

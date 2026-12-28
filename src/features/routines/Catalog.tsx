@@ -34,11 +34,11 @@ export function EditExercise({ id }: { id: string }) {
   if (exercise === undefined) return null
   return (
     <>
-      <Back href={links.catalog}>Ejercicios</Back>
+      <Back href={links.catalogExercise(id)}>Volver</Back>
       {exercise ? (
         <>
           <Title className="mb-4">{exercise.name}</Title>
-          <ExerciseForm exercise={exercise} onSaved={() => leaveTo(links.catalog)} />
+          <ExerciseForm exercise={exercise} onSaved={(saved) => leaveTo(links.catalogExercise(saved))} />
           <DeleteExercise id={exercise.id} />
         </>
       ) : <p>Este ejercicio ya no existe.</p>}
