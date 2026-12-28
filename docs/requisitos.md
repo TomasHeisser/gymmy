@@ -92,7 +92,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-43 | Adherencia: días entrenados contra planeados y, aparte, ejercicios completados. Un día a medias cuenta como hecho | 3 |
 | RF-44 | Aviso de estancamiento | 3 |
 | RF-45 | Comparación entre rutinas | 3 |
-| RF-46 | Calendario mensual con los días entrenados. Al tocar uno se ve lo que se hizo y, si faltó algo, cuántos ejercicios (6 de 8); corregirlo es un paso aparte | 6 |
+| RF-46 | Calendario mensual con los días entrenados. Debajo se ve el día elegido, o el último de ese mes: lo que se hizo y, si faltó algo, cuántos ejercicios (6 de 8); corregirlo es un paso aparte | 6 |
 | RF-47 | Racha de días entrenados, con pausa por semana | 6 |
 | RF-48 | Mapa del cuerpo con las series por músculo | 6 |
 | RF-49 | Cargar desde el calendario un entrenamiento de un día pasado, con los pesos de la vez anterior | 6 |

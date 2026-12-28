@@ -18,6 +18,8 @@
   --color-borde: #6b6d72;
   --color-texto: #f5f3ee;
   --color-suave: #aba79f;
+  /* Lo ya hecho, en el calendario y los mapas. */
+  --color-marca: #3a3c40;
   /* Solo para lo que toca ahora, lo elegido y el botón principal. */
   --color-acento: #ffb524;
   --color-sobre-acento: #171003;

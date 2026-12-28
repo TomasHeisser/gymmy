@@ -1,7 +1,9 @@
+import { ICONS } from '../../app/icons'
 import { paths } from '../../app/route'
 import type { PastWorkout } from '../../db/history'
 import { monthDays, parseLocalDate } from '../../domain/week'
 
+const cell = 'grid h-11 place-items-center rounded-lg font-titulo text-xl'
 const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 const monthName = new Intl.DateTimeFormat('es-AR', { month: 'long', year: 'numeric' })
 
@@ -14,7 +16,7 @@ interface Props {
   /** Día con un entrenamiento sin finalizar. */
   ongoing: string | null
   workouts: PastWorkout[]
-  /** Día abierto: el único en ámbar pleno, o con borde si no tiene entrenamiento. */
+  /** Día elegido: el único en ámbar. */
   selected: string | null
   onChange: (month: string) => void
   onPick: (date: string) => void
@@ -30,16 +32,16 @@ export function Calendar({ month, first, last, today, ongoing, workouts, selecte
   const byDate = Map.groupBy(workouts, (w) => w.date)
   const trained = byDate.size + (ongoing?.startsWith(month) && !byDate.has(ongoing) ? 1 : 0)
   const title = monthName.format(parseLocalDate(`${month}-01`)).replace(' de ', ' ')
-  const step = 'grid size-11 place-items-center rounded-xl border border-borde text-xl disabled:opacity-40'
+  const step = 'grid size-11 place-items-center disabled:opacity-40'
   return (
-    <section aria-label="Calendario" className="mx-auto mb-6 max-w-xl">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <button aria-label="Mes anterior" disabled={month <= first} onClick={() => onChange(shiftMonth(month, -1))} className={step}>‹</button>
-        <h2 className="text-center text-xl font-bold leading-tight first-letter:uppercase">
+    <section aria-label="Calendario" className="mb-4">
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <button aria-label="Mes anterior" disabled={month <= first} onClick={() => onChange(shiftMonth(month, -1))} className={`${step} -ml-2.5`}>{ICONS.back}</button>
+        <h2 className="text-center text-lg font-semibold leading-tight first-letter:uppercase">
           {title}
-          <span className="block text-base font-normal text-suave">{trained === 1 ? '1 día entrenado' : `${trained} días entrenados`}</span>
+          <span className="block text-[0.9375rem] font-normal text-suave">{trained === 1 ? '1 día entrenado' : `${trained} días entrenados`}</span>
         </h2>
-        <button aria-label="Mes siguiente" disabled={month >= last} onClick={() => onChange(shiftMonth(month, 1))} className={step}>›</button>
+        <button aria-label="Mes siguiente" disabled={month >= last} onClick={() => onChange(shiftMonth(month, 1))} className={`${step} -mr-2.5`}>{ICONS.next}</button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEKDAYS.map((d, i) => <span key={i} aria-hidden className="text-[0.9375rem] text-suave">{d}</span>)}
@@ -49,10 +51,10 @@ export function Calendar({ month, first, last, today, ongoing, workouts, selecte
           const done = byDate.get(date)
           const isToday = date === today
           if (!done && date === ongoing) {
-            return <a key={i} href={paths.today} aria-label={`${day}: entrenamiento en curso`} className="grid h-11 place-items-center rounded-xl border border-acento bg-acento/20 font-titulo text-xl font-bold text-acento">{day}</a>
+            return <a key={i} href={paths.today} aria-label={`${day}: entrenamiento en curso`} className={`${cell} bg-marca font-bold outline-2 -outline-offset-2 outline-texto`}>{day}</a>
           }
           if (!done && date >= today) {
-            return <span key={i} className={`grid h-11 place-items-center font-titulo text-xl ${isToday ? 'rounded-xl border border-suave' : 'text-suave/50'}`}>{day}</span>
+            return <span key={i} className={`${cell} ${isToday ? 'outline-2 -outline-offset-2 outline-texto' : 'text-suave/50'}`}>{day}</span>
           }
           if (!done) {
             return (
@@ -61,7 +63,7 @@ export function Calendar({ month, first, last, today, ongoing, workouts, selecte
                 onClick={() => onPick(date)}
                 aria-label={`${day}: sin entrenamiento`}
                 aria-pressed={date === selected}
-                className="grid h-11 place-items-center rounded-xl border border-transparent font-titulo text-xl text-suave aria-pressed:border-acento aria-pressed:text-acento"
+                className={`${cell} text-suave aria-pressed:bg-acento aria-pressed:font-bold aria-pressed:text-sobre-acento`}
               >
                 {day}
               </button>
@@ -74,7 +76,7 @@ export function Calendar({ month, first, last, today, ongoing, workouts, selecte
               onClick={() => onPick(date)}
               aria-label={`${day}: ${names}`}
               aria-pressed={date === selected}
-              className={`grid h-11 place-items-center rounded-xl bg-acento/20 font-titulo text-xl font-bold text-acento aria-pressed:bg-acento aria-pressed:text-sobre-acento ${isToday ? 'outline-2 outline-offset-1 outline-texto' : ''}`}
+              className={`${cell} bg-marca font-bold aria-pressed:bg-acento aria-pressed:text-sobre-acento ${isToday ? 'outline-2 outline-offset-1 outline-texto' : ''}`}
             >
               {day}
             </button>

@@ -30,8 +30,8 @@ export function AddPast({ date }: { date: string }) {
 
   if (!routine) return null
   return (
-    <div ref={panel} className="scroll-mb-[calc(env(safe-area-inset-bottom)+6rem)]">
-      <h2 className="text-xl font-bold">{formatDay(parseLocalDate(date))}</h2>
+    <div ref={panel} className="rounded-2xl bg-panel p-3.5 scroll-mb-[calc(env(safe-area-inset-bottom)+6rem)]">
+      <h2 className="text-lg font-semibold">{formatDay(parseLocalDate(date))}</h2>
       {days.length === 0 ? <p className="text-suave">Tu rutina todavía no tiene ejercicios.</p> : (
         <>
           <p className="mb-3 text-suave">No hay nada cargado. ¿Qué hiciste? Viene con los pesos de la vez anterior, para que corrijas lo que cambió.</p>
