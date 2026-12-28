@@ -165,7 +165,7 @@ function TrendAdjustment({ plan, profile, weights, weightKg, now }: TrendProps) 
       {plan.adjustment !== 0 && (
         <p className="mt-2 flex items-center justify-between gap-3">
           <span>Ajuste guardado: {signedKcal(plan.adjustment)}</span>
-          <button onClick={() => void adjustCalories(db, null)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Quitar</button>
+          <button onClick={() => void adjustCalories(db, null)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Quitar</button>
         </p>
       )}
     </div>

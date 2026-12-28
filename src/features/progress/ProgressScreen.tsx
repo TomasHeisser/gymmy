@@ -50,7 +50,7 @@ export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
       {current === 'cuerpo' ? <BodyView /> : data.workouts.length === 0 ? (
         <>
           <p className="text-suave">Todavía no hay entrenamientos. Con el primero vas a ver el volumen y las series; con tres del mismo ejercicio, su tendencia.</p>
-          <a href={paths.today} className="mt-2 inline-flex min-h-11 items-center font-semibold text-acento">Ir a Hoy</a>
+          <a href={paths.today} className="mt-2 inline-flex min-h-11 items-center font-semibold">Ir a Hoy</a>
         </>
       ) : (
         <Metrics data={data} view={current} />
@@ -164,7 +164,7 @@ function WeekTiles({ week, averageVolumeKg }: { week: WeekMetrics; averageVolume
       {week.isPartial && (
         <p className="mt-2 text-suave">
           Volumen parcial: en los ejercicios con peso corporal suma solo el lastre, porque no hay un peso tuyo registrado a esa fecha.{' '}
-          <a href={paths.body} className="font-semibold text-acento">Registrar peso</a>
+          <a href={paths.body} className="font-semibold">Registrar peso</a>
         </p>
       )}
     </>
@@ -239,7 +239,7 @@ function Stalls({ tracks, today, gymNames }: ListProps) {
         ))}
       </ul>
       {!showAll && stalled.length > SHOWN_STALLS && (
-        <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold text-acento">Ver los {stalled.length}</button>
+        <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold">Ver los {stalled.length}</button>
       )}
       <p className="mt-2 text-[0.9375rem] text-suave">Si hace poco subiste el peso y estás recuperando reps, es esperable.</p>
     </Section>

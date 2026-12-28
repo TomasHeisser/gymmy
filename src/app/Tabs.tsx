@@ -27,7 +27,7 @@ export function Tabs({ current, onNavigate }: Props) {
               onNavigate()
             }}
             aria-current={routes.includes(current) ? 'page' : undefined}
-            className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.8125rem] font-medium text-suave aria-[current]:border-acento aria-[current]:font-semibold aria-[current]:text-texto"
+            className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.8125rem] font-medium text-suave aria-[current]:border-texto aria-[current]:font-semibold aria-[current]:text-texto"
           >
             {ICONS[icon]}
             {label}

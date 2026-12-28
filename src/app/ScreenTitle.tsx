@@ -9,8 +9,8 @@ export function ScreenTitle({ children }: { children: string }) {
   return (
     <div className="flex items-start justify-between gap-3">
       <Title>{children}</Title>
-      <a href={paths.data} aria-label={hasProblem ? 'Ajustes: hay algo para revisar' : 'Ajustes'} className="relative -mr-2 grid size-11 shrink-0 place-items-center text-suave">
-        {ICONS.settings}
+      <a href={paths.data} aria-label={hasProblem ? 'Cuenta y ajustes: hay algo para revisar' : 'Cuenta y ajustes'} className="relative -mr-2 grid size-11 shrink-0 place-items-center text-suave">
+        {ICONS.account}
         {hasProblem && <span aria-hidden className="absolute right-2 top-2 size-2.5 rounded-full bg-acento" />}
       </a>
     </div>

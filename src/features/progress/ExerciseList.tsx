@@ -44,7 +44,7 @@ export function ExerciseList({ tracks, today, gymNames }: Props) {
       )}
       {old.length > 0 && (
         <details className="mt-2" open={query !== '' || undefined}>
-          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-acento">Sin hacer hace más de 4 semanas ({old.length})</summary>
+          <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">Sin hacer hace más de 4 semanas ({old.length})</summary>
           {list(old)}
         </details>
       )}
@@ -68,7 +68,7 @@ function ExerciseRow({ track, gym }: { track: Track; gym: string | null }) {
         {isKnown && (
           <span className="flex shrink-0 items-center gap-3">
             <Sparkline values={ratedPoints(track.points).slice(-6).map((p) => p.e1rm)} />
-            <span className={`w-17 text-right text-[0.9375rem] tabular-nums ${trend.kind === 'up' ? 'font-semibold text-acento' : 'text-suave'}`}>{describeTrend(trend)}</span>
+            <span className={`w-17 text-right text-[0.9375rem] tabular-nums ${trend.kind === 'up' ? 'font-semibold' : 'text-suave'}`}>{describeTrend(trend)}</span>
           </span>
         )}
       </a>

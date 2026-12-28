@@ -15,6 +15,6 @@ export function EditPlanned({ id }: { id: string }) {
     return day && planned ? { routineId: day.routineId, day, planned } : null
   }, [id])
   if (found === undefined) return null
-  if (!found) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
+  if (!found) return <a href={paths.today} className="font-semibold">Volver a Hoy</a>
   return <PlannedForm {...found} exerciseHref={paths.exercise(id)} />
 }

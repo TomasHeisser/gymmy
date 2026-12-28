@@ -11,7 +11,7 @@ interface Props {
 export function DataTable({ summary, head, rows, note }: Props) {
   return (
     <details className="mt-2">
-      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold text-acento">{summary}</summary>
+      <summary className="min-h-11 cursor-pointer py-2.5 font-semibold">{summary}</summary>
       <table className="w-full text-[0.9375rem] tabular-nums">
         <thead className="text-suave">
           <tr>{head.map((h, i) => <th key={i} scope="col" className={`py-2 font-normal ${i === 0 ? 'text-left' : 'pl-2 text-right'}`}>{h}</th>)}</tr>

@@ -32,14 +32,14 @@ export function Pending({ now, dayId }: Props) {
           <h2 className="mb-2 text-xl font-bold">Te quedó de esta semana</h2>
           <AddList exercises={shown} dayId={dayId} />
           {shown.length < pending.length && (
-            <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold text-acento">Ver los {pending.length}</button>
+            <button onClick={() => setShowAll(true)} className="mt-2 min-h-11 w-full font-semibold">Ver los {pending.length}</button>
           )}
           <p className="mt-2 text-suave">Tenés tiempo hasta el domingo.</p>
         </section>
       )}
       {upcoming.length > 0 && (
         <section className="mt-4">
-          <button onClick={() => setShowUpcoming(!showUpcoming)} aria-expanded={showUpcoming} className="min-h-11 font-semibold text-acento">
+          <button onClick={() => setShowUpcoming(!showUpcoming)} aria-expanded={showUpcoming} className="min-h-11 font-semibold">
             {showUpcoming ? 'Ocultar ejercicios de otros días' : 'Sumar un ejercicio de otro día'}
           </button>
           {showUpcoming && <AddList exercises={upcoming} dayId={dayId} />}

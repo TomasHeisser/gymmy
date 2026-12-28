@@ -109,7 +109,7 @@ export function RestAlertSwitch() {
           <button
             disabled={isBusy}
             onClick={() => void run(async () => `Llega en ${isCloudOff ? testWithoutCloud(mode) : await requestTest(mode)} segundos: bloqueá el teléfono o pasá a otra app.`)}
-            className="-ml-2 min-h-12 px-2 font-semibold text-acento disabled:opacity-60"
+            className="-ml-2 min-h-12 px-2 font-semibold disabled:opacity-60"
           >
             Probar el aviso
           </button>

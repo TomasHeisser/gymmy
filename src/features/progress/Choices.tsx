@@ -1,3 +1,5 @@
+import { chip } from '../../ui/tab-styles'
+
 interface Props<T extends string> {
   label: string
   options: { value: T; label: string }[]
@@ -13,7 +15,7 @@ export function Choices<T extends string>({ label, options, value, onChange }: P
           key={o.value}
           aria-pressed={o.value === value}
           onClick={() => onChange(o.value)}
-          className="min-h-11 rounded-xl border border-borde px-4 text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
+          className={chip}
         >
           {o.label}
         </button>
