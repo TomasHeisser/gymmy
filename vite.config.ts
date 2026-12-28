@@ -10,11 +10,11 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      // La versión nueva se instala sola y se usa al cambiar de pantalla (src/app/update.ts).
-      registerType: 'autoUpdate',
+      // La versión nueva se descarga sola y espera a que la persona la acepte (src/app/update.ts).
+      registerType: 'prompt',
       includeAssets: ['apple-touch-icon.png'],
       // Las letras y las ilustraciones también se guardan: en el gimnasio puede no haber señal.
-      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'], importScripts: ['push.js'] },
+      workbox: { globPatterns: ['**/*.{js,css,html,webp,woff2}'], importScripts: ['push.js'], clientsClaim: true },
       manifest: {
         name: 'Gymmy',
         short_name: 'Gymmy',
