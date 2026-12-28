@@ -1,4 +1,5 @@
 import type { ExerciseState, SetState } from '../../db/workouts'
+import { noticeRow, noticeText } from '../../ui/notice-styles'
 import { describeNotice } from './weight-notice'
 
 interface Props {
@@ -16,8 +17,8 @@ export function WeightNotice({ state, isDeload, onChange }: Props) {
   const notice = describeNotice(state, isDeload)
   if (!notice) return null
   return (
-    <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-2xl bg-panel pl-3.5 pr-2">
-      <span className="py-1 leading-tight">{notice.text}</span>
+    <div className={`${noticeRow} mb-4 min-h-13 rounded-2xl bg-panel pl-3.5 pr-2`}>
+      <span className={`${noticeText} py-1 leading-tight`}>{notice.text}</span>
       {notice.action && (
         <button onClick={() => onChange(notice.action!.edit)} className={`min-h-11 shrink-0 px-2 font-semibold ${notice.action.isOptional ? 'text-suave' : ''}`}>{notice.action.label}</button>
       )}

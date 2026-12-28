@@ -27,6 +27,7 @@ import { Note } from './Note'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
 import { WeightNotice } from './WeightNotice'
+import { noticeRow, noticeText } from '../../ui/notice-styles'
 import { Title } from '../../ui/Title'
 
 /** Espacio que no corta el renglón: la flecha no queda sola. */
@@ -146,8 +147,8 @@ function Header({ state, superset, isRecovered, isStarted, onChange }: HeaderPro
         {formatPlan(planned)}{exercise.isUnilateral && ' por lado'}{isRecovered && ` · de ${day.name}`} · descanso {formatClock(superset?.restSeconds ?? restSeconds)}{superset && ' por vuelta'}
       </p>
       {replaced && (
-        <p className="flex min-h-11 items-center justify-between gap-3 text-suave">
-          <span>Hoy, en lugar de {replaced.name}</span>
+        <p className={`${noticeRow} min-h-11 text-suave`}>
+          <span className={noticeText}>Hoy, en lugar de {replaced.name}</span>
           {!isStarted && (
             <button onClick={() => void replaceExercise(db, planned.id, replaced.id)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
           )}
@@ -314,8 +315,8 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
           </p>
         )}
         {removed && (
-          <p className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-panel px-3.5 py-2">
-            <span>Quitaste {removed.name}</span>
+          <p className={`${noticeRow} mt-3 rounded-2xl bg-panel px-3.5 py-2`}>
+            <span className={noticeText}>Quitaste {removed.name}</span>
             <button onClick={() => change((s) => s.toSpliced(removed.index, 0, removed.set))} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
           </p>
         )}
