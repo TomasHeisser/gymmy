@@ -30,7 +30,7 @@ import { WeightNotice } from './WeightNotice'
 import { Title } from '../../ui/Title'
 
 /** Con letra grande no entran las cuatro columnas: el nombre pasa arriba de los números. */
-const ROW = 'grid grid-cols-[1fr_6rem_3.5rem_3rem] items-center gap-2 pl-3 pr-1 @max-[21rem]:grid-cols-[1fr_3.5rem_3rem] @max-[21rem]:gap-y-0'
+const ROW = 'grid grid-cols-[1fr_6rem_3.5rem_3rem] items-center gap-2 pl-3 pr-1 @max-[21rem]:grid-cols-[1fr_min(3.5rem,24cqw)_min(3rem,16cqw)] @max-[21rem]:gap-y-0'
 const NAME = '@max-[21rem]:col-span-3'
 const TYPE_LABEL = { warmup: 'Aproximación', working: 'Serie', drop: 'Drop' }
 
@@ -280,7 +280,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                     const fields = [...e.currentTarget.closest('li')!.querySelectorAll('input')]
                     fields[set.weightKg === null ? 0 : 1]?.focus()
                   }}
-                  className={`grid size-12 place-items-center ${isCurrent ? '' : 'text-suave'} ${done || canConfirm(set) ? '' : 'opacity-40'}`}
+                  className={`grid h-12 w-[min(3rem,16cqw)] place-items-center ${isCurrent ? '' : 'text-suave'} ${done || canConfirm(set) ? '' : 'opacity-40'}`}
                 >
                   <Check on={done} />
                 </button>

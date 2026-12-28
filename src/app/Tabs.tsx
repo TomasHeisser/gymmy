@@ -31,7 +31,7 @@ export function Tabs({ current, isHidden, onNavigate }: Props) {
               onNavigate()
             }}
             aria-current={routes.includes(current) ? 'page' : undefined}
-            className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[0.8125rem] font-medium text-suave aria-[current]:border-texto aria-[current]:font-semibold aria-[current]:text-texto lg:mt-0 lg:h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:border-0 lg:px-3 lg:text-base lg:aria-[current]:bg-panel"
+            className="-mt-px flex h-16 flex-col items-center justify-center gap-0.5 border-t-3 border-transparent text-[min(0.8125rem,3.6vw)] font-medium text-suave aria-[current]:border-texto aria-[current]:font-semibold aria-[current]:text-texto lg:mt-0 lg:h-11 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:border-0 lg:px-3 lg:text-base lg:aria-[current]:bg-panel"
           >
             {ICONS[icon]}
             {label}

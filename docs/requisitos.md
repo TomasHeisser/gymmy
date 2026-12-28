@@ -176,7 +176,7 @@ Al subir, las reps vuelven al mínimo del rango. Las reps que se piden ante un e
 | RNF-07 | Costo de operación: USD 0 |
 | RNF-08 | Ningún secreto ni dato personal en el repositorio |
 | RNF-09 | Las reglas de negocio tienen tests unitarios |
-| RNF-10 | Se lee completa con la letra al 130 % y un lector de pantalla anuncia el fin del descanso |
+| RNF-10 | Se lee completa con la letra al 200 % y un lector de pantalla anuncia el fin del descanso |
 | RNF-11 | Una versión nueva se descarga sola, pero se usa recién al tocar «Actualizar» en Hoy o al cerrar y volver a abrir. No se ofrece durante un entrenamiento, y después cuenta en tres renglones qué cambió |
 | RNF-12 | Desde 1024 px de ancho, las secciones van en un menú lateral, y Historial, Rutinas y Progreso aprovechan el ancho |
 

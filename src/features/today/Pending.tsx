@@ -53,8 +53,8 @@ function AddList({ exercises, dayId }: { exercises: AddableExercise[]; dayId: st
   return (
     <ul className="rounded-2xl bg-panel px-3.5">
       {exercises.map((e) => (
-        <li key={e.id} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5 last:border-transparent">
-          <span>
+        <li key={e.id} className="flex min-h-15 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-linea py-1.5 last:border-transparent">
+          <span className="grow basis-40">
             <span className="block text-lg font-semibold leading-tight">{e.name}</span>
             <span className="text-[0.9375rem] text-suave">{formatPlan(e)} · de {e.dayName}</span>
           </span>

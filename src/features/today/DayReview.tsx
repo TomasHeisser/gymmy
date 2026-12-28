@@ -70,18 +70,18 @@ export function SwitchDay({ current: { dayName, sets }, target, targetId, onStay
     return (
       <section className="space-y-3 rounded-2xl bg-panel p-4">
         <p>Se borra el entrenamiento de {dayName}, con {count}. No se puede deshacer.</p>
-        <button onClick={() => void discardWorkout(db).then(onSwitch)} className={danger}>Borrar y pasar a {target}</button>
-        <button onClick={() => setIsDiscarding(false)} className={secondary}>Cancelar</button>
+        <button onClick={() => void discardWorkout(db).then(onSwitch)} className={`${danger} w-full`}>Borrar y pasar a {target}</button>
+        <button onClick={() => setIsDiscarding(false)} className={`${secondary} w-full`}>Cancelar</button>
       </section>
     )
   }
   return (
     <section className="space-y-3 rounded-2xl bg-panel p-4">
       <p>Tenés <strong>{dayName}</strong> en curso, con {count}. ¿Estás haciendo {target}?</p>
-      <button onClick={() => void moveSession(db, targetId).then(onSwitch)} className={primary}>Sí, pasar a {target}</button>
-      <button onClick={onStay} className={secondary}>No, seguir con {dayName}</button>
-      <button onClick={() => void finishSession(db).then(onSwitch)} className={secondary}>Terminar {dayName} y empezar {target}</button>
-      <button onClick={() => setIsDiscarding(true)} className={secondary}>Borrar lo de {dayName}</button>
+      <button onClick={() => void moveSession(db, targetId).then(onSwitch)} className={`${primary} w-full`}>Sí, pasar a {target}</button>
+      <button onClick={onStay} className={`${secondary} w-full`}>No, seguir con {dayName}</button>
+      <button onClick={() => void finishSession(db).then(onSwitch)} className={`${secondary} w-full`}>Terminar {dayName} y empezar {target}</button>
+      <button onClick={() => setIsDiscarding(true)} className={`${secondary} w-full`}>Borrar lo de {dayName}</button>
     </section>
   )
 }

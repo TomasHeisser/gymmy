@@ -27,7 +27,7 @@ export function MuscleSets({ muscles }: { muscles: MuscleProgress[] }) {
       </div>
       {/* Alto mínimo: al elegir otro músculo, la lista de abajo no se corre. */}
       <section aria-live="polite" className="mt-2 min-h-40 rounded-2xl bg-panel px-4 py-3">
-        <h3 className="flex items-baseline justify-between gap-3 font-semibold">
+        <h3 className="flex flex-wrap items-baseline justify-between gap-3 font-semibold">
           {MUSCLES[selected.muscle]}
           <span className="shrink-0 font-titulo text-2xl font-bold">{setsOf(selected)} series</span>
         </h3>
