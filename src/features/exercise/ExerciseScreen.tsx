@@ -9,9 +9,8 @@ import {
   changeSets, type ExerciseState, getActiveRoutine, getExercise, getOpenSession, getSessionExercises, getSuperset, isDeloadWeek, removeFromSession, replaceExercise,
   type SetState, type Superset,
 } from '../../db/workouts'
-import { applyDeload, suggestDeload } from '../../domain/deload'
-import { improvement, pendingRaise, unusualFrom } from '../../domain/progression'
-import { addDrop, addWarmup, applySuggestion, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, lastDoneIndex, nextWarmup, raiseEach, setAssistance, setFailure, shiftWeights, type Tap } from '../../domain/set-edits'
+import { improvement, unusualFrom } from '../../domain/progression'
+import { addDrop, addWarmup, canConfirm, editSet, followWarmups, hasAssistance, isFailurePlanned, isRepeatedTap, lastDoneIndex, nextWarmup, setAssistance, setFailure, shiftWeights, type Tap } from '../../domain/set-edits'
 import { stayAwake } from '../../push/awake'
 import { getMode } from '../../push/mode'
 import { AssistToggle } from '../../ui/AssistToggle'
@@ -25,6 +24,7 @@ import { Illustration, ILLUSTRATION_ID } from './Illustration'
 import { type Action, Options } from './Options'
 import { ReplaceExercise } from './ReplaceExercise'
 import { SupersetNav } from './SupersetNav'
+import { WeightNotice } from './WeightNotice'
 import { Title } from '../../ui/Title'
 
 /** Con letra grande no entran las cinco columnas: «Última vez» pasa abajo de los números. */
@@ -188,11 +188,8 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
     save(edit)
   }
 
-  // En una descarga no tiene sentido proponer subir.
-  const suggestion = isDeload ? null : pendingRaise(sets, prefill.previous, planned, step)
   const open = sets.filter((s) => s.type === 'working' && s.completedAt === null)
   const untouched = open.length > 0 && open.length === sets.filter((s) => s.type === 'working').length
-  const deloadTo = isDeload && untouched ? suggestDeload(sets, prefill.sets, step) : null
   const current = sets.findIndex((s) => s.completedAt === null)
   // Mandan los kilos sin confirmar: subir de −2,5 puede terminar en lastre. Si no hay, lo elegido.
   const isAssisted = hasAssistance(open) || (choseAssisted && !open.some((s) => s.weightKg !== null && s.weightKg > 0))
@@ -208,24 +205,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
 
   return (
     <>
-      {suggestion !== null && (
-        <button
-          onClick={() => change((s) => planned.repsBySet ? raiseEach(s, step, planned.repsBySet) : applySuggestion(s, suggestion, planned.repsMin))}
-          className="mb-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-acento/15 px-4 text-left"
-        >
-          <span>{planned.repsBySet ? 'Cumpliste todas las series' : `Llegaste a ${planned.repsMax} reps`}</span>
-          <span className="font-semibold text-acento">{planned.repsBySet ? `Subir ${formatKg(step)} en cada una` : `Subir a ${formatKg(suggestion)}`}</span>
-        </button>
-      )}
-      {deloadTo !== null && (
-        <button
-          onClick={() => change((s) => applyDeload(s, prefill.sets, step))}
-          className="mb-4 flex min-h-12 w-full items-center justify-between rounded-xl bg-acento/15 px-4 text-left"
-        >
-          <span>Semana de descarga</span>
-          <span className="font-semibold text-acento">Bajar a {formatKg(deloadTo)}</span>
-        </button>
-      )}
+      <WeightNotice state={state} isDeload={isDeload} onChange={change} />
       {prefill.otherGymWeightKg !== null && (
         <p className="mb-4 rounded-xl bg-panel px-4 py-3 text-suave">En otro gimnasio usaste {formatKg(prefill.otherGymWeightKg)} kg.</p>
       )}

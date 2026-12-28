@@ -1,0 +1,26 @@
+import type { ExerciseState, SetState } from '../../db/workouts'
+import { describeNotice } from './weight-notice'
+
+interface Props {
+  state: ExerciseState
+  isDeload: boolean
+  onChange: (edit: (sets: SetState[]) => SetState[]) => void
+}
+
+/**
+ * Renglón de arriba de las series: si conviene subir o bajar el peso. Una vez que
+ * aparece se queda, aunque cambie el texto: si se fuera al confirmar la primera
+ * serie, la lista se correría y un segundo toque confirmaría la siguiente.
+ */
+export function WeightNotice({ state, isDeload, onChange }: Props) {
+  const notice = describeNotice(state, isDeload)
+  if (!notice) return null
+  return (
+    <div className="mb-4 flex min-h-13 items-center justify-between gap-3 rounded-xl bg-panel pl-4 pr-2">
+      <span className="py-1 leading-tight">{notice.text}</span>
+      {notice.action && (
+        <button onClick={() => onChange(notice.action!.edit)} className="min-h-11 shrink-0 px-2 font-semibold text-acento">{notice.action.label}</button>
+      )}
+    </div>
+  )
+}
