@@ -36,7 +36,7 @@ export function ReplaceExercise({ state, scope, onClose }: Props) {
   return (
     <>
       <header className="mb-4">
-        <button onClick={onClose} className="-ml-2 min-h-11 px-2 font-semibold text-acento">‹ Cancelar</button>
+        <button onClick={onClose} className="-ml-2 min-h-11 px-2 font-semibold">‹ Cancelar</button>
         <Title className="mb-1">{`${scope === 'today' ? 'Reemplazar' : 'Cambiar'} ${original.name}`}</Title>
         <p className="text-suave">{scope === 'today' ? 'Solo por hoy. La rutina no cambia.' : 'Queda en la rutina, con las mismas series y reps. Lo ya entrenado no se pierde.'}</p>
       </header>

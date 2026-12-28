@@ -1,6 +1,6 @@
 # 0011 · Estilo visual: Hierro ajustado
 
-**Estado:** aceptada · 2026-12-23
+**Estado:** aceptada · 2026-12-23 · ajustada por la [0012](0012-paneles-y-ambar.md)
 
 ## Contexto
 La app funcionaba, pero la serie que tocaba se distinguía apenas por un borde fino. Se buscaba algo que se entienda de un vistazo entre serie y serie, con personalidad y sin exceso visual.

@@ -58,14 +58,14 @@ export function TodayScreen({ selected, onSelect, now }: Props) {
           {review ? `Lo hiciste el ${formatDay(parseLocalDate(review.date)).toLowerCase()} · ${review.minutes} min` : formatDay(now)}
           {day && !review && !isDoneForToday && ` · ${doneCount} de ${day.exercises.length} ejercicios`}
         </p>
-        {isDeload && <p className="font-semibold text-acento">Semana de descarga</p>}
+        {isDeload && <p className="font-semibold">Semana de descarga</p>}
       </header>
       <DayPicker days={days} selectedId={isDoneForToday ? null : day?.id ?? null} onSelect={(id) => void selectDay(id)} />
 
       {finishedToday && !inProgress && !review && (
         <a href={paths.summary(finishedToday.id)} className="mb-4 flex min-h-14 items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2 active:bg-linea">
           <span>Hoy hiciste {finishedToday.dayName}{finishedToday.minutes > 0 && ` en ${finishedToday.minutes} min`}.</span>
-          <span className="shrink-0 font-semibold text-acento">Ver resumen</span>
+          <span className="shrink-0 font-semibold">Ver resumen</span>
         </a>
       )}
 
@@ -152,7 +152,7 @@ function ExerciseList({ exercises, nextId }: ListProps) {
     <ul className="-mx-2">
       {[...blocks].map(([key, block]) => block.length === 1 ? link(block[0]!) : (
         <li key={key} className="border-b border-linea py-2">
-          <p className="px-2 text-[0.9375rem] font-semibold text-acento">Superserie</p>
+          <p className="px-2 text-[0.9375rem] font-semibold">Superserie</p>
           <ul className="ml-2 border-l-3 border-acento pl-1">{block.map(link)}</ul>
         </li>
       ))}
@@ -163,7 +163,7 @@ function ExerciseList({ exercises, nextId }: ListProps) {
 /** Lo que toca se destaca por color: todos los renglones miden lo mismo (ADR 0011). */
 function ExerciseLink({ exercise: e, isNext }: { exercise: ListedExercise; isNext: boolean }) {
   const soft = isNext ? 'text-sobre-acento-suave' : 'text-suave'
-  const extra = isNext ? '' : 'font-semibold text-acento'
+  const extra = isNext ? '' : 'font-semibold'
   return (
     // La línea se borra alrededor del destacado, para que no asome en sus esquinas.
     <li className="border-b border-linea last:border-transparent has-[>[aria-current]]:border-transparent [&:has(+li>[aria-current])]:border-transparent">

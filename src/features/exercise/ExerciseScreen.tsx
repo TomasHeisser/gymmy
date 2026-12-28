@@ -72,7 +72,7 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
   usePlace()
 
   if (!data) return null
-  if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
+  if (!data.state) return <a href={paths.today} className="font-semibold">Volver a Hoy</a>
   const { state, superset, isDeload, isRecovered, nextUp, previous, next } = data
   const isStarted = state.sets.some((s) => s.completedAt !== null)
   if (choosing && !isStarted) return <ReplaceExercise state={state} scope={choosing} onClose={() => setChoosing(null)} />
@@ -118,7 +118,7 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
       <Sets key={state.exercise.id} state={state} superset={superset} isDeload={isDeload} nextUp={nextUp} onFinish={onFinish} />
       <nav className="mt-6 flex justify-between gap-4">
         {previous ? <a href={paths.exercise(previous.id)} className="py-3 text-suave">‹ {previous.name}</a> : <span />}
-        {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold text-acento">{next.name} ›</a>}
+        {next && <a href={paths.exercise(next.id)} className="py-3 text-right font-semibold">{next.name} ›</a>}
       </nav>
       <Illustration exerciseId={state.exercise.id} name={state.exercise.name} />
       {showOptions && <Options state={state} isStarted={isStarted} isRecovered={isRecovered} onChoose={choose} onClose={closeOptions} />}
@@ -144,7 +144,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
     <header className="mb-4">
       <div className="flex justify-between">
         <Back href={paths.today}>{isRecovered ? 'Hoy' : day.name}</Back>
-        <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold text-acento">Opciones</button>
+        <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold">Opciones</button>
       </div>
       <Title className="mb-1">{exercise.name}</Title>
       <p className="text-suave">
@@ -154,7 +154,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
         <p className="flex min-h-11 items-center justify-between gap-3 text-suave">
           <span>Hoy, en lugar de {replaced.name}</span>
           {!isStarted && (
-            <button onClick={() => void replaceExercise(db, planned.id, replaced.id)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Deshacer</button>
+            <button onClick={() => void replaceExercise(db, planned.id, replaced.id)} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
           )}
         </p>
       )}
@@ -169,7 +169,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
             onChange={(e) => void db.exercises.update(exercise.id, { notes: e.target.value, updatedAt: new Date().toISOString() })}
             className="w-full rounded-xl border border-borde bg-panel p-3 text-base"
           />
-          <button onClick={onHideNotes} className="-ml-2 min-h-11 px-2 font-semibold text-acento">Ocultar notas</button>
+          <button onClick={onHideNotes} className="-ml-2 min-h-11 px-2 font-semibold">Ocultar notas</button>
         </div>
       )}
     </header>
@@ -281,7 +281,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
                   {/* Antes de hacerla, cómo terminó la última vez; después, lo de hoy. */}
                   {!done && last?.toFailure && <span className="block">al fallo</span>}
                   {aimsToFail && <span className={`block whitespace-nowrap font-semibold ${isCurrent ? 'text-sobre-acento' : 'text-acento'}`}>Hoy al fallo</span>}
-                  {result && <span className="block whitespace-nowrap font-semibold text-acento">{result}</span>}
+                  {result && <span className="block whitespace-nowrap font-semibold">{result}</span>}
                 </div>
                 <NumberField label={`${name}, kilos`} look={look} negative={isAssisted} value={set.weightKg} onChange={(weightKg) => change((s) => editSet(s, i, { weightKg }))} />
                 <NumberField label={`${name}, repeticiones`} look={look} integer value={set.reps} onChange={(reps) => change((s) => editSet(s, i, { reps }))} />
@@ -320,7 +320,7 @@ function Sets({ state, superset, isDeload, nextUp, onFinish }: SetsProps) {
         {removed && (
           <p className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2">
             <span>Quitaste {removed.name}</span>
-            <button onClick={() => change((s) => s.toSpliced(removed.index, 0, removed.set))} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold text-acento">Deshacer</button>
+            <button onClick={() => change((s) => s.toSpliced(removed.index, 0, removed.set))} className="-mr-2 min-h-11 shrink-0 px-2 font-semibold">Deshacer</button>
           </p>
         )}
       </div>

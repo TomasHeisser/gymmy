@@ -85,7 +85,7 @@ function RoutineHeader({ view: { routine, isActive, gyms, days } }: { view: Rout
     <header className="mb-4">
       <div className="flex justify-between">
         <Back href={paths.routines}>Rutinas</Back>
-        <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold text-acento">
+        <button onClick={() => setEditing(!editing)} aria-expanded={editing} className="-mr-2 px-2 py-2.5 font-semibold">
           {editing ? 'Listo' : 'Editar'}
         </button>
       </div>

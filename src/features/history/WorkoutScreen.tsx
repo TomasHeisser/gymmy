@@ -88,7 +88,7 @@ function Schedule({ workout }: { workout: PastWorkout }) {
     return (
       <div className="mb-4">
         <p className="text-suave first-letter:uppercase">{longDate.format(parseLocalDate(workout.date))} · {workout.minutes} min<Tags {...workout} /></p>
-        <button onClick={() => setDraft({ date: workout.date, minutes: workout.minutes })} className="-ml-2 px-2 py-2.5 font-semibold text-acento">
+        <button onClick={() => setDraft({ date: workout.date, minutes: workout.minutes })} className="-ml-2 px-2 py-2.5 font-semibold">
           Cambiar fecha o duración
         </button>
       </div>

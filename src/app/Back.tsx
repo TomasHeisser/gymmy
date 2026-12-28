@@ -12,7 +12,7 @@ export function Back({ href, children }: { href: string; children: ReactNode }) 
         e.preventDefault()
         goTo(href)
       }}
-      className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento"
+      className="-ml-2 inline-block px-2 py-2.5 font-semibold"
     >
       ‹ {children}
     </a>

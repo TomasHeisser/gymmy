@@ -1,3 +1,4 @@
+import { chip } from './tab-styles'
 import { MUSCLE_GROUPS, type MuscleGroup } from './muscles'
 
 interface Props {
@@ -15,7 +16,7 @@ export function MuscleFilter({ value, onChange }: Props) {
           type="button"
           aria-pressed={group === value}
           onClick={() => onChange(group === value ? null : group)}
-          className="min-h-11 rounded-xl border border-borde px-2 text-suave aria-pressed:border-acento aria-pressed:font-semibold aria-pressed:text-texto"
+          className={chip}
         >
           {MUSCLE_GROUPS[group].label}
         </button>

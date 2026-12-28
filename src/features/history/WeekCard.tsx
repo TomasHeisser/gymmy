@@ -55,7 +55,7 @@ function PastWeek({ text, action, onClick }: { text: string; action: string; onC
   return (
     <p className="mt-3 flex items-center justify-between gap-3 rounded-xl bg-panel px-4 py-2">
       <span>{text}</span>
-      <button onClick={onClick} className="min-h-11 shrink-0 font-semibold text-acento">{action}</button>
+      <button onClick={onClick} className="min-h-11 shrink-0 font-semibold">{action}</button>
     </p>
   )
 }

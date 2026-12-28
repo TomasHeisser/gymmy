@@ -78,7 +78,7 @@ export function Welcome({ onDone }: { onDone: () => void }) {
         <Choice title="Usar una rutina de ejemplo" hint="Para entrenar hoy mismo: Lower, Upper, Leg, Push y Pull. Se puede cambiar" onClick={onDone} />
       </div>
       {failed && <p role="alert" className="mt-4">No se pudo abrir el inicio de sesión. Revisá la conexión y probá de nuevo.</p>}
-      <a href={paths.data} className="mt-4 inline-flex min-h-11 items-center font-semibold text-acento">Tengo un backup</a>
+      <a href={paths.data} className="mt-4 inline-flex min-h-11 items-center font-semibold">Tengo un backup</a>
     </>
   )
 }

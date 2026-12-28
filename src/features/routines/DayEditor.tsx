@@ -39,7 +39,7 @@ export function DayEditor({ view, day }: Props) {
             const startsGroup = inGroup && !isLinked(day.exercises[i - 1], e)
             return (
               <li key={e.id} className={inGroup ? 'border-l-3 border-acento pl-3' : ''}>
-                {startsGroup && <p className="pt-2 text-[0.9375rem] font-semibold text-acento">Superserie</p>}
+                {startsGroup && <p className="pt-2 text-[0.9375rem] font-semibold">Superserie</p>}
                 <a href={links.planned(routine.id, day.id, e.id)} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5 active:bg-panel">
                   <Summary planned={e} />
                   <span aria-hidden className="text-suave">›</span>

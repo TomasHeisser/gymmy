@@ -37,7 +37,7 @@ export function MeasurementsSection({ measurements, now }: { measurements: Measu
               </span>
               {m.latest
                 ? <span className="shrink-0 font-titulo text-3xl font-semibold leading-none">{formatKg(m.latest.valueCm)}<span className="text-lg text-suave"> cm</span></span>
-                : <span className="shrink-0 font-semibold text-acento">Cargar</span>}
+                : <span className="shrink-0 font-semibold">Cargar</span>}
             </button>
             {editing === m.type && <MeasurementForm measurement={m} today={localDate(now)} onClose={() => setEditing(null)} />}
           </li>

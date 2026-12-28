@@ -35,7 +35,7 @@ export function WorkoutCard({ workout, gap, isOpen, onToggle }: Props) {
               </li>
             ))}
           </ul>
-          <a href={paths.workout(workout.id)} aria-label={`Corregir ${workout.dayName}`} className="-ml-2 mt-1 inline-flex min-h-11 items-center px-2 font-semibold text-acento">Corregir</a>
+          <a href={paths.workout(workout.id)} aria-label={`Corregir ${workout.dayName}`} className="-ml-2 mt-1 inline-flex min-h-11 items-center px-2 font-semibold">Corregir</a>
         </div>
       )}
     </div>

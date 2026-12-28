@@ -24,7 +24,7 @@ export function ErrorText({ children }: { children: string | null }) {
 }
 
 export function ActiveBadge() {
-  return <span className="shrink-0 rounded-lg border border-acento px-2 py-0.5 text-[0.9375rem] font-semibold text-acento">Activa</span>
+  return <span className="shrink-0 rounded-lg border border-acento px-2 py-0.5 text-[0.9375rem] font-semibold">Activa</span>
 }
 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {

@@ -162,7 +162,7 @@ function WeightList({ weights, onEdit }: { weights: BodyWeight[]; onEdit: (date:
                     <div className="flex items-center">
                       <span className="flex-1">{day}</span>
                       <span className="mr-2 font-semibold tabular-nums">{formatKg(w.weightKg)} kg</span>
-                      <button onClick={() => onEdit(w.date)} aria-label={`Corregir ${day}`} className="h-11 px-2 text-acento">Corregir</button>
+                      <button onClick={() => onEdit(w.date)} aria-label={`Corregir ${day}`} className="h-11 px-2 font-semibold">Corregir</button>
                       <button onClick={() => setDeleting(w.date)} aria-label={`Borrar ${day}`} className="-mr-2 h-11 px-2 text-suave">Borrar</button>
                     </div>
                   )}
@@ -173,7 +173,7 @@ function WeightList({ weights, onEdit }: { weights: BodyWeight[]; onEdit: (date:
         </section>
       ))}
       {!showAll && weeks.length > WEEKS_SHOWN && (
-        <button onClick={() => setShowAll(true)} className="h-12 w-full border-t border-linea font-semibold text-acento">Ver todos</button>
+        <button onClick={() => setShowAll(true)} className="h-12 w-full border-t border-linea font-semibold">Ver todos</button>
       )}
     </details>
   )

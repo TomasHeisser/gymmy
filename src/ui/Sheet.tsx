@@ -55,7 +55,7 @@ export function Sheet({ title, onClose, children }: Props) {
       <div className="px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-3">
         <div className="mb-1 flex items-center justify-between">
           <h2 className="text-xl font-bold">{title}</h2>
-          <button type="button" onClick={() => void close()} className="-mr-2 min-h-11 px-2 font-semibold text-acento">Cerrar</button>
+          <button type="button" onClick={() => void close()} className="-mr-2 min-h-11 px-2 font-semibold">Cerrar</button>
         </div>
         {children}
       </div>

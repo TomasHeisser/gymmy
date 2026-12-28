@@ -83,7 +83,7 @@ function TrackDetail({ track }: { track: Track }) {
         {points.some((p) => p.isPartial) && (
           <p className="mb-3 text-suave">
             Hay entrenamientos sin un peso corporal registrado a su fecha: su volumen suma solo el lastre y no tienen 1RM estimado.{' '}
-            <a href={paths.body} className="font-semibold text-acento">Registrar peso</a>
+            <a href={paths.body} className="font-semibold">Registrar peso</a>
           </p>
         )}
         {points[0]!.date < addDays(today, -90) && <div className="mb-3"><Choices label="Período" options={RANGES} value={range} onChange={setRange} /></div>}
@@ -122,7 +122,7 @@ function Charts({ points, chosen, onChoose }: { points: TrackPoint[]; chosen: st
       <div className="border-y border-linea py-3">
         <div className="flex items-center justify-between gap-2">
           <p className="text-suave">{heading}</p>
-          <a href={paths.workout(point.workoutId)} aria-label={`Ver el entrenamiento del ${formatFullDate(point.date)}`} className="-my-2 -mr-2 flex min-h-11 items-center px-2 font-semibold text-acento">Ver ›</a>
+          <a href={paths.workout(point.workoutId)} aria-label={`Ver el entrenamiento del ${formatFullDate(point.date)}`} className="-my-2 -mr-2 flex min-h-11 items-center px-2 font-semibold">Ver ›</a>
         </div>
         <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-3">
           <Fact label="1RM estimado" value={e1rm} />

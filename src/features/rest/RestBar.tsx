@@ -72,7 +72,7 @@ function Bar({ currentId, onAnnounce }: Props & { onAnnounce: (text: string) => 
             <p className="text-suave">Descanso</p>
             {next && <Next next={next} currentId={currentId} className="line-clamp-2" />}
           </div>
-          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold text-acento">Saltar</button>
+          <button onClick={() => void clearRest(db)} className="-mr-2 min-h-12 shrink-0 px-2 font-semibold">Saltar</button>
         </div>
         <div className="h-2 bg-linea"><div className="h-full bg-acento" style={{ width: `${rest.progress * 100}%` }} /></div>
       </div>

@@ -15,7 +15,7 @@ export function SummaryScreen({ id }: { id: string }) {
   usePlace()
   const summary = useLiveQuery(async () => ({ found: await getSummary(db, id) }), [id])
   if (!summary) return null
-  if (!summary.found) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
+  if (!summary.found) return <a href={paths.today} className="font-semibold">Volver a Hoy</a>
   const { dayName, date, minutes, sets, volumeKg, isPartial, isNormal, improvements, raises, week, streakDays } = summary.found
 
   return (
@@ -59,7 +59,7 @@ export function SummaryScreen({ id }: { id: string }) {
       )}
 
       <a href={paths.today} className={`${primary} mt-2 grid place-items-center`}>Listo</a>
-      <a href={paths.workout(id)} className="mt-2 grid min-h-12 place-items-center font-semibold text-acento">Ver o corregir las series</a>
+      <a href={paths.workout(id)} className="mt-2 grid min-h-12 place-items-center font-semibold">Ver o corregir las series</a>
     </>
   )
 }
