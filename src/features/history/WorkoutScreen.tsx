@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { type FormEvent, useState } from 'react'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { replaceWith, useCameFrom, usePlace } from '../../app/history'
 import {
   addDoneSet, correctSet, deleteWorkout, getWorkout, type PastSet, type PastWorkout, type PastWorkoutExercise,
   removeExercise, removeSet, reschedule, type ScheduleError, setPastBadDay, setPastFailure,
@@ -29,17 +30,17 @@ export function WorkoutScreen({ id }: { id: string }) {
   // `null` distingue "no existe" de "todavía cargando".
   const workout = useLiveQuery(async () => (await getWorkout(db, id)) ?? null, [id])
   const [isDeleting, setIsDeleting] = useState(false)
-  useScrollToTop()
+  usePlace()
+  const from = useCameFrom({ href: workout ? paths.historyDay(workout.date) : paths.history, label: 'Historial' })
   if (workout === undefined) return null
 
-  const history = workout ? paths.historyDay(workout.date) : paths.history
-  const back = <a href={history} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Historial</a>
+  const back = <Back href={from.href}>{from.label}</Back>
   if (!workout) return <>{back}<p className="mt-2">Este entrenamiento no existe o todavía está en curso.</p></>
 
   async function remove() {
     await deleteWorkout(db, id)
     // Reemplaza la entrada: el gesto de volver no tiene que llevar a un entrenamiento borrado.
-    window.location.replace(paths.history)
+    replaceWith(from.href)
   }
 
   const isEmpty = workout.exercises.every((e) => e.sets.length === 0)

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { replaceWith } from '../../app/history'
 import { allowLeaving } from '../../app/leave-guard'
 import { paths } from '../../app/route'
 
@@ -35,5 +36,5 @@ export function useSubpath(skip: number): string[] {
 /** Reemplaza la pantalla actual, para que volver no abra un formulario ya guardado. */
 export function leaveTo(hash: string): void {
   allowLeaving()
-  window.location.replace(hash)
+  replaceWith(hash)
 }

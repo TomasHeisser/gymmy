@@ -22,7 +22,8 @@ export function Tabs({ current, onNavigate }: Props) {
             key={href}
             href={href}
             onClick={() => {
-              window.scrollTo(0, 0)
+              // Tocar la pestaña en la que ya se está lleva arriba; las demás abren donde corresponde.
+              if (routes.includes(current)) window.scrollTo(0, 0)
               onNavigate()
             }}
             aria-current={routes.includes(current) ? 'page' : undefined}

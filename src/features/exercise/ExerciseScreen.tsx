@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, type ReactNode, Suspense, useRef, useState } from 'react'
 import { OPTIONS, paths, PLAN } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { usePlace } from '../../app/history'
 import { setCompleted } from '../../db/complete-set'
 import { getNextUp } from '../../db/next-step'
 import { db } from '../../db/schema'
@@ -68,7 +69,7 @@ function Workout({ id, showOptions, onFinish }: Props & { showOptions: boolean }
   const [choosing, setChoosing] = useState<'today' | 'routine' | null>(null)
   const openedHere = useRef(false)
   const [showNotes, setShowNotes] = useState(false)
-  useScrollToTop()
+  usePlace()
 
   if (!data) return null
   if (!data.state) return <a href={paths.today} className="text-acento">Volver a Hoy</a>
@@ -142,7 +143,7 @@ function Header({ state, superset, isRecovered, isStarted, showNotes, onHideNote
   return (
     <header className="mb-4">
       <div className="flex justify-between">
-        <a href={paths.today} className="-ml-2 px-2 py-2.5 font-semibold text-acento">‹ {isRecovered ? 'Hoy' : day.name}</a>
+        <Back href={paths.today}>{isRecovered ? 'Hoy' : day.name}</Back>
         <button onClick={onOptions} aria-haspopup="dialog" className="-mr-2 px-2 py-2.5 font-semibold text-acento">Opciones</button>
       </div>
       <Title className="mb-1">{exercise.name}</Title>

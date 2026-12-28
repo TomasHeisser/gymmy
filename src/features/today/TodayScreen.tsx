@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { usePlace } from '../../app/history'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { db } from '../../db/schema'
@@ -31,6 +32,7 @@ interface Props {
 }
 
 export function TodayScreen({ selected, onSelect, now }: Props) {
+  usePlace()
   const selectedDayId = selected?.id ?? null
   const today = useLiveQuery(() => getToday(db, selectedDayId, now), [selectedDayId, now])
   if (!today) return null

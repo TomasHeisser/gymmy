@@ -2,7 +2,8 @@ import { type ChangeEvent, useState } from 'react'
 import { exportBackup, FileError, type GymmyFile, importInitialWeights, parseFile, restoreBackup } from '../../db/backup'
 import { db } from '../../db/schema'
 import { paths } from '../../app/route'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { Back } from '../../app/Back'
+import { useCameFrom, usePlace } from '../../app/history'
 import { AccountSection } from '../account/AccountSection'
 import { ExportSection } from '../history/ExportSection'
 import { KeepScreenOnSwitch } from '../rest/KeepScreenOn'
@@ -15,7 +16,8 @@ import { Title } from '../../ui/Title'
 import { primary, secondary } from '../../ui/button-styles'
 
 export function DataScreen() {
-  useScrollToTop()
+  usePlace()
+  const from = useCameFrom({ href: paths.today, label: 'Hoy' })
   const [message, setMessage] = useState('')
   const [pending, setPending] = useState<Extract<GymmyFile, { type: 'backup' }> | null>(null)
   const cloud = useCloudStatus()
@@ -61,7 +63,7 @@ export function DataScreen() {
 
   return (
     <>
-      <a href={paths.today} className="-ml-2 inline-block px-2 py-2.5 font-semibold text-acento">‹ Hoy</a>
+      <Back href={from.href}>{from.label}</Back>
       <Title className="mb-4">Ajustes</Title>
       <section className="mb-8">
         <h2 className="mb-2 text-xl font-bold">Al entrenar</h2>

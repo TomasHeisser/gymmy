@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { goTo } from './history'
 
 let isAllowed = false
 
@@ -23,7 +24,7 @@ export function useLeaveGuard(isDirty: boolean) {
       const href = event.target instanceof Element ? event.target.closest('a')?.getAttribute('href') : null
       if (isAllowed || !href?.startsWith('#') || href === here) return
       event.preventDefault()
-      setExit({ go: () => { window.location.hash = href } })
+      setExit({ go: () => goTo(href) })
     }
     // El gesto de volver no se puede cancelar: se repone la dirección antes de que App la lea.
     function onPopState() {

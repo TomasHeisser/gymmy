@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { type ReactNode, useMemo, useState } from 'react'
+import { usePlace } from '../../app/history'
 import { paths } from '../../app/route'
 import { ScreenTitle } from '../../app/ScreenTitle'
 import { loadMetrics, type MetricsData } from '../../db/metrics'
@@ -28,6 +29,7 @@ type View = keyof typeof VIEWS
 export function ProgressScreen({ view = 'resumen' }: { view?: string }) {
   const current: View = view in VIEWS ? (view as View) : 'resumen'
   const data = useLiveQuery(() => loadMetrics(db))
+  usePlace()
   const row = useVisibleTab<HTMLElement>(data && current)
   if (!data) return null
   return (

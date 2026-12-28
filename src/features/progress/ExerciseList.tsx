@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useKept } from '../../app/history'
 import { paths } from '../../app/route'
 import { findTrend, isActive, ratedPoints, type Track } from '../../domain/metrics'
 import { describeTrend, formatShortDate, gymOf } from './labels'
@@ -14,7 +14,7 @@ interface Props {
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 export function ExerciseList({ tracks, today, gymNames }: Props) {
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useKept('query', '')
   const sorted = tracks.toSorted((a, b) => a.exercise.name.localeCompare(b.exercise.name, 'es'))
   const found = sorted.filter((t) => plain(t.exercise.name).includes(plain(query.trim())))
   const active = found.filter((t) => isActive(t, today))

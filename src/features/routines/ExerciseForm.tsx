@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { UnsavedChanges } from '../../app/UnsavedChanges'
-import { useScrollToTop } from '../../app/use-scroll-to-top'
+import { usePlace } from '../../app/history'
 import { createExercise, hasHistory, updateExercise } from '../../db/routines'
 import { db, type Exercise } from '../../db/schema'
 import { isGymSpecific } from '../../domain/prefill'
@@ -35,7 +35,7 @@ export function ExerciseForm({ exercise, name = '', onSaved }: Props) {
   }))
   const [initial] = useState(values)
   const [asking, setAsking] = useState(false)
-  useScrollToTop()
+  usePlace()
   const { error, run } = useAction()
 
   function set(change: Partial<ExerciseValues>) {
