@@ -1,6 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import { EditError } from '../../domain/routine-edits'
 import { formatClock } from '../../ui/format'
+import { Reveal } from '../../ui/Reveal'
 import { danger, primary, secondary } from '../../ui/button-styles'
 import { input } from './styles'
 
@@ -116,12 +117,12 @@ interface ConfirmProps {
 
 export function Confirm({ text, confirm, onConfirm, onCancel }: ConfirmProps) {
   return (
-    <div role="group" aria-label="Confirmar" className="mt-3 rounded-2xl border border-linea bg-panel p-4">
+    <Reveal role="group" aria-label="Confirmar" className="mt-3 rounded-2xl border border-linea bg-panel p-4">
       <p className="mb-3">{text}</p>
       <div className="grid grid-cols-2 gap-3">
         <button type="button" autoFocus onClick={onCancel} className={secondary}>Cancelar</button>
         <button type="button" onClick={onConfirm} className={danger}>{confirm}</button>
       </div>
-    </div>
+    </Reveal>
   )
 }
