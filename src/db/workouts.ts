@@ -284,6 +284,27 @@ export async function setDeload(db: GymmyDb, isDeload: boolean, now = new Date()
   })
 }
 
+export type WeekKind = 'normal' | 'deload' | 'paused'
+
+/** Cómo cuenta la semana en curso y, si se está entrenando, el día. */
+export async function getWeekKind(db: GymmyDb, now = new Date()): Promise<{ kind: WeekKind; isBadDay: boolean; isTraining: boolean }> {
+  const week = await db.trainingWeeks.where({ weekStart: weekStart(now) }).filter(alive).first()
+  const open = await getOpenSession(db)
+  return {
+    kind: week?.isPaused ? 'paused' : week?.isDeload ? 'deload' : 'normal',
+    isBadDay: open?.isBadDay ?? false,
+    isTraining: open !== undefined && (await hasDoneSets(db, open.id)),
+  }
+}
+
+/** Una sola opción a la vez: elegir una saca la otra. */
+export async function setWeekKind(db: GymmyDb, kind: WeekKind, now = new Date()): Promise<void> {
+  await db.transaction('rw', db.tables, async () => {
+    await setDeload(db, kind === 'deload', now)
+    await setPaused(db, weekStart(now), kind === 'paused', now)
+  })
+}
+
 /** RF-22: igual que la descarga, pero para el entrenamiento abierto. */
 export async function setBadDay(db: GymmyDb, isBadDay: boolean, now = new Date()): Promise<void> {
   const session = await getOpenSession(db)

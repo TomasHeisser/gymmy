@@ -4,7 +4,7 @@ import { GymmyDb } from './schema'
 import { seedIfEmpty } from './seed'
 import { addPending } from './week'
 import { discardWorkout, getToday, pickDay, trainAgain } from './today'
-import { changeSets, finishSession, getOpenSession, setDeload } from './workouts'
+import { changeSets, finishSession, getOpenSession, getWeekKind, setBadDay, setDeload, setWeekKind } from './workouts'
 
 const monday = new Date(2026, 11, 21, 18)
 const after = (hours: number) => new Date(monday.getTime() + hours * 3_600_000)
@@ -131,4 +131,15 @@ it('muestra el peso de la última vez y cuándo toca subir', async () => {
   expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: 52.5 })
   await setDeload(db, true, after(7 * 24))
   expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: null })
+})
+
+it('la semana lleva una sola marca a la vez; el día malo va aparte y pide un entrenamiento en curso', async () => {
+  expect(await getWeekKind(db, monday)).toEqual({ kind: 'normal', isBadDay: false, isTraining: false })
+  await setWeekKind(db, 'deload', monday)
+  await setWeekKind(db, 'paused', monday)
+  expect(await db.trainingWeeks.toArray()).toMatchObject([{ isDeload: false, isPaused: true }])
+  await train('seed-day-1-hack', monday)
+  await setBadDay(db, true, monday)
+  await setWeekKind(db, 'normal', monday)
+  expect(await getWeekKind(db, monday)).toEqual({ kind: 'normal', isBadDay: true, isTraining: true })
 })

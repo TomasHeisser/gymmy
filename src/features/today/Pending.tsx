@@ -51,9 +51,9 @@ export function Pending({ now, dayId }: Props) {
 
 function AddList({ exercises, dayId }: { exercises: AddableExercise[]; dayId: string | null }) {
   return (
-    <ul>
+    <ul className="rounded-2xl bg-panel px-3.5">
       {exercises.map((e) => (
-        <li key={e.id} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5">
+        <li key={e.id} className="flex min-h-15 items-center justify-between gap-3 border-b border-linea py-1.5 last:border-transparent">
           <span>
             <span className="block text-lg font-semibold leading-tight">{e.name}</span>
             <span className="text-[0.9375rem] text-suave">{formatPlan(e)} · de {e.dayName}</span>

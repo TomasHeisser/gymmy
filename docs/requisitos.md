@@ -61,7 +61,7 @@ Reemplazar una planilla de cálculo por una app que, en el gimnasio, muestre qu�
 | RF-19 | Finalizar la sesión con un botón y registrar su duración. Si falta algo, avisa qué quedó por la mitad y qué sin empezar. Al completar un ejercicio, su pantalla ofrece seguir con el que toca o, si no falta ninguno, finalizar | 1 |
 | RF-20 | Sumar a la sesión de hoy ejercicios pendientes de la semana, desde la misma pantalla | 1 |
 | RF-21 | Editar sesiones pasadas | 1 |
-| RF-22 | Marcar una sesión como día malo y una semana como descarga | 1 |
+| RF-22 | Marcar una sesión como día malo y la semana como descarga o en pausa, desde un mismo menú en Hoy y en Historial. La semana lleva una sola marca a la vez | 1 |
 | RF-53 | Marcar que una serie se hizo hasta el fallo. Es opcional: si la rutina lo planea, queda marcada al confirmarla (salvo en una descarga) y se puede sacar. Se ve la próxima vez, en el historial y en Progreso, y no cambia sugerencias ni métricas | 1 |
 | RF-23 | Sugerir cuándo subir el peso. Nunca lo cambia sola | 1 |
 | RF-24 | Avisar el fin del descanso con una notificación cuando se está en otra app o con el teléfono bloqueado; con Gymmy a la vista alcanza el timer. En iPhone funciona sin internet; en Android, no. Se activa en Ajustes, en cada dispositivo, y se elige si suena y vibra; por defecto, no | 2 |
