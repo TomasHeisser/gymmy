@@ -12,7 +12,8 @@ export interface RoutineSummary {
   id: string
   name: string
   gymName: string
-  days: number
+  /** Nombres, en orden. */
+  days: string[]
   isActive: boolean
 }
 
@@ -46,7 +47,7 @@ export async function getRoutines(db: GymmyDb): Promise<RoutineSummary[]> {
     .map(({ id, name, gymId }) => ({
       id, name,
       gymName: gyms.find((g) => g.id === gymId)?.name ?? '',
-      days: days.filter((d) => d.routineId === id).length,
+      days: days.filter((d) => d.routineId === id).sort(byPosition).map((d) => d.name),
       isActive: id === activeId,
     }))
     .sort((a, b) => Number(b.isActive) - Number(a.isActive) || byName(a, b))

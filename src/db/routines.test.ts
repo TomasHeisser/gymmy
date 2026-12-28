@@ -39,8 +39,8 @@ describe('rutinas', () => {
   it('lista con días, gimnasio y cuál está activa', async () => {
     const id = await createRoutine(db, ' Full body ')
     expect(await getRoutines(db)).toEqual([
-      { id: SEED, name: 'UL PPL', gymName: 'Mi gimnasio', days: 5, isActive: true },
-      { id, name: 'Full body', gymName: 'Mi gimnasio', days: 1, isActive: false },
+      { id: SEED, name: 'UL PPL', gymName: 'Mi gimnasio', days: ['Lower', 'Upper', 'Leg', 'Push', 'Pull'], isActive: true },
+      { id, name: 'Full body', gymName: 'Mi gimnasio', days: [expect.any(String)], isActive: false },
     ])
     await renameRoutine(db, id, 'Cuerpo completo')
     expect((await getRoutine(db, id))?.routine.name).toBe('Cuerpo completo')
