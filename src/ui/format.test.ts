@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseRoute, paths } from '../app/route'
 import { parseLocalDate } from '../domain/week'
-import { formatClock, formatKg, formatPlan, formatWeek, formatWeekday, parseNumber, formatSets } from './format'
+import { formatClock, formatKg, formatMoment, formatPlan, formatWeek, formatWeekday, parseNumber, formatSets } from './format'
 
 it('acepta coma y punto decimal', () => {
   expect(parseNumber('17,5')).toBe(17.5)
@@ -48,4 +48,9 @@ it('el plan dice qué se hace hasta el fallo', () => {
   expect(formatPlan(plan)).toBe('3x 8-12')
   expect(formatPlan({ ...plan, failureGoal: 'last' })).toBe('3x 8-12 · última al fallo')
   expect(formatPlan({ ...plan, repsBySet: [12, 10, 8], failureGoal: 'all' })).toBe('3x 12, 10, 8 · al fallo')
+})
+
+it('la hora va de 0 a 24, sin «a. m.»', () => {
+  expect(formatMoment(new Date(2026, 11, 28, 0, 5), 'long')).toMatch(/28 de diciembre de 2026.*\b0?0:05$/)
+  expect(formatMoment(new Date(2026, 11, 28, 22, 31), 'short')).toMatch(/22:31$/)
 })
