@@ -115,7 +115,17 @@ Una sesión es *normal* si no es día malo ni cae en una semana de descarga.
 
 **RN-03 · El equipo define el ejercicio.** Press plano con barra, con mancuernas y en Smith son tres ejercicios distintos.
 
-**RN-04 · Subir peso.** Se sugiere cuando las dos primeras series efectivas llegan al máximo del rango con el mismo peso. Al aceptar, las reps vuelven al mínimo del rango. Ejemplo con `3x 8-12`: 13-12-10 sugiere subir; 12-11-10, no. Con un objetivo por serie se sugiere cuando **todas** llegan al suyo, y sube lo mismo en cada una.
+**RN-04 · Cuándo cambiar el peso.** La app propone y la persona decide con un toque; nunca cambia sola. Se miran las dos primeras series efectivas, con el mismo peso, de los entrenamientos normales de ese ejercicio. Ejemplo con `3x 8-12` y 40 kg:
+
+| Cómo fue | Qué dice | Qué ofrece |
+|---|---|---|
+| 12-12-10, una vez | Repetí 40 y confirmalo | Subir igual |
+| 12-12-10, dos veces seguidas | Dos veces en 12 reps | Subir a 42,5 |
+| 14-14-11: dos reps de más en ambas | Te sobraron reps | Subir a 42,5 |
+| El escalón pasa el 10 % del peso y con el nuevo no llegaría al mínimo | Buscá 20 reps antes de subir | Subir igual |
+| Subió y la primera serie quedó dos veces debajo de 8 | Dos veces debajo de 8 | Volver a 40, con las reps de aquella vez |
+
+Al subir, las reps vuelven al mínimo del rango. Las reps que se piden ante un escalón grande salen de la fórmula de Epley, la misma del 1RM estimado: son las que igualan el esfuerzo de hacer el mínimo con el peso nuevo. No se aplica con peso corporal, porque el escalón se suma al cuerpo. Con un objetivo por serie cuentan **todas**, cada una en el suyo, y sube lo mismo en cada una.
 
 **RN-05 · Qué peso se anota.**
 

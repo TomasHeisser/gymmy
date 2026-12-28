@@ -125,12 +125,16 @@ it('el lunes siguiente vuelve a empezar', async () => {
 
 it('muestra el peso de la última vez y cuándo toca subir', async () => {
   const first = async (at: Date) => (await getToday(db, 'seed-day-1', at))?.day?.exercises[0]
-  expect(await first(monday)).toMatchObject({ weightKg: null, raiseTo: null })
+  expect(await first(monday)).toMatchObject({ weightKg: null, advice: null })
   await train('seed-day-1-hack', monday)
   await finishSession(db, after(1))
-  expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: 52.5 })
-  await setDeload(db, true, after(7 * 24))
-  expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, raiseTo: null })
+  // Una sola vez en el tope todavía no: se avisa al entrar al ejercicio.
+  expect(await first(after(7 * 24))).toMatchObject({ weightKg: 50, advice: null })
+  await train('seed-day-1-hack', after(7 * 24))
+  await finishSession(db, after(7 * 24 + 1))
+  expect(await first(after(14 * 24))).toMatchObject({ weightKg: 50, advice: { kind: 'raise', weightKg: 52.5 } })
+  await setDeload(db, true, after(14 * 24))
+  expect(await first(after(14 * 24))).toMatchObject({ weightKg: 50, advice: null })
 })
 
 it('la semana lleva una sola marca a la vez; el día malo va aparte y pide un entrenamiento en curso', async () => {

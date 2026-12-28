@@ -173,7 +173,7 @@ function ExerciseLink({ exercise: e, isNext }: { exercise: ListedExercise; isNex
           <span className={`block text-[0.9375rem] leading-snug ${soft}`}>
             {formatPlan(e)}
             {!isDone(e) && e.done > 0 && <> · <span className={extra}>{isNext ? `serie ${e.done + 1} de ${e.sets}` : `${e.done} de ${e.sets} hechas`}</span></>}
-            {e.done === 0 && e.doneOn === null && e.raiseTo !== null && <> · <span className={extra}>subí a {formatKg(e.raiseTo)} kg</span></>}
+            {e.done === 0 && e.doneOn === null && e.advice && <> · <span className={extra}>{e.advice.kind === 'raise' ? 'subí' : 'volvé'} a {formatKg(e.advice.weightKg)} kg</span></>}
             {e.dayName && ` · de ${e.dayName}`}{e.replaced && ` · en lugar de ${e.replaced}`}
           </span>
         </span>
