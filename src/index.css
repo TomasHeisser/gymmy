@@ -92,6 +92,11 @@ summary {
     outline: 2px solid var(--color-acento);
     outline-offset: 2px;
   }
+
+  /* Sin teclado, un botón que la app enfoca sola no se marca: `src/app/keyboard-focus.ts`. */
+  html:not([data-keyboard]) :is(a, button, summary):focus-visible {
+    outline: none;
+  }
 }
 
 /* Panel de `Sheet`: entra y sale por abajo. Con «Reducir movimiento», aparece sin desplazarse. */
