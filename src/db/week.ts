@@ -124,6 +124,6 @@ export async function addPending(db: GymmyDb, routineExerciseId: string, dayId: 
       // Sin día por delante, changeSets abre el entrenamiento en el día original.
       if (day) await startSession(db, day, now)
     }
-    await changeSets(db, routineExerciseId, (sets) => sets, now)
+    await changeSets(db, routineExerciseId, (sets) => sets, now, false)
   })
 }

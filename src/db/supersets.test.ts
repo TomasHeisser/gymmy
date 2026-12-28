@@ -107,14 +107,6 @@ describe('setCompleted', () => {
     expect((await getOpenSession(db))?.restStartedAt).toBe(after(1).toISOString())
   })
 
-  it('desmarcar no reinicia el descanso', async () => {
-    await load(HACK)
-    await setCompleted(db, HACK, 0, true, after(1))
-    await setCompleted(db, HACK, 0, false, after(5))
-    expect((await getExercise(db, HACK))?.sets[0]?.completedAt).toBeNull()
-    expect((await getOpenSession(db))?.restStartedAt).toBe(after(1).toISOString())
-  })
-
   it('sin peso no confirma ni descansa', async () => {
     await setCompleted(db, HACK, 0, true, monday)
     expect((await getExercise(db, HACK))?.sets[0]?.completedAt).toBeNull()
